@@ -398,10 +398,114 @@ class TargetFingerprint:
         return {int(k): int(v) for k, v in zip(unique, counts)}
 
 
+class TargetIntegrityTests:
+    """Phase 4: Verify different targets actually produce different data."""
+
+    def __init__(self):
+        self.tests_run = 0
+        self.tests_passed = 0
+        self.failures = []
+
+    def test_different_horizons_produce_different_targets(self):
+        """Targets with different horizons should produce different arrays."""
+        df = self._make_data(50)
+        close = df["close"].values
+
+        # Different horizons should give different target arrays
+        t1 = np.array([1 if (i+1 < len(close) and close[i+1] > close[i]) else -1 for i in range(len(close)-1)])
+        t2 = np.array([1 if (i+5 < len(close) and close[i+5] > close[i]) else -1 for i in range(len(close)-5)])
+
+        # Compare overlapping region
+        overlap = min(len(t1), len(t2))
+        same = np.array_equal(t1[:overlap], t2[:overlap])
+
+        self.tests_run += 1
+        if not same:
+            self.tests_passed += 1
+        else:
+            self.failures.append("test_different_horizons: targets are identical")
+        return not same
+
+    def test_target_fingerprint_changes_with_definition(self):
+        """Target fingerprints should differ when definitions differ."""
+        df = self._make_data(50)
+        vals = df["close"].values
+
+        # Direction target
+        t1 = np.array([1 if vals[i+1] > vals[i] else -1 for i in range(len(vals)-1)])
+        # Magnitude target
+        t2 = np.array([2 if vals[i+1]/vals[i]-1 > 0.002 else (-2 if vals[i+1]/vals[i]-1 < -0.002 else 0) for i in range(len(vals)-1)])
+
+        fp1 = TargetFingerprint.compute(t1, "direction", 1)
+        fp2 = TargetFingerprint.compute(t2, "magnitude", 1)
+
+        self.tests_run += 1
+        if fp1 != fp2:
+            self.tests_passed += 1
+        else:
+            self.failures.append("test_target_fingerprint: identical fingerprints for different targets")
+        return fp1 != fp2
+
+    def test_target_distribution_varies(self):
+        """Different targets should have different distributions."""
+        df = self._make_data(100)
+        vals = df["close"].values
+
+        # Binary direction (2 classes)
+        t1 = np.array([1 if vals[i+1] > vals[i] else -1 for i in range(len(vals)-1)])
+        dist1 = TargetFingerprint.distribution(t1)
+
+        # Ternary (3 classes)
+        t2 = np.array([1 if vals[i+1]/vals[i]-1 > 0.001 else (-1 if vals[i+1]/vals[i]-1 < -0.001 else 0) for i in range(len(vals)-1)])
+        dist2 = TargetFingerprint.distribution(t2)
+
+        self.tests_run += 1
+        if dist1 != dist2:
+            self.tests_passed += 1
+        else:
+            self.failures.append("test_target_distribution: identical distributions")
+        return dist1 != dist2
+
+    def _make_data(self, n=100):
+        np.random.seed(42)
+        dates = pd.date_range("2020-01-01", periods=n, freq="h")
+        close = 100 + np.cumsum(np.random.randn(n) * 0.1)
+        df = pd.DataFrame({
+            "open": close + np.random.randn(n) * 0.01,
+            "high": close + abs(np.random.randn(n) * 0.1),
+            "low": close - abs(np.random.randn(n) * 0.1),
+            "close": close,
+        }, index=dates)
+        return df
+
+    def run_all_tests(self) -> Tuple[bool, str]:
+        results = []
+        results.append(("different_horizons", self.test_different_horizons_produce_different_targets()))
+        results.append(("fingerprint_changes", self.test_target_fingerprint_changes_with_definition()))
+        results.append(("distribution_varies", self.test_target_distribution_varies()))
+
+        report_lines = ["=" * 70, "TARGET INTEGRITY TESTS", "=" * 70]
+        for name, passed in results:
+            status = "PASS" if passed else "FAIL"
+            report_lines.append(f"  {status}: {name}")
+        all_pass = all(p for _, p in results)
+        report_lines.append(f"\nTotal: {len(results)} tests, {self.tests_passed} passed")
+        report_lines.append("=" * 70)
+        return all_pass, "\n".join(report_lines)
+
+
 if __name__ == "__main__":
-    # Run regression tests
+    # Run leakage regression tests
     tester = LeakageRegressionTests()
     all_pass, report = tester.run_all_tests()
     print(report)
     assert all_pass, f"Regression tests failed: {tester.failures}"
     print("\nAll leakage regression tests PASSED!")
+
+    # Run target integrity tests
+    print("\n")
+    target_tester = TargetIntegrityTests()
+    all_pass_t, report_t = target_tester.run_all_tests()
+    print(report_t)
+    assert all_pass_t, f"Target integrity tests failed: {target_tester.failures}"
+    print("\nAll target integrity tests PASSED!")

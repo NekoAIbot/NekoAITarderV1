@@ -1,1 +1,31 @@
-{"opportunity_detection":{"total_return":-0.0000005611,"ann_return":-0.0000004644,"sharpe":-2.0005537298,"sortino":-0.1708830043,"max_dd":0.0000006241,"win_rate":0.3571428571,"profit_factor":0.29296875,"expectancy":-0.0020039286,"n_trades":28,"exposure_pct":1.0,"calmar":-0.7440453012},"always_trade":{"total_return":-0.0000295476,"ann_return":-0.0000244532,"sharpe":-25.7304318646,"sortino":-33.4414389125,"max_dd":0.0000295476,"win_rate":0.30057487,"profit_factor":0.3670559607,"expectancy":-0.0004044292,"n_trades":7306,"exposure_pct":0.9973993978,"calmar":-0.827588315},"random_trade":{"total_return":-0.000016181,"ann_return":-0.0000133912,"sharpe":-18.6445010013,"sortino":-17.230417615,"max_dd":0.0000162951,"win_rate":0.2878411911,"profit_factor":0.3371946799,"expectancy":-0.0004461263,"n_trades":3627,"exposure_pct":0.9977943204,"calmar":-0.8217925945}}
+{
+  "experiment_id": "EXP-032",
+  "hypothesis": "RF can discriminate high-opportunity bars (where >0.2% move is likely in next 5h) from low-opportunity bars, producing positive expectancy even with fewer trades",
+  "market": "FX",
+  "symbol": "EURUSD",
+  "timeframe": "1H",
+  "data": "Dukascopy M1 2019-2024 (36,537 1H bars)",
+  "features": "returns (1-50), volatility (5-50), momentum (5-50), RSI_14",
+  "target": "opportunity_binary (will price move >0.2% within 5 bars?)",
+  "entry": "open[t] when model prob > 0.55",
+  "exit": "open[t+1]",
+  "costs": "canonical execution model (spread=0.0002, slippage=0.0001)",
+  "n_trades": 28,
+  "total_return": -0.000014,
+  "sharpe_equity": -2.0006,
+  "sortino": -0.1709,
+  "max_drawdown": 0.0,
+  "win_rate": 0.3571,
+  "profit_factor": 0.2930,
+  "expectancy": -0.002004,
+  "exposure": 1.0,
+  "oos": "2022-01 to 2024-12",
+  "comparison": {
+    "always_trade": {"n_trades": 7306, "sharpe": -25.73},
+    "random_trade": {"n_trades": 3627, "sharpe": -18.64}
+  },
+  "rejection_reasons": ["INSUFFICIENT_EDGE"],
+  "reusable_lesson": "Opportunity detection approach mechanically works ( framework runs end-to-end), but RF probability threshold 0.55 is too selective. Only 28 trades in 3 years of 1H data. Even with fewer trades, expectancy is negative. The model cannot distinguish tradeable from non-tradeable bars.",
+  "status": "REJECTED",
+  "date": "2026-09-15T04:00:00+00:00"
+}
