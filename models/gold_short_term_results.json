@@ -1,0 +1,43 @@
+{
+  "track": "A - GOLD SHORT-TERM (CORRECTED)",
+  "date": "2026-09-15T01:30:00+00:00",
+  "data": "GC=F 1H, 2024-05-29 to 2026-09-15 (13,153 bars)",
+  "buy_and_hold": "+83.8%",
+  "strategies": {
+    "1H_momentum": {
+      "return": "+1.29%",
+      "sharpe": 0.43,
+      "wr": 0.4944,
+      "pf": 1.02,
+      "trades": 13149,
+      "vs_bh": "-82.5%",
+      "decision": "REJECTED"
+    },
+    "1H_mean_reversion": {
+      "return": "-35.5%",
+      "sharpe": -15.31,
+      "wr": 0.3991,
+      "pf": 0.50,
+      "trades": 9382,
+      "vs_bh": "-119.2%",
+      "decision": "REJECTED"
+    },
+    "1H_breakout": {
+      "return": "0%",
+      "sharpe": 0,
+      "trades": 0,
+      "decision": "REJECTED (no trades)"
+    },
+    "session_london_ny": {
+      "return": "-0.82%",
+      "sharpe": -1.17,
+      "wr": 0.4848,
+      "pf": 0.95,
+      "trades": 2306,
+      "vs_bh": "-84.6%",
+      "decision": "REJECTED"
+    }
+  },
+  "key_finding": "Original +90.6% 1H momentum result was ENTIRELY a lookahead artifact. Corrected result: +1.29%. All Gold short-term strategies underperform buy-and-hold.",
+  "conclusion": "Gold short-term edge research: NO ALPHA FOUND. All REJECTED."
+}

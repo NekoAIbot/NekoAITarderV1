@@ -1,0 +1,77 @@
+{
+  "dukascopy:AUDUSD:1m": {
+    "version_id": "527b2160c662",
+    "provider": "dukascopy",
+    "symbol": "AUDUSD",
+    "timeframe": "1m",
+    "filepath": "/data/data/com.termux/files/home/NekoAITarderV1/data/FX_DATA/PARQUET/AUDUSD.parquet",
+    "earliest": "2016-01-03 17:00:00+00:00",
+    "latest": "2025-12-31 16:57:00+00:00",
+    "row_count": 3657770,
+    "validation_status": "unchecked",
+    "acquired_at": "2026-09-14T05:51:21.621121+00:00",
+    "metadata": {
+      "source": "dukascopy_m1_bid"
+    }
+  },
+  "dukascopy:EURUSD:1m": {
+    "version_id": "2f3e2565dcbc",
+    "provider": "dukascopy",
+    "symbol": "EURUSD",
+    "timeframe": "1m",
+    "filepath": "/data/data/com.termux/files/home/NekoAITarderV1/data/FX_DATA/PARQUET/EURUSD.parquet",
+    "earliest": "2016-01-03 17:00:00+00:00",
+    "latest": "2025-12-31 16:57:00+00:00",
+    "row_count": 3670894,
+    "validation_status": "unchecked",
+    "acquired_at": "2026-09-14T05:51:22.322058+00:00",
+    "metadata": {
+      "source": "dukascopy_m1_bid"
+    }
+  },
+  "dukascopy:GBPUSD:1m": {
+    "version_id": "68884b78ab1e",
+    "provider": "dukascopy",
+    "symbol": "GBPUSD",
+    "timeframe": "1m",
+    "filepath": "/data/data/com.termux/files/home/NekoAITarderV1/data/FX_DATA/PARQUET/GBPUSD.parquet",
+    "earliest": "2016-01-03 17:00:00+00:00",
+    "latest": "2025-12-31 16:57:00+00:00",
+    "row_count": 3669535,
+    "validation_status": "unchecked",
+    "acquired_at": "2026-09-14T05:51:22.966892+00:00",
+    "metadata": {
+      "source": "dukascopy_m1_bid"
+    }
+  },
+  "dukascopy:USDCHF:1m": {
+    "version_id": "1410fbbda5c1",
+    "provider": "dukascopy",
+    "symbol": "USDCHF",
+    "timeframe": "1m",
+    "filepath": "/data/data/com.termux/files/home/NekoAITarderV1/data/FX_DATA/PARQUET/USDCHF.parquet",
+    "earliest": "2016-01-03 17:00:00+00:00",
+    "latest": "2025-12-31 16:57:00+00:00",
+    "row_count": 3650882,
+    "validation_status": "unchecked",
+    "acquired_at": "2026-09-14T05:51:23.734970+00:00",
+    "metadata": {
+      "source": "dukascopy_m1_bid"
+    }
+  },
+  "dukascopy:USDJPY:1m": {
+    "version_id": "065bd94a657b",
+    "provider": "dukascopy",
+    "symbol": "USDJPY",
+    "timeframe": "1m",
+    "filepath": "/data/data/com.termux/files/home/NekoAITarderV1/data/FX_DATA/PARQUET/USDJPY.parquet",
+    "earliest": "2016-01-03 17:00:00+00:00",
+    "latest": "2025-12-31 16:57:00+00:00",
+    "row_count": 3668611,
+    "validation_status": "unchecked",
+    "acquired_at": "2026-09-14T05:51:24.545142+00:00",
+    "metadata": {
+      "source": "dukascopy_m1_bid"
+    }
+  }
+}

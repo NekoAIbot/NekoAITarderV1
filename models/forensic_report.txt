@@ -1,0 +1,8 @@
+EXP-011 FORENSIC INVESTIGATION — FINAL REPORT
+================================================================================
+
+ROOT CAUSE: Incorrect cost modeling in original backtest
+CORRECTED RESULT: EXP-011 has NO edge (Sharpe -30.47, Win Rate 25.3%)
+VERDICT: EXP-011 is RETIRED as a trading candidate
+
+Report saved to: models/forensic_report.txt

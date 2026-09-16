@@ -1,0 +1,51 @@
+{
+  "ledger_version": "2.0",
+  "updated": "2026-09-15T01:00:00+00:00",
+  "experiments": {
+    "EXP-001": {"status": "REJECTED", "reason": "RF 1m direction, Sharpe -18.27, catastrophically negative", "completed": true},
+    "EXP-002": {"status": "INVALID", "reason": "Identical to EXP-001 (target pipeline bug)", "completed": true},
+    "EXP-003": {"status": "INVALID", "reason": "Identical to EXP-001", "completed": true},
+    "EXP-004": {"status": "INVALID", "reason": "Identical to EXP-001", "completed": true},
+    "EXP-005": {"status": "REJECTED", "reason": "XGB 1m direction, Sharpe -18.29", "completed": true},
+    "EXP-006": {"status": "INVALID", "reason": "Identical to EXP-005", "completed": true},
+    "EXP-007": {"status": "INVALID", "reason": "Identical to EXP-005", "completed": true},
+    "EXP-008": {"status": "INVALID", "reason": "Identical to EXP-005", "completed": true},
+    "EXP-009": {"status": "REJECTED", "reason": "RF 5-bar direction, Sharpe -6.07", "completed": true},
+    "EXP-010": {"status": "REJECTED", "reason": "XGB 5-bar direction, Sharpe -6.10", "completed": true},
+    "EXP-011": {"status": "RETIRED", "reason": "Cost modeling error. Original +39.2% was artifact of using raw prices instead of fill prices. Corrected: Sharpe -30.47, WR 25.3%. Backtest and paper simulator agree.", "completed": true},
+    "EXP-012": {"status": "REJECTED", "reason": "RF 1h direction EURUSD, Sharpe -44.05", "completed": true},
+    "EXP-013": {"status": "REJECTED", "reason": "XGB 1h direction EURUSD, Sharpe -35.50", "completed": true},
+    "EXP-014": {"status": "REJECTED", "reason": "Logistic 1h direction EURUSD, Sharpe -36.87", "completed": true},
+    "EXP-015": {"status": "REJECTED", "reason": "Momentum 15m, Sharpe -78.00", "completed": true},
+    "EXP-016": {"status": "REJECTED", "reason": "Momentum 4H, Sharpe -5.63", "completed": true},
+    "EXP-017": {"status": "REJECTED", "reason": "Momentum 1D. Initial Sharpe 1.84 was single-period artifact. Walk-forward: 1/6 positive, avg Sharpe -0.39", "completed": true},
+    "EXP-018": {"status": "REJECTED", "reason": "Breakout 1H. Lookahead bug discovered and fixed. After fix: 0 trades.", "completed": true},
+    "EXP-019": {"status": "REJECTED", "reason": "Trend Following 1H, Sharpe -19.67", "completed": true},
+    "EXP-020": {"status": "REJECTED", "reason": "Session Momentum 15m, Sharpe -66.55", "completed": true},
+    "EXP-021": {"status": "REJECTED", "reason": "Volatility Prediction (RF), Sharpe -25.69", "completed": true},
+    "EXP-022": {"status": "REJECTED", "reason": "Large Move Prediction (RF), Sharpe -3.45, only 30 trades", "completed": true},
+    "EXP-023": {"status": "REJECTED", "reason": "Continuation Prediction (RF), Sharpe -14.51", "completed": true},
+    "EXP-024": {"status": "REJECTED", "reason": "Direction + USD Strength (RF), Sharpe -30.34", "completed": true},
+    "EXP-025": {"status": "REJECTED", "reason": "Gold GC=F 1D momentum. +39.2% UNDERPERFORMS buy-and-hold (+292.4%) by 253%. 99% win rate is bull-market artifact. No trading edge.", "completed": true},
+    "EXP-026": {"status": "INCOMPLETE", "reason": "Regime-conditioned FX models (4 RF models). Timed out without producing results. NOT a failed strategy.", "completed": false},
+    "EXP-027": {"status": "INCOMPLETE", "reason": "Meta-labeling FX (two-stage RF). Timed out without producing results. NOT a failed strategy.", "completed": false}
+  },
+  "summary": {
+    "total_experiments": 27,
+    "completed_rejected": 24,
+    "completed_retired": 1,
+    "incomplete_timed_out": 2,
+    "validated_positive": 0,
+    "champion": "NONE"
+  },
+  "gold_baseline_audit": {
+    "strategy": "GC=F 1D momentum",
+    "momentum_return": "+39.2%",
+    "buy_and_hold_return": "+292.4%",
+    "underperformance": "-253.2%",
+    "momentum_sharpe": 23.8,
+    "win_rate": "99%",
+    "assessment": "Bull-market artifact. Gold secular uptrend from $1,118 to $4,386. Both long AND short trades win because pullbacks are smaller than uptrend. Strategy destroys value vs buy-and-hold. NOT a trading edge.",
+    "lesson": "Win rate without benchmark comparison is meaningless. A 99% win rate can still be a losing strategy if the benchmark is a strong bull market."
+  }
+}

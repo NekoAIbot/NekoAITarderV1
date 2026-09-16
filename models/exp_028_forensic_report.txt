@@ -1,0 +1,44 @@
+EXP-028 — Gold 1H Momentum — FORENSIC REPORT
+
+Strategy:
+- Follow previous 1H bar direction: if prev close > prev open → BUY, else SELL
+- Entry at open of current bar, exit at open of next bar
+
+Data:
+- Source: Yahoo Finance GC=F (Gold Futures)
+- Coverage: 2024-05-29 to 2026-09-15 (13,153 bars)
+- Timeframe: 1H
+
+Execution model:
+- Spread: 0.001
+- Slippage: 0.0005
+- Commission: 0%
+- Round-trip cost: 0.002
+
+Original result:
+- Return: +90.6%
+- Sharpe: 32.84
+- Win rate: 74.7%
+- Profit factor: 5.12
+- Trades: 13,150
+- vs buy-and-hold (+83.8%): +6.8% outperformance
+
+Corrected result:
+- Return: +1.29%
+- Sharpe: 0.43
+- Win rate: 49.4%
+- Profit factor: 1.02
+- Trades: 13,149
+- vs buy-and-hold (+83.8%): -82.5% underperformance
+
+Root cause: LOOKAHEAD BIAS
+- Original code compared close[t] vs close[t-1] for entry at open[t]
+- close[t] is NOT known at open[t]
+- Signal used future information
+
+Reusable lesson:
+An apparently strong Sharpe 32.84 with 74.7% win rate was entirely produced by lookahead. After correction, the strategy barely breaks even (+1.29%) and massively underperforms buy-and-hold.
+
+Classification: C. METRIC/METHODOLOGY ARTIFACT
+
+Original and corrected artifacts preserved for audit/history.

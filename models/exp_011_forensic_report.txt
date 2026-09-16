@@ -1,0 +1,38 @@
+EXP-011 — Naive Momentum 1H — FORENSIC REPORT
+
+Strategy:
+- Follow previous 1H bar direction: if prev close > prev open → BUY, else SELL
+- Entry at open of current bar, exit at open of next bar
+
+Data:
+- Source: Dukascopy 1M tick data (resampled to 1H)
+- Coverage: 2016-01-03 to 2025-12-31
+- OOS period: 2019-01-01 to 2024-12-31
+- Symbols: EURUSD, GBPUSD, USDJPY, AUDUSD, USDCHF
+
+Original result:
+- Return: +39.2%
+- Win rate: 67.75%
+- Profit factor: 3.31
+- Sharpe: 6.08
+- Expectancy: +$9.75/trade
+
+Corrected result:
+- Return: -0.34%
+- Win rate: 48.51%
+- Profit factor: 0.99
+- Sharpe: -0.05
+- Expectancy: -$0.08/trade
+- Max drawdown: $3,645.89
+
+Root cause: LOOKAHEAD BIAS
+- Original code compared close[t] vs close[t-1] for entry at open[t]
+- close[t] is NOT known at open[t]
+- Signal used future information
+
+Reusable lesson:
+A backtest with a 67.75% win rate can still lose money when the signal uses future information. After correction, win rate drops to 48.51% and the strategy has negative expectancy.
+
+Classification: C. METRIC/METHODOLOGY ARTIFACT
+
+Original and corrected artifacts preserved for audit/history.

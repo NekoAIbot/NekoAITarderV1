@@ -51,11 +51,9 @@ if requests is not None:
 # =========================
 def telegram_health_check():
     if not TELEGRAM_ENABLED:
-        print("⚠️ Telegram disabled: missing BOT TOKEN or CHAT ID")
         return False
 
-    if requests is None:
-        print("⚠️ Telegram disabled: `requests` module not installed")
+    if requests is None or session is None:
         return False
 
     try:
@@ -65,15 +63,9 @@ def telegram_health_check():
             timeout=5,
         )
         r.raise_for_status()
-        print("✅ Telegram health check passed")
         return True
-    except Exception as e:
-        print("❌ Telegram health check failed:", e)
+    except Exception:
         return False
-
-
-# Run once on import
-telegram_health_check()
 
 
 # =========================

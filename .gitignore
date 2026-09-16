@@ -1,7 +1,37 @@
+# Secrets / environment
 .env
-venv/
+.env.*
+!.env.example
+*.key
+*.pem
+*secret*
+
+# Python
 __pycache__/
-*.pyc
-.venv/"__pycache__/" 
-"*.pyc"      
+*.py[cod]
+*.so
+.pytest_cache/
+.ruff_cache/
+
+# Virtual environments
 .venv/
+venv/
+env/
+
+# Runtime state
+app/bot_state.json
+
+# Logs
+*.log
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local model caches
+.cache/
+
+# Large/local datasets
+data/raw/

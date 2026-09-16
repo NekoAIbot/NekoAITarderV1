@@ -1,0 +1,119 @@
+[
+  {
+    "experiment_id": "EXP-012",
+    "model_name": "random_forest",
+    "symbol": "EURUSD",
+    "target": "direction_1bar",
+    "timeframe": "1h",
+    "train_period": [
+      "2016-01-01",
+      "2018-12-31"
+    ],
+    "val_period": [
+      "2019-01-01",
+      "2019-12-31"
+    ],
+    "oos_period": [
+      "2020-01-01",
+      "2020-12-31"
+    ],
+    "n_train": 18621,
+    "n_val": 6197,
+    "n_oos": 6214,
+    "n_trades": 6213,
+    "total_return": -4.797790000302484e-05,
+    "sharpe": -38.11472895643059,
+    "sortino": -48.244826017571555,
+    "max_drawdown": 4.7980699999997174e-05,
+    "profit_factor": 0.2358552170533932,
+    "expectancy": -0.0007722179301464223,
+    "win_rate": 0.22823112827941414,
+    "avg_win": 0.0010443229901269846,
+    "avg_loss": -0.001309413972888381,
+    "execution_model": {
+      "spread": 0.0002,
+      "slippage": 0.0001,
+      "round_trip_cost": 0.0004
+    },
+    "status": "completed",
+    "notes": ""
+  },
+  {
+    "experiment_id": "EXP-013",
+    "model_name": "xgboost",
+    "symbol": "EURUSD",
+    "target": "direction_1bar",
+    "timeframe": "1h",
+    "train_period": [
+      "2016-01-01",
+      "2018-12-31"
+    ],
+    "val_period": [
+      "2019-01-01",
+      "2019-12-31"
+    ],
+    "oos_period": [
+      "2020-01-01",
+      "2020-12-31"
+    ],
+    "n_train": 18621,
+    "n_val": 6197,
+    "n_oos": 6214,
+    "n_trades": 6213,
+    "total_return": -3.711970000440488e-05,
+    "sharpe": -28.914649966475107,
+    "sortino": -38.51537117911401,
+    "max_drawdown": 3.7123399999997375e-05,
+    "profit_factor": 0.33712098889778375,
+    "expectancy": -0.0005974521165298134,
+    "win_rate": 0.27732174472879445,
+    "avg_win": 0.0010956471271039321,
+    "avg_loss": -0.0012471648106903799,
+    "execution_model": {
+      "spread": 0.0002,
+      "slippage": 0.0001,
+      "round_trip_cost": 0.0004
+    },
+    "status": "completed",
+    "notes": ""
+  },
+  {
+    "experiment_id": "EXP-014",
+    "model_name": "logistic",
+    "symbol": "EURUSD",
+    "target": "direction_1bar",
+    "timeframe": "1h",
+    "train_period": [
+      "2016-01-01",
+      "2018-12-31"
+    ],
+    "val_period": [
+      "2019-01-01",
+      "2019-12-31"
+    ],
+    "oos_period": [
+      "2020-01-01",
+      "2020-12-31"
+    ],
+    "n_train": 18621,
+    "n_val": 6197,
+    "n_oos": 6214,
+    "n_trades": 6213,
+    "total_return": -6.49985000025481e-05,
+    "sharpe": -54.80760967271287,
+    "sortino": -63.11439206530819,
+    "max_drawdown": 6.498769999999724e-05,
+    "profit_factor": 0.11125802279061502,
+    "expectancy": -0.0010461693223884942,
+    "win_rate": 0.15998712377273458,
+    "avg_win": 0.0008186016096579959,
+    "avg_loss": -0.001401329756658318,
+    "execution_model": {
+      "spread": 0.0002,
+      "slippage": 0.0001,
+      "round_trip_cost": 0.0004
+    },
+    "status": "completed",
+    "notes": ""
+  }
+]

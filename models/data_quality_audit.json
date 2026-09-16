@@ -1,0 +1,107 @@
+{
+  "EURUSD": {
+    "symbol": "EURUSD",
+    "timeframe": "1m",
+    "n_rows": 3670894,
+    "start_time": "2016-01-03 17:00:00",
+    "end_time": "2025-12-31 16:57:00",
+    "time_span_days": 3649,
+    "n_duplicates": 0,
+    "missing_values": {
+      "open": 0,
+      "high": 0,
+      "low": 0,
+      "close": 0,
+      "volume": 0
+    },
+    "is_monotonic": true,
+    "zero_prices": 0,
+    "ohlc_errors": 0,
+    "n_1h_bars": 61435,
+    "file_size_mb": 49.15664005279541
+  },
+  "GBPUSD": {
+    "symbol": "GBPUSD",
+    "timeframe": "1m",
+    "n_rows": 3669535,
+    "start_time": "2016-01-03 17:00:00",
+    "end_time": "2025-12-31 16:57:00",
+    "time_span_days": 3649,
+    "n_duplicates": 0,
+    "missing_values": {
+      "open": 0,
+      "high": 0,
+      "low": 0,
+      "close": 0,
+      "volume": 0
+    },
+    "is_monotonic": true,
+    "zero_prices": 0,
+    "ohlc_errors": 0,
+    "n_1h_bars": 61417,
+    "file_size_mb": 50.619561195373535
+  },
+  "USDJPY": {
+    "symbol": "USDJPY",
+    "timeframe": "1m",
+    "n_rows": 3668611,
+    "start_time": "2016-01-03 17:00:00",
+    "end_time": "2025-12-31 16:57:00",
+    "time_span_days": 3649,
+    "n_duplicates": 0,
+    "missing_values": {
+      "open": 0,
+      "high": 0,
+      "low": 0,
+      "close": 0,
+      "volume": 0
+    },
+    "is_monotonic": true,
+    "zero_prices": 0,
+    "ohlc_errors": 0,
+    "n_1h_bars": 61416,
+    "file_size_mb": 49.280646324157715
+  },
+  "AUDUSD": {
+    "symbol": "AUDUSD",
+    "timeframe": "1m",
+    "n_rows": 3657770,
+    "start_time": "2016-01-03 17:00:00",
+    "end_time": "2025-12-31 16:57:00",
+    "time_span_days": 3649,
+    "n_duplicates": 0,
+    "missing_values": {
+      "open": 0,
+      "high": 0,
+      "low": 0,
+      "close": 0,
+      "volume": 0
+    },
+    "is_monotonic": true,
+    "zero_prices": 0,
+    "ohlc_errors": 0,
+    "n_1h_bars": 61416,
+    "file_size_mb": 47.917038917541504
+  },
+  "USDCHF": {
+    "symbol": "USDCHF",
+    "timeframe": "1m",
+    "n_rows": 3650882,
+    "start_time": "2016-01-03 17:00:00",
+    "end_time": "2025-12-31 16:57:00",
+    "time_span_days": 3649,
+    "n_duplicates": 0,
+    "missing_values": {
+      "open": 0,
+      "high": 0,
+      "low": 0,
+      "close": 0,
+      "volume": 0
+    },
+    "is_monotonic": true,
+    "zero_prices": 0,
+    "ohlc_errors": 0,
+    "n_1h_bars": 61414,
+    "file_size_mb": 47.37821578979492
+  }
+}

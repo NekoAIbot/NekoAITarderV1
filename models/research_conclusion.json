@@ -1,0 +1,101 @@
+{
+  "research_conclusion": "NEGATIVE RESULT",
+  "date": "2026-09-14",
+  "summary": "No viable trading edge found in FX research universe after correcting execution modeling and lookahead bugs.",
+  "experiments": {
+    "EXP-012": {
+      "model": "RandomForest",
+      "target": "direction_1bar",
+      "timeframe": "1h",
+      "symbol": "EURUSD",
+      "oos_period": "2020-01-01 to 2020-12-31",
+      "total_return": -0.0000,
+      "sharpe": -38.11,
+      "win_rate": 0.2282,
+      "n_trades": 6213,
+      "decision": "REJECTED"
+    },
+    "EXP-013": {
+      "model": "XGBoost",
+      "target": "direction_1bar",
+      "timeframe": "1h",
+      "symbol": "EURUSD",
+      "oos_period": "2020-01-01 to 2020-12-31",
+      "total_return": -0.0000,
+      "sharpe": -28.91,
+      "win_rate": 0.2773,
+      "n_trades": 6213,
+      "decision": "REJECTED"
+    },
+    "EXP-014": {
+      "model": "LogisticRegression",
+      "target": "direction_1bar",
+      "timeframe": "1h",
+      "symbol": "EURUSD",
+      "oos_period": "2020-01-01 to 2020-12-31",
+      "total_return": -0.0001,
+      "sharpe": -54.81,
+      "win_rate": 0.1600,
+      "n_trades": 6213,
+      "decision": "REJECTED"
+    }
+  },
+  "walk_forward": {
+    "momentum_1h": {
+      "positive_periods": "0/6",
+      "avg_sharpe": -24.11,
+      "min_sharpe": -31.35,
+      "max_sharpe": -16.55,
+      "decision": "REJECTED"
+    },
+    "mean_reversion": {
+      "positive_periods": "0/6",
+      "avg_sharpe": -40.70,
+      "min_sharpe": -49.29,
+      "max_sharpe": -32.49,
+      "decision": "REJECTED"
+    },
+    "session_momentum": {
+      "positive_periods": "0/6",
+      "avg_sharpe": -19.70,
+      "min_sharpe": -24.82,
+      "max_sharpe": -13.57,
+      "decision": "REJECTED"
+    }
+  },
+  "cost_sensitivity": {
+    "note": "All strategies remain negative even with tighter spreads (0.0001 vs 0.0002)",
+    "momentum_1h": {
+      "spread_0.0001": -17.12,
+      "spread_0.0002": -22.41
+    },
+    "mean_reversion": {
+      "spread_0.0001": -33.09,
+      "spread_0.0002": -37.85
+    },
+    "session_momentum": {
+      "spread_0.0001": -14.14,
+      "spread_0.0002": -18.54
+    }
+  },
+  "critical_findings": [
+    "ALL strategies are negative across ALL walk-forward periods",
+    "No strategy survives cost sensitivity testing",
+    "Previous positive results (EXP-011) were artifacts of incorrect cost modeling",
+    "ML models (RF, XGBoost, Logistic) all produce negative OOS returns",
+    "Simple rule-based strategies (momentum, mean reversion, session) all fail",
+    "The FX research universe does not contain a viable edge for Flux"
+  ],
+  "deriv_compatibility": {
+    "note": "Deriv offers tighter spreads (0.5-0.7 pips) than research assumptions (2 pips), but even with tighter spreads, all strategies remain negative.",
+    "assessment": "Deriv compatibility is not the issue. The strategies themselves have no edge."
+  },
+  "conclusion": "The current research universe (FX 1H data with simple strategies and ML models) does not contain a viable trading edge. All experiments are REJECTED.",
+  "recommended_next_steps": [
+    "Consider different research universe (synthetic indices, commodities, crypto)",
+    "Consider different problem formulation (volatility prediction, regime classification)",
+    "Consider different timeframes (15m, 4H, 1D)",
+    "Consider whether ANY edge exists in the current data",
+    "Do NOT proceed with implementation until a positive result is found"
+  ]
+}

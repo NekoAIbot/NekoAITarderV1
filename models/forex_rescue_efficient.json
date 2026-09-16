@@ -1,0 +1,20 @@
+{
+  "regime_conditioned": {
+    "name": "regime_conditioned_lr",
+    "n_trades": 3084,
+    "total_return": -1.7819399998697918e-05,
+    "sharpe": -38.34588386797166,
+    "win_rate": 0.23767833981841763,
+    "profit_factor": 0.20751595472640083,
+    "expectancy": -0.0005778015564201899
+  },
+  "meta_labeling": {
+    "name": "meta_labeling_lr",
+    "n_trades": 3408,
+    "total_return": -1.890409999890835e-05,
+    "sharpe": -36.36186612265077,
+    "win_rate": 0.24794600938967137,
+    "profit_factor": 0.22266129363874235,
+    "expectancy": -0.0005546977699530082
+  }
+}

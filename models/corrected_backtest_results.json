@@ -1,0 +1,28 @@
+{
+  "timestamp": "2026-09-14T20:58:51.637995",
+  "strategy": "EXP-011-Corrected",
+  "symbol": "EURUSD",
+  "period": "2019-01-01 to 2024-12-31",
+  "execution_model": {
+    "spread": 0.0002,
+    "slippage": 0.0001,
+    "commission_pct": 0.0,
+    "round_trip_cost": 0.0004
+  },
+  "metrics": {
+    "total_trades": 36535,
+    "total_pnl": -15.327809999998443,
+    "avg_pnl": -0.00041953770357187474,
+    "win_rate": 0.25296291227589984,
+    "avg_win": 0.0007266468296905867,
+    "avg_loss": -0.0008076605723078723,
+    "profit_factor": 0.3046556169897303,
+    "expectancy": -0.00041953770357187474,
+    "sharpe": -30.467112665062842,
+    "sortino": -41.20185277242979,
+    "max_drawdown": 13.838826065038514,
+    "max_consecutive_losses": 49,
+    "winners": 9242,
+    "losers": 27293
+  }
+}

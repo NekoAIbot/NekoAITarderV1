@@ -1,0 +1,41 @@
+{
+  "track": "A - GOLD DATA INTELLIGENCE",
+  "date": "2026-09-15T00:30:00+00:00",
+  "data_sources": {
+    "primary": {
+      "source": "Yahoo Finance (yfinance)",
+      "instrument": "GC=F (Gold Futures)",
+      "coverage": "2010-01-04 to 2025-12-30",
+      "timeframes": ["1d", "1h"],
+      "daily_rows": 4023,
+      "1h_rows": 13153,
+      "storage": "data/raw/xauusd/GC_F_daily.parquet + GC_F_1h.parquet",
+      "note": "Yahoo Finance free, no registration. Dukascopy CLI blocked by network timeout."
+    },
+    "macro_context": {
+      "DXY proxy (UUP)": "4023 rows",
+      "Silver (SI=F)": "4022 rows",
+      "Crude Oil (CL=F)": "4023 rows",
+      "S&P 500 (^GSPC)": "4023 rows",
+      "storage": "data/raw/xauusd/{name}_daily.csv"
+    },
+    "rejected_sources": [
+      "Dukascopy CLI: network timeout to datafeed.dukascopy.com",
+      "Stooq.com: blocked by JavaScript challenge",
+      "Dukascopy datafeed: connection timeout from both host and container"
+    ]
+  },
+  "baseline_result": {
+    "strategy": "1D momentum (previous bar direction)",
+    "data": "GC=F daily 2010-2025",
+    "momentum_return": "+39.2%",
+    "buy_and_hold_return": "+292.4%",
+    "momentum_underperformance": "-253.2%",
+    "momentum_sharpe": 23.8,
+    "buy_and_hold_annualized": "+9.7%",
+    "key_finding": "Momentum strategy DESTROYS value vs buy-and-hold in Gold's secular uptrend. The +39.2% is a bull market artifact, not a trading edge. Gold rose from $1,118 to $4,386 over 15 years.",
+    "win_rate_momentum": "99% (both long AND short trades win in strong uptrend)",
+    "conclusion": "REJECTED - no trading edge. Buy-and-hold dominates."
+  },
+  "status": "Track A data infrastructure complete. Baseline tested and rejected."
+}

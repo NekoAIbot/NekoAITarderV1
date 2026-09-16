@@ -1,0 +1,50 @@
+{
+  "research_date": "2026-09-14",
+  "data_source": "Dukascopy 1M tick data",
+  "data_coverage": "2016-01-03 to 2025-12-31",
+  "symbols": ["EURUSD", "GBPUSD", "USDJPY", "AUDUSD", "USDCHF"],
+  "data_quality": {
+    "duplicates": 0,
+    "missing_values": 0,
+    "ohlc_errors": 0,
+    "monotonic": true,
+    "zero_prices": 0
+  },
+  "deriv_execution_conditions": {
+    "source": "Deriv trading specifications 2026",
+    "account_type": "Standard",
+    "commission": 0.0,
+    "execution": "Market Maker, <50ms average",
+    "slippage": "85% of orders at exact quoted price",
+    "leverage": "up to 1:1000",
+    "min_deposit": 5.0,
+    "swap_free_grace_days": 15,
+    "spreads_pips": {
+      "EURUSD": {"min": 0.5, "typical": 0.7, "max": 0.8},
+      "GBPUSD": {"min": 0.5, "typical": 0.7, "max": 0.8},
+      "USDJPY": {"min": 0.6, "typical": 1.0, "max": 1.2},
+      "AUDUSD": {"min": 0.8, "typical": 1.0, "max": 1.2},
+      "USDCHF": {"min": 0.8, "typical": 1.0, "max": 1.2}
+    },
+    "spread_advantage_hours": {
+      "EURUSD_USDJPY_GBPUSD": "08:00-12:00 GMT (up to 40% reduction)",
+      "EURUSD_USDJPY_GBPUSD_night": "00:00-10:00 GMT (up to 30% reduction)"
+    },
+    "trading_hours": "24/5 (Sunday 22:00 GMT to Friday 22:00 GMT)",
+    "daily_break": "None (continuous during market hours)"
+  },
+  "research_execution_model": {
+    "spread": 0.0002,
+    "slippage": 0.0001,
+    "commission_pct": 0.0,
+    "round_trip_cost": 0.0004,
+    "note": "Conservative estimate. Deriv actual spreads may be tighter."
+  },
+  "deriv_advantage": "Deriv spreads (0.5-0.7 pips) are significantly tighter than research data assumption (2 pips). Strategies that work at 2-pip spread should work even better on Deriv.",
+  "next_steps": [
+    "Build research pipeline with corrected execution model",
+    "Establish baselines (random, buy-hold, simple rules)",
+    "Test multiple model families",
+    "Validate against Deriv execution conditions"
+  ]
+}

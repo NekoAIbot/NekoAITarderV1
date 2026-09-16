@@ -1,0 +1,148 @@
+{
+  "audit_date": "2026-09-14T21:30:00+00:00",
+  "purpose": "Classify all historical experiments as RETIRED/INVALID/RE-VALIDATE/NEEDS RE-RUN",
+  "critical_finding": "All experiments used cost_per_trade as a flat subtraction from gross P&L, not as spread+slippage on fill prices. This means ALL positive results are suspect.",
+  "affected_experiments": ["EXP-001","EXP-002","EXP-003","EXP-004","EXP-005","EXP-006","EXP-007","EXP-008","EXP-009","EXP-010","EXP-011"],
+  "experiments": {
+    "EXP-001": {
+      "model": "RandomForest",
+      "target": "direction_1bar",
+      "cost_model": "flat_subtraction",
+      "cost_per_trade": 0.00015,
+      "original_result": "total_return=-7.47, sharpe=-18.27",
+      "negative_result": true,
+      "classification": "RETIRED",
+      "reason": "Already negative under old model. Corrected model would make it worse. RF/XGB on 1M direction has no edge."
+    },
+    "EXP-002": {
+      "model": "RandomForest",
+      "target": "direction_5bar",
+      "cost_model": "flat_subtraction",
+      "cost_per_trade": 0.00015,
+      "original_result": "total_return=-7.47, sharpe=-18.27 (same as EXP-001, duplicated row count)",
+      "negative_result": true,
+      "classification": "INVALID",
+      "reason": "Identical to EXP-001 results despite different target. Likely a data pipeline bug."
+    },
+    "EXP-003": {
+      "model": "RandomForest",
+      "target": "direction_10bar",
+      "cost_model": "flat_subtraction",
+      "cost_per_trade": 0.00015,
+      "original_result": "total_return=-7.47, sharpe=-18.27",
+      "negative_result": true,
+      "classification": "INVALID",
+      "reason": "Identical to EXP-001. Pipeline bug."
+    },
+    "EXP-004": {
+      "model": "RandomForest",
+      "target": "direction_20bar",
+      "cost_model": "flat_subtraction",
+      "cost_per_trade": 0.00015,
+      "original_result": "total_return=-7.47, sharpe=-18.27",
+      "negative_result": true,
+      "classification": "INVALID",
+      "reason": "Identical to EXP-001. Pipeline bug."
+    },
+    "EXP-005": {
+      "model": "XGBoost",
+      "target": "direction_1bar",
+      "cost_model": "flat_subtraction",
+      "cost_per_trade": 0.00015,
+      "original_result": "total_return=-7.48, sharpe=-18.29",
+      "negative_result": true,
+      "classification": "RETIRED",
+      "reason": "Negative result. XGBoost on 1M direction has no edge."
+    },
+    "EXP-006": {
+      "model": "XGBoost",
+      "target": "direction_5bar",
+      "cost_model": "flat_subtraction",
+      "cost_per_trade": 0.00015,
+      "original_result": "total_return=-7.48 (identical to EXP-005)",
+      "negative_result": true,
+      "classification": "INVALID",
+      "reason": "Identical to EXP-005. Pipeline bug."
+    },
+    "EXP-007": {
+      "model": "XGBoost",
+      "target": "direction_10bar",
+      "cost_model": "flat_subtraction",
+      "cost_per_trade": 0.00015,
+      "original_result": "total_return=-7.48 (identical)",
+      "negative_result": true,
+      "classification": "INVALID",
+      "reason": "Identical to EXP-005."
+    },
+    "EXP-008": {
+      "model": "XGBoost",
+      "target": "direction_20bar",
+      "cost_model": "flat_subtraction",
+      "cost_per_trade": 0.00015,
+      "original_result": "total_return=-7.48 (identical)",
+      "negative_result": true,
+      "classification": "INVALID",
+      "reason": "Identical to EXP-005."
+    },
+    "EXP-009": {
+      "model": "RandomForest",
+      "target": "direction_5bar",
+      "cost_model": "flat_subtraction",
+      "cost_per_trade": 0.00005,
+      "original_result": "total_return=-2.48, sharpe=-6.07, win_rate=0.254",
+      "negative_result": true,
+      "classification": "RETIRED",
+      "reason": "Negative result with lower cost. Already bad; would be worse with correct cost model."
+    },
+    "EXP-010": {
+      "model": "XGBoost",
+      "target": "direction_5bar",
+      "cost_model": "flat_subtraction",
+      "cost_per_trade": 0.00005,
+      "original_result": "total_return=-2.49, sharpe=-6.10, win_rate=0.253",
+      "negative_result": true,
+      "classification": "RETIRED",
+      "reason": "Negative result. XGBoost on 5-bar direction has no edge."
+    },
+    "EXP-011": {
+      "model": "NaiveMomentum_1H",
+      "target": "direction_1bar_1h",
+      "cost_model": "flat_subtraction_incorrect",
+      "cost_per_trade": 0.0005,
+      "original_result": "total_return=+37.23, sharpe=1.37, win_rate=0.40",
+      "corrected_result": "total_return=-0.015, sharpe=-30.47, win_rate=0.25",
+      "negative_result": true,
+      "classification": "RETIRED",
+      "reason": "Original backtest used raw prices instead of fill prices. Edge was an artifact of incorrect cost modeling."
+    }
+  },
+  "execution_model": {
+    "old_incorrect": {
+      "description": "Flat cost subtraction from gross P&L",
+      "formula": "net_pnl = (exit_price - entry_price) - cost_per_trade",
+      "problem": "Assumes you can trade at raw market price with no spread. Does not model bid/ask spread or slippage on entry/exit separately."
+    },
+    "new_correct": {
+      "description": "Spread + slippage on fill prices for both entry and exit",
+      "formula_entry_buy": "fill_price = mid + spread/2 + slippage",
+      "formula_entry_sell": "fill_price = mid - spread/2 - slippage",
+      "formula_exit_buy": "fill_price = mid - spread/2 - slippage",
+      "formula_exit_sell": "fill_price = mid + spread/2 + slippage",
+      "round_trip_cost": "spread + 2*slippage"
+    },
+    "impact": "All experiments that showed positive returns are suspect. EXP-011 showed +3.43% under old model, -0.015% under new model."
+  },
+  "critical_issues_found": [
+    "EXP-002/003/004 produced identical results to EXP-001 despite different targets",
+    "EXP-006/007/008 produced identical results to EXP-005 despite different targets",
+    "This indicates a data pipeline bug where the target variable was not actually changing between experiments"
+  ],
+  "conclusion": "All experiments are either RETIRED or INVALID. No champion exists. Flux must start fresh research with corrected pipeline. Additionally, all previous research was on spot FX data (EURUSD, GBPUSD, etc.) which is NOT directly available on Deriv. Deriv offers synthetic indices, options, multipliers, and accumulators — not spot FX or crypto. This means all previous research was conducted on data that cannot be directly traded on the intended primary broker.",
+  "next_steps": [
+    "Document Deriv API capabilities and instrument availability",
+    "Determine which Deriv instruments are suitable for Flux",
+    "Acquire market data for those instruments",
+    "Re-evaluate whether any edge exists on Deriv-available instruments",
+    "Do NOT connect to Deriv. Do NOT trade. This is research only."
+  ]
+}

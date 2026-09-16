@@ -1,0 +1,145 @@
+{
+  "matrix_date": "2026-09-14T22:00:00+00:00",
+  "current_conclusion": "NO VIABLE EDGE FOUND IN TESTED FX 1H RESEARCH SET",
+  "scope": "This conclusion applies only to the specific combinations actually tested. It does NOT claim Forex has no possible edge.",
+  "research_matrix": {
+    "instruments_tested": {
+      "EURUSD": true,
+      "GBPUSD": false,
+      "USDJPY": false,
+      "AUDUSD": false,
+      "USDCHF": false,
+      "other_pairs": false,
+      "gold": false,
+      "crypto": false,
+      "synthetics": false
+    },
+    "timeframes_tested": {
+      "1m": true,
+      "15m": false,
+      "30m": false,
+      "1h": true,
+      "4h": false,
+      "1d": false
+    },
+    "targets_tested": {
+      "direction_1bar": true,
+      "direction_5bar": true,
+      "direction_10bar": true,
+      "direction_20bar": true,
+      "future_return": false,
+      "probability_of_profit": false,
+      "expected_value": false,
+      "volatility": false,
+      "regime": false,
+      "trade_no_trade": false,
+      "opportunity_quality": false
+    },
+    "features_tested": {
+      "returns": true,
+      "volatility": true,
+      "momentum": true,
+      "rsi": true,
+      "atr": true,
+      "sma": true,
+      "price_position": true,
+      "hour": true,
+      "dayofweek": true,
+      "gap": true,
+      "adx": false,
+      "macd": false,
+      "bollinger": false,
+      "volume": false,
+      "cross_asset": false,
+      "macro_news": false
+    },
+    "models_tested": {
+      "logistic_regression": true,
+      "random_forest": true,
+      "xgboost": true,
+      "lightgbm": false,
+      "neural_networks": false,
+      "ensembles": false,
+      "probabilistic": false,
+      "temporal": false,
+      "regime_models": false
+    },
+    "strategy_families_tested": {
+      "naive_momentum": true,
+      "mean_reversion": true,
+      "session_based": true,
+      "volatility_regime": true,
+      "multi_horizon": true,
+      "trend_following": false,
+      "breakout": false,
+      "range_trading": false,
+      "scalping": false,
+      "swing": false,
+      "carry_trade": false
+    },
+    "holding_periods_tested": {
+      "1_bar": true,
+      "multi_bar": false,
+      "intraday": true,
+      "swing": false
+    },
+    "cost_assumptions_tested": {
+      "spread_0.0001": true,
+      "spread_0.0002": true,
+      "spread_0.0005": false,
+      "spread_0.001": false,
+      "slippage_0.00005": false,
+      "slippage_0.0001": true,
+      "slippage_0.0002": false,
+      "commission": false,
+      "swap": false
+    },
+    "regimes_tested": {
+      "high_volatility": true,
+      "low_volatility": true,
+      "trending": false,
+      "ranging": false,
+      "by_session": false
+    },
+    "oos_periods_tested": {
+      "2020": true,
+      "2021": false,
+      "2022": false,
+      "2023": false,
+      "2024": false,
+      "walk_forward_6_periods": true
+    }
+  },
+  "research_gaps": {
+    "timeframes": ["15m", "30m", "4H", "1D"],
+    "targets": ["future_return", "probability_of_profit", "expected_value", "volatility", "trade_no_trade"],
+    "features": ["ADX", "MACD", "Bollinger", "cross_asset", "volume"],
+    "models": ["LightGBM", "ensembles", "neural_networks", "temporal", "regime"],
+    "strategies": ["breakout", "trend_following", "range_trading", "scalping", "swing"],
+    "holding_periods": ["multi_bar", "swing"],
+    "instruments": ["other_forex_pairs", "gold", "crypto", "synthetics"],
+    "regimes": ["trending", "ranging", "by_session"],
+    "oos_coverage": ["multiple_continuous_periods"]
+  },
+  "pipeline_status": {
+    "execution_model": "CORRECT (canonical, tested)",
+    "target_generation": "VERIFIED (targets DO change between experiments)",
+    "lookahead_check": "VERIFIED (no lookahead in current pipeline)",
+    "train_val_oos_split": "VERIFIED (chronological)",
+    "walk_forward": "VERIFIED (chronological, no reuse)",
+    "random_seeds": "CONTROLLED (42)",
+    "reproducibility": "VERIFIED (backtest and paper agree)",
+    "known_bugs_fixed": [
+      "EXP-002/003/004 target pipeline bug (documented)",
+      "Session momentum lookahead bug (fixed)"
+    ]
+  },
+  "next_experiments": [
+    "EXP-015: Multi-timeframe (15m, 4H, 1D) with direction target",
+    "EXP-016: Future return prediction (not just direction)",
+    "EXP-017: Trade/no-trade classifier (opportunity detection)",
+    "EXP-018: Breakout and trend-following strategy",
+    "EXP-019: Multi-timeframe confirmation strategy",
+    "EXP-020: Regime-filtered momentum"
+  ]
+}

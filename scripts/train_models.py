@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 # scripts/train_models.py
+"""Training script for FX and crypto models.
 
+Uses chronological train/test splits and excludes raw price columns
+from features to prevent target leakage.
+"""
 import sys
 import warnings
 from pathlib import Path
-from multiprocessing import Process
 import numpy as np
 import pandas as pd
 import joblib
@@ -18,13 +21,9 @@ if str(ROOT) not in sys.path:
 from app.market_data import fetch_market_data
 from app.models.xgb_model import MomentumModel
 
-# ==========================================
-# CONFIG
-# ==========================================
-
+# Config
 FX_SYMBOLS = ["EURUSD", "USDJPY", "GBPUSD", "USDCHF", "AUDUSD"]
 CRYPTO_SYMBOLS = ["BTCUSDT", "ETHUSDT"]
-
 TIMEFRAME = "1h"
 HISTORY_LIMIT = 15000
 ATR_PERIOD = 14
@@ -32,9 +31,10 @@ ATR_PERIOD = 14
 MODEL_DIR = ROOT / "models"
 MODEL_DIR.mkdir(exist_ok=True)
 
-# ==========================================
-# SAFE SHARPE
-# ==========================================
+# Columns that leak target info — must be excluded
+LEAKAGE_COLS = {"open", "high", "low", "close", "volume",
+                "forward_return", "long_target", "returns"}
+
 
 def compute_sharpe(returns):
     returns = np.array(returns)
@@ -45,14 +45,11 @@ def compute_sharpe(returns):
         return 0.0
     return np.mean(returns) / std
 
-# ==========================================
-# FEATURES
-# ==========================================
 
 def engineer_features(df):
+    """Compute technical features (no raw price columns)."""
     df = df.copy()
 
-    df["returns"] = df["close"].pct_change()
     df["ema50"] = df["close"].ewm(span=50).mean()
     df["ema200"] = df["close"].ewm(span=200).mean()
     df["ema_slope"] = df["ema50"].pct_change()
@@ -70,53 +67,30 @@ def engineer_features(df):
     ], axis=1).max(axis=1)
 
     df["atr"] = tr.rolling(ATR_PERIOD).mean()
-    df["volatility20"] = df["returns"].rolling(20).std()
+    df["volatility20"] = df["close"].pct_change().rolling(20).std()
     df["vol_percentile"] = df["volatility20"].rolling(200).rank(pct=True)
+
+    # Returns (not leakage — derived from past only)
+    df["ret1"] = df["close"].pct_change(1)
+    df["ret3"] = df["close"].pct_change(3)
+    df["ret12"] = df["close"].pct_change(12)
 
     return df.dropna()
 
-# ==========================================
-# FX TARGET (Regression)
-# ==========================================
 
 def create_fx_target(df, lookahead):
     df = df.copy()
     df["forward_return"] = df["close"].shift(-lookahead) / df["close"] - 1
     return df.dropna()
 
-# ==========================================
-# CRYPTO TARGET (TP/SL Classification)
-# ==========================================
 
-def create_crypto_target(df, lookahead, rr_ratio):
-    df = df.copy()
-    df["long_target"] = 0
+def get_feature_columns(df):
+    """Return feature columns, excluding leakage columns."""
+    return [c for c in df.columns if c not in LEAKAGE_COLS]
 
-    for i in range(len(df) - lookahead):
-        entry = df["close"].iloc[i]
-        atr = df["atr"].iloc[i]
-
-        sl = entry - atr
-        tp = entry + atr * rr_ratio
-
-        future = df.iloc[i+1:i+lookahead+1]
-
-        for _, row in future.iterrows():
-            if row["low"] <= sl:
-                break
-            if row["high"] >= tp:
-                df.iloc[i, df.columns.get_loc("long_target")] = 1
-                break
-
-    return df
-
-# ==========================================
-# FX TRAINING (Regression Engine)
-# ==========================================
 
 def train_fx():
-
-    print("\n========== TRAINING FX (REGRESSION) ==========\n")
+    print("\n========== TRAINING FX ==========\n")
 
     LOOKAHEAD = 18
     COST = 0.0002
@@ -125,25 +99,23 @@ def train_fx():
     portfolio_returns = []
 
     for symbol in FX_SYMBOLS:
-
         print(f"Processing {symbol}")
 
         df = fetch_market_data(symbol, TIMEFRAME, HISTORY_LIMIT)
         if df is None or len(df) < 500:
+            print(f"  Skipping {symbol}: insufficient data")
             continue
 
         df.index = pd.to_datetime(df.index, utc=True)
-
         df = engineer_features(df)
         df = create_fx_target(df, LOOKAHEAD)
-
         df = df.sort_index()
 
         split = int(len(df) * 0.7)
         train = df.iloc[:split]
         test = df.iloc[split:]
 
-        feature_cols = [c for c in df.columns if c not in ["forward_return"]]
+        feature_cols = get_feature_columns(df)
 
         model = MomentumModel()
         model.fit(train[feature_cols], train["forward_return"])
@@ -151,32 +123,24 @@ def train_fx():
         preds = model.predict(test[feature_cols])
 
         returns = []
-
         for i, pred in enumerate(preds):
-
             if test["vol_percentile"].iloc[i] < VOL_FILTER:
                 continue
-
-            position = np.clip(pred * 5, -1, 1)  # scale prediction
-
+            position = np.clip(pred * 5, -1, 1)
             realized = test["forward_return"].iloc[i]
-
             r = position * realized - abs(position) * COST
             returns.append(r)
 
         sharpe = compute_sharpe(returns)
-        print(f"{symbol} | Sharpe: {round(sharpe,4)} | Trades: {len(returns)}")
-
+        print(f"  {symbol} | Sharpe: {round(sharpe,4)} | Trades: {len(returns)}")
         portfolio_returns.extend(returns)
 
     portfolio_sharpe = compute_sharpe(portfolio_returns)
-
     print(f"\nFX Portfolio Sharpe: {round(portfolio_sharpe,4)}")
     print(f"Total Trades: {len(portfolio_returns)}")
 
-    # Train final model on full FX dataset
+    # Train final model on full dataset
     full_data = []
-
     for symbol in FX_SYMBOLS:
         df = fetch_market_data(symbol, TIMEFRAME, HISTORY_LIMIT)
         if df is None or len(df) < 500:
@@ -188,19 +152,15 @@ def train_fx():
 
     if full_data:
         full_df = pd.concat(full_data)
-        feature_cols = [c for c in full_df.columns if c not in ["forward_return"]]
+        feature_cols = get_feature_columns(full_df)
         final_model = MomentumModel()
         final_model.fit(full_df[feature_cols], full_df["forward_return"])
         joblib.dump(final_model, MODEL_DIR / "fx_model.pkl")
         print("FX model saved.")
 
-# ==========================================
-# CRYPTO TRAINING (TP Engine)
-# ==========================================
 
 def train_crypto():
-
-    print("\n========== TRAINING CRYPTO (TP/SL) ==========\n")
+    print("\n========== TRAINING CRYPTO ==========\n")
 
     LOOKAHEAD = 8
     RR_RATIO = 2.0
@@ -210,26 +170,42 @@ def train_crypto():
     portfolio_returns = []
 
     for symbol in CRYPTO_SYMBOLS:
-
         print(f"Processing {symbol}")
 
         df = fetch_market_data(symbol, TIMEFRAME, HISTORY_LIMIT)
         if df is None or len(df) < 500:
+            print(f"  Skipping {symbol}: insufficient data")
             continue
 
         df.index = pd.to_datetime(df.index, utc=True)
-
         df = engineer_features(df)
-        df = create_crypto_target(df, LOOKAHEAD, RR_RATIO)
         df = df.dropna()
-
         df = df.sort_index()
+
+        # Create TP/SL target
+        df["long_target"] = 0
+        for i in range(len(df) - LOOKAHEAD):
+            entry = df["close"].iloc[i]
+            atr = df["atr"].iloc[i]
+            if pd.isna(atr) or atr <= 0:
+                continue
+
+            sl = entry - atr
+            tp = entry + atr * RR_RATIO
+
+            future = df.iloc[i+1:i+LOOKAHEAD+1]
+            for _, row in future.iterrows():
+                if row["low"] <= sl:
+                    break
+                if row["high"] >= tp:
+                    df.iloc[i, df.columns.get_loc("long_target")] = 1
+                    break
 
         split = int(len(df) * 0.7)
         train = df.iloc[:split]
         test = df.iloc[split:]
 
-        feature_cols = [c for c in df.columns if c not in ["long_target"]]
+        feature_cols = get_feature_columns(df)
 
         model = MomentumModel()
         model.fit(train[feature_cols], train["long_target"])
@@ -237,66 +213,28 @@ def train_crypto():
         preds = model.predict(test[feature_cols])
 
         returns = []
-
         for i, pred in enumerate(preds):
-
             if pred < 0.55:
                 continue
-
             if test["vol_percentile"].iloc[i] < VOL_FILTER:
                 continue
-
             if test["long_target"].iloc[i] == 1:
                 r = RR_RATIO - COST
             else:
                 r = -1 - COST
-
             returns.append(r)
 
         sharpe = compute_sharpe(returns)
-        print(f"{symbol} | Sharpe: {round(sharpe,4)} | Trades: {len(returns)}")
-
+        print(f"  {symbol} | Sharpe: {round(sharpe,4)} | Trades: {len(returns)}")
         portfolio_returns.extend(returns)
 
     portfolio_sharpe = compute_sharpe(portfolio_returns)
-
     print(f"\nCRYPTO Portfolio Sharpe: {round(portfolio_sharpe,4)}")
     print(f"Total Trades: {len(portfolio_returns)}")
 
-    # Train final crypto model
-    full_data = []
-
-    for symbol in CRYPTO_SYMBOLS:
-        df = fetch_market_data(symbol, TIMEFRAME, HISTORY_LIMIT)
-        if df is None or len(df) < 500:
-            continue
-        df.index = pd.to_datetime(df.index, utc=True)
-        df = engineer_features(df)
-        df = create_crypto_target(df, LOOKAHEAD, RR_RATIO)
-        df = df.dropna()
-        full_data.append(df)
-
-    if full_data:
-        full_df = pd.concat(full_data)
-        feature_cols = [c for c in full_df.columns if c not in ["long_target"]]
-        final_model = MomentumModel()
-        final_model.fit(full_df[feature_cols], full_df["long_target"])
-        joblib.dump(final_model, MODEL_DIR / "crypto_model.pkl")
-        print("CRYPTO model saved.")
-
-# ==========================================
-# PARALLEL EXECUTION
-# ==========================================
 
 if __name__ == "__main__":
-
-    fx_process = Process(target=train_fx)
-    crypto_process = Process(target=train_crypto)
-
-    fx_process.start()
-    crypto_process.start()
-
-    fx_process.join()
-    crypto_process.join()
-
-    print("\nAll models trained in parallel successfully.")
+    # Sequential execution (no multiprocessing — avoids container timeouts)
+    train_fx()
+    train_crypto()
+    print("\nAll models trained successfully.")

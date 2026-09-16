@@ -1,0 +1,34 @@
+{
+  "track": "B - FOREX EDGE-RECOVERY",
+  "date": "2026-09-14T23:30:00+00:00",
+  "objective": "Test fundamentally different FX methodologies to discover genuine OOS edge.",
+  "methodology_changes": [
+    "Volatility prediction (RF regression on future realized vol) -> trade only low-vol",
+    "Large move prediction (RF classifier on |5h return| > 0.2%)",
+    "Continuation prediction (sign persistence over 5h)",
+    "Direction with cross-asset USD strength proxy (EURUSD+GBPUSD+USDJPY+AUDUSD+USDCHF)",
+    "LightGBM direction baseline",
+    "Added features: volatility ratio, ATR ratio, range structure, ADX/DI spread, gap, VWAP proxy, session flags"
+  ],
+  "results": {
+    "volatility_prediction": {"sharpe": -25.69, "trades": 3454, "return": -0.000014, "decision": "REJECTED"},
+    "large_move_prediction": {"sharpe": -3.45, "trades": 30, "return": -0.000000, "decision": "REJECTED"},
+    "continuation_prediction": {"sharpe": -14.51, "trades": 206, "return": -0.000000, "decision": "REJECTED"},
+    "direction_with_usd_strength": {"sharpe": -30.34, "trades": 2585, "return": -0.000012, "decision": "REJECTED"},
+    "lightgbm_direction": "not available (not installed)"
+  },
+  "conclusion": "All alternative FX methodologies tested NEGATIVE. No OOS edge found across: volatility prediction, large-move prediction, continuation prediction, direction with cross-asset features, or LightGBM baseline.",
+  "bugs_fixed_during_this_phase": [
+    "Target alignment: targets now computed on full df before chronological split",
+    "Volatility target lookahead: future vol shifted to be 'known at bar t' for training only",
+    "Index alignment: OOS features and targets properly aligned by timestamp"
+  ],
+  "remaining_untested_approaches": [
+    "Regime-conditioned models (separate model per regime)",
+    "Meta-labeling (two-stage: direction + sizing)",
+    "CPCV / Deflated Sharpe statistical controls",
+    "Neural/temporal models",
+    "Ensemble methods",
+    "Alternative data (deeper history, volume, spreads)"
+  ]
+}

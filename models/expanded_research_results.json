@@ -1,0 +1,218 @@
+[
+  {
+    "id": "EXP-015",
+    "name": "Momentum 15m",
+    "timeframe": "15m",
+    "target": "direction",
+    "strategy": "momentum",
+    "model": "rule_based",
+    "symbol": "EURUSD",
+    "train_period": [
+      "2016-01-01",
+      "2018-12-31"
+    ],
+    "val_period": [
+      "2019-01-01",
+      "2019-12-31"
+    ],
+    "oos_period": [
+      "2020-01-01",
+      "2020-12-31"
+    ],
+    "n_train": 0,
+    "n_val": 0,
+    "n_oos": 24852,
+    "n_trades": 24850,
+    "total_return": -0.00010431639999849722,
+    "sharpe": -78.00446400309261,
+    "sortino": -105.90758243099123,
+    "max_drawdown": 10.430969999998991,
+    "profit_factor": 0.2375178712916478,
+    "expectancy": -0.0004197843058349655,
+    "win_rate": 0.21400402414486921,
+    "avg_win": 0.0006110417450169673,
+    "avg_loss": -0.0007004484947777557,
+    "status": "completed",
+    "notes": ""
+  },
+  {
+    "id": "EXP-016",
+    "name": "Momentum 4H",
+    "timeframe": "4h",
+    "target": "direction",
+    "strategy": "momentum",
+    "model": "rule_based",
+    "symbol": "EURUSD",
+    "train_period": [
+      "2016-01-01",
+      "2018-12-31"
+    ],
+    "val_period": [
+      "2019-01-01",
+      "2019-12-31"
+    ],
+    "oos_period": [
+      "2020-01-01",
+      "2020-12-31"
+    ],
+    "n_train": 0,
+    "n_val": 0,
+    "n_oos": 1603,
+    "n_trades": 1601,
+    "total_return": -7.0894000002590475e-06,
+    "sharpe": -5.633610735599496,
+    "sortino": -7.926595430480305,
+    "max_drawdown": 0.7102799999999323,
+    "profit_factor": 0.6643753254746272,
+    "expectancy": -0.0004428107432854041,
+    "win_rate": 0.41099312929419113,
+    "avg_win": 0.002132765957446854,
+    "avg_loss": -0.0022399787910922188,
+    "status": "completed",
+    "notes": ""
+  },
+  {
+    "id": "EXP-017",
+    "name": "Momentum 1D",
+    "timeframe": "1d",
+    "target": "direction",
+    "strategy": "momentum",
+    "model": "rule_based",
+    "symbol": "EURUSD",
+    "train_period": [
+      "2016-01-01",
+      "2018-12-31"
+    ],
+    "val_period": [
+      "2019-01-01",
+      "2019-12-31"
+    ],
+    "oos_period": [
+      "2020-01-01",
+      "2020-12-31"
+    ],
+    "n_train": 0,
+    "n_val": 0,
+    "n_oos": 314,
+    "n_trades": 312,
+    "total_return": 2.5611999987449963e-06,
+    "sharpe": 1.8377676045870457,
+    "sortino": 2.842975780880349,
+    "max_drawdown": 0.07900999999999625,
+    "profit_factor": 1.3645524937372107,
+    "expectancy": 0.0008208974358974755,
+    "win_rate": 0.5160256410256411,
+    "avg_win": 0.00595453416149072,
+    "avg_loss": -0.0046527152317880375,
+    "status": "completed",
+    "notes": ""
+  },
+  {
+    "id": "EXP-018",
+    "name": "Breakout 1H",
+    "timeframe": "1h",
+    "target": "direction",
+    "strategy": "breakout",
+    "model": "rule_based",
+    "symbol": "EURUSD",
+    "train_period": [
+      "2016-01-01",
+      "2018-12-31"
+    ],
+    "val_period": [
+      "2019-01-01",
+      "2019-12-31"
+    ],
+    "oos_period": [
+      "2020-01-01",
+      "2020-12-31"
+    ],
+    "n_train": 0,
+    "n_val": 0,
+    "n_oos": 6214,
+    "n_trades": 0,
+    "total_return": 0,
+    "sharpe": 0,
+    "sortino": 0.0,
+    "max_drawdown": 0.0,
+    "profit_factor": 0.0,
+    "expectancy": 0.0,
+    "win_rate": 0.0,
+    "avg_win": 0.0,
+    "avg_loss": 0.0,
+    "status": "failed",
+    "notes": "'sortino'"
+  },
+  {
+    "id": "EXP-019",
+    "name": "Trend Following 1H",
+    "timeframe": "1h",
+    "target": "direction",
+    "strategy": "trend_following",
+    "model": "rule_based",
+    "symbol": "EURUSD",
+    "train_period": [
+      "2016-01-01",
+      "2018-12-31"
+    ],
+    "val_period": [
+      "2019-01-01",
+      "2019-12-31"
+    ],
+    "oos_period": [
+      "2020-01-01",
+      "2020-12-31"
+    ],
+    "n_train": 0,
+    "n_val": 0,
+    "n_oos": 6214,
+    "n_trades": 4545,
+    "total_return": -1.834670000112965e-05,
+    "sharpe": -19.670988307552275,
+    "sortino": -27.043282591819658,
+    "max_drawdown": 1.834619999999802,
+    "profit_factor": 0.48338655268155967,
+    "expectancy": -0.000403667766776634,
+    "win_rate": 0.33135313531353133,
+    "avg_win": 0.0011398871181939351,
+    "avg_loss": -0.0011685883514313484,
+    "status": "completed",
+    "notes": ""
+  },
+  {
+    "id": "EXP-020",
+    "name": "Session Momentum 15m",
+    "timeframe": "15m",
+    "target": "direction",
+    "strategy": "session_momentum",
+    "model": "rule_based",
+    "symbol": "EURUSD",
+    "train_period": [
+      "2016-01-01",
+      "2018-12-31"
+    ],
+    "val_period": [
+      "2019-01-01",
+      "2019-12-31"
+    ],
+    "oos_period": [
+      "2020-01-01",
+      "2020-12-31"
+    ],
+    "n_train": 0,
+    "n_val": 0,
+    "n_oos": 24852,
+    "n_trades": 8256,
+    "total_return": -3.4728599995432885e-05,
+    "sharpe": -66.54540111396689,
+    "sortino": -90.9037173549614,
+    "max_drawdown": 3.4726799999996167,
+    "profit_factor": 0.2961341553877752,
+    "expectancy": -0.00042064680232553625,
+    "win_rate": 0.2565406976744186,
+    "avg_win": 0.0006898583569405534,
+    "avg_loss": -0.0008038416422286933,
+    "status": "completed",
+    "notes": ""
+  }
+]

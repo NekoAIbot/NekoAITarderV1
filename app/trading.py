@@ -1,9 +1,15 @@
+# app/trading.py
+"""Core trading engine for Flux.
+
+Generates model-driven trade signals, executes through broker/mock.
+"""
 import pandas as pd
 import numpy as np
 import random
 import time
 import os
-from datetime import datetime
+from pathlib import Path
+from datetime import datetime, timezone
 import joblib
 
 from config import get_today_symbols, SL_AMOUNT, TP_AMOUNT, USE_MOCK_MT5
@@ -17,11 +23,13 @@ from app.risk_manager import RiskManager
 from app.id_manager import IDManager
 
 MOCK_TRADE_HOLD_SECONDS = int(os.getenv("MOCK_TRADE_HOLD_SECONDS", 120))
-PRE_SIGNAL_WAIT        = 30  # seconds
-MODEL_PATH = "/workspaces/NekoAITarderV1/models/production/fx_regime_models.joblib"
+PRE_SIGNAL_WAIT = 30  # seconds between cycles
+MODEL_PATH = str(
+    Path(__file__).resolve().parent.parent / "models" / "production" / "fx_regime_models.joblib"
+)
 
-# Load production models bundle and normalize structure to
-# production_models[regime] = {"model": model, "features": [...]}
+# Load production models bundle
+# Structure: production_models[regime] = {"model": model, "features": [...]}
 if os.path.exists(MODEL_PATH):
     bundle = joblib.load(MODEL_PATH)
     raw_models = bundle.get("models", {})
@@ -38,7 +46,7 @@ else:
 
 
 def detect_regime(df):
-    """Detect numeric volatility regime (0,1,2) from price series."""
+    """Detect numeric volatility regime (0, 1, 2) from price series."""
     s = df.copy()
     ret = s["close"].pct_change()
     vol = ret.rolling(200).std()
@@ -46,16 +54,15 @@ def detect_regime(df):
     regime = pd.cut(pct, bins=[0.0, 0.33, 0.66, 1.0], labels=[0, 1, 2]).astype(float)
     return int(regime.iloc[-1])
 
-from app.models.ai_model import MomentumModel as BasicModel  # fallback
-
 
 def trading_job():
+    """Main trading cycle."""
     symbols = get_today_symbols()
-    print(f"[{datetime.utcnow()}] Trading cycle: {symbols}")
+    print(f"[{datetime.now(timezone.utc)}] Trading cycle: {symbols}")
 
-    mt5   = initialize_mt5()
-    rm    = RiskManager()
-    idm   = IDManager()
+    mt5 = initialize_mt5()
+    rm = RiskManager()
+    idm = IDManager()
 
     for sym in symbols:
         pre = (
@@ -68,8 +75,8 @@ def trading_job():
         send_message_channel(pre)
         time.sleep(PRE_SIGNAL_WAIT)
 
-        df  = fetch_market_data(sym)
-        ns  = get_news_sentiment(sym)
+        df = fetch_market_data(sym)
+        ns = get_news_sentiment(sym)
 
         # Use production model if available
         regime = detect_regime(df)
@@ -90,39 +97,73 @@ def trading_job():
                 "If model output > 0, bias is BUY; otherwise SELL. Confidence is the absolute model output."
             )
         else:
-            model = BasicModel()
-            out = model.predict(df, ns)
-            sig = out.get("signal", "HOLD").upper()
-            conf = out.get("confidence", 0.0)
-            pc = out.get("predicted_change", 0.0)
-            model_name = "MomentumModel (fallback)"
-            indicator_used = "MA, RSI, ATR, ADX, Bollinger width, MACD, OBV, sentiment"
-            indicator_reason = (
-                "Fallback model combines trend, momentum, volatility, volume, and sentiment features "
-                "to infer near-term direction."
-            )
-            strategy_explanation = (
-                "Model selects BUY/SELL from class probabilities and outputs predicted change and confidence."
-            )
+            # Fallback: no production model, use deterministic fallback
+            sig = "HOLD"
+            conf = 0.0
+            pc = 0.0
+            model_name = "Fallback (no production model)"
+            indicator_used = "None"
+            indicator_reason = "No production model available; returning HOLD."
+            strategy_explanation = "System does not trade without a validated production model."
 
         sid = idm.next()
 
+        # Default SL/TP values (will be overridden if entry succeeds)
+        sl_price = None
+        tp1_price = None
+        tp2_price = None
+        tp3_price = None
+        sl_calculation = "N/A"
+        tp_calculation = "N/A"
+
         entry = None
-        if mt5 and not USE_MOCK_MT5:
+        if USE_MOCK_MT5:
+            entry = df["close"].iloc[-1]
+        elif mt5 is not None:
             try:
                 import MetaTrader5 as mt5mod
+
                 mt5mod.symbol_select(sym, True)
                 tick = mt5mod.symbol_info_tick(sym)
-                if tick and ((sig == "BUY" and tick.ask is not None) or (sig == "SELL" and tick.bid is not None)):
+                if tick and (
+                    (sig == "BUY" and tick.ask is not None)
+                    or (sig == "SELL" and tick.bid is not None)
+                ):
                     entry = tick.ask if sig == "BUY" else tick.bid
-            except ImportError:
-                entry = df['close'].iloc[-1]
+            except Exception:
+                entry = None
 
         if entry is None:
-            entry = df['close'].iloc[-1]
+            if USE_MOCK_MT5:
+                failure_reason = "No mock reference price available; execution skipped."
+            else:
+                failure_reason = "MT5 unavailable in LIVE; cannot execute without broker quote."
+            log_trade_event(
+                symbol=sym,
+                signal=sig,
+                status="failed",
+                volume=0,
+                entry_price=None,
+                model_name=model_name,
+                indicator_used=indicator_used,
+                indicator_reason=indicator_reason,
+                strategy_explanation=strategy_explanation,
+                sl_price=sl_price,
+                tp1_price=tp1_price,
+                tp2_price=tp2_price,
+                tp3_price=tp3_price,
+                sl_calculation=sl_calculation,
+                tp_calculation=tp_calculation,
+                news_sentiment=ns,
+                predicted_change_pct=pc * 100,
+                confidence_pct=conf * 100,
+                failure_reason=failure_reason,
+            )
+            continue
 
+        # Calculate SL/TP now that we have entry
         pip = 0.01 if sym.endswith("JPY") else 0.0001
-        sl_price  = entry - SL_AMOUNT * pip if sig == "BUY" else entry + SL_AMOUNT * pip
+        sl_price = entry - SL_AMOUNT * pip if sig == "BUY" else entry + SL_AMOUNT * pip
         tp1_price = entry + TP_AMOUNT * pip if sig == "BUY" else entry - TP_AMOUNT * pip
         tp2_price = entry + 2 * TP_AMOUNT * pip if sig == "BUY" else entry - 2 * TP_AMOUNT * pip
         tp3_price = entry + 3 * TP_AMOUNT * pip if sig == "BUY" else entry - 3 * TP_AMOUNT * pip
@@ -178,9 +219,9 @@ def trading_job():
             continue
 
         box = (
-            f"┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓\n"
-            f"┃ 🚀 NekoAIBot Trade Signal 🚀 ┃\n"
-            f"┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛\n\n"
+            "┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓\n"
+            "┃ 🚀 Flux Trade Signal 🚀 ┃\n"
+            "┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛\n\n"
             f"Signal ID: {sid}\n"
             f"Pair/Asset: {sym}\n"
             f"Predicted Change: {pc*100:.2f}%\n"
@@ -189,22 +230,47 @@ def trading_job():
             f"Confidence: {conf*100:.1f}%\n\n"
             f"Entry: {entry:.5f}\n"
             f"Stop Loss: {sl_price:.5f}\n"
-            f"——————————————\nTake Profits:\n"
+            "——————————————\nTake Profits:\n"
             f"  • TP1: {tp1_price:.5f}\n"
             f"  • TP2: {tp2_price:.5f}\n"
             f"  • TP3: {tp3_price:.5f}\n\n"
-            f"⚠️ Risk Warning: Trading involves significant risk.\n\n"
-            f"┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓\n"
-            f"┃   NekoAIBot - Next-Gen Trading   ┃\n"
-            f"┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛"
+            "⚠️ Risk Warning: Trading involves significant risk.\n\n"
+            "┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓\n"
+            "┃   Flux - Autonomous Trading   ┃\n"
+            "┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛"
         )
         send_message(f"<pre>{box}</pre>")
         send_message_channel(f"<pre>{box}</pre>")
 
         volume = rm.get_lot()
-        res    = open_trade(mt5, sym, sig, volume)
+        if not rm.risk_approve_intent(sym, sig, volume):
+            failure_reason = "Risk approval denied intent."
+            log_trade_event(
+                symbol=sym,
+                signal=sig,
+                status="failed",
+                volume=volume,
+                entry_price=entry,
+                model_name=model_name,
+                indicator_used=indicator_used,
+                indicator_reason=indicator_reason,
+                strategy_explanation=strategy_explanation,
+                sl_price=sl_price,
+                tp1_price=tp1_price,
+                tp2_price=tp2_price,
+                tp3_price=tp3_price,
+                sl_calculation=sl_calculation,
+                tp_calculation=tp_calculation,
+                news_sentiment=ns,
+                predicted_change_pct=pc * 100,
+                confidence_pct=conf * 100,
+                failure_reason=failure_reason,
+            )
+            continue
+
+        res = open_trade(mt5, sym, sig, volume)
         if not res or (hasattr(res, "retcode") and res.retcode != 0):
-            failure_reason = "open_trade returned no result. Check MT5 logs for exact broker failure."
+            failure_reason = "open_trade returned no result. Check broker logs."
             if hasattr(res, "retcode"):
                 failure_reason = f"retcode={res.retcode} comment={getattr(res, 'comment', '')}".strip()
             log_trade_event(
@@ -253,22 +319,14 @@ def trading_job():
             notes=f"Order accepted. ticket={ticket}",
         )
 
-        time.sleep(MOCK_TRADE_HOLD_SECONDS)
-        close_trade(mt5, ticket, sym)
-
-        profit = random.choice([TP_AMOUNT * pip, -SL_AMOUNT * pip])
-        win = profit > 0
-        exit_price = entry + profit if sig == "BUY" else entry - profit
-
+        # Stage 0: no unconditional auto-close.
+        # Realized outcome must come from broker history or explicit position management.
         log_trade_event(
             symbol=sym,
             signal=sig,
-            status="closed",
+            status="executed_pending_close",
             volume=volume,
             entry_price=entry,
-            exit_price=exit_price,
-            profit=profit,
-            win=win,
             model_name=model_name,
             indicator_used=indicator_used,
             indicator_reason=indicator_reason,
@@ -282,11 +340,7 @@ def trading_job():
             news_sentiment=ns,
             predicted_change_pct=pc * 100,
             confidence_pct=conf * 100,
-            notes=f"Closed ticket={ticket}",
+            notes=f"Order accepted. ticket={ticket}. Close not automated in Stage 0.",
         )
-
-        increment_trade_count(sym, win=win)
-        rm.adjust(win)
-        print(f"🏁 {sym} {'WIN' if win else 'LOSS'} ({profit:.5f})")
 
     shutdown_mt5(mt5)

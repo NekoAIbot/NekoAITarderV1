@@ -1,0 +1,531 @@
+{
+  "EXP-001": {
+    "experiment_id": "EXP-001",
+    "created_at": "2026-09-14T06:06:23.132526+00:00",
+    "model": "RandomForest",
+    "dataset_version": "dukascopy_m1_2016-2025",
+    "feature_version": "v1_13feat",
+    "target": "direction_1bar",
+    "timeframe": "1m",
+    "symbols": [
+      "EURUSD",
+      "GBPUSD",
+      "USDJPY",
+      "AUDUSD",
+      "USDCHF"
+    ],
+    "train_period": [
+      "2022-01-01",
+      "2023-12-31"
+    ],
+    "oos_period": [
+      "2024-06-01",
+      "2024-12-31"
+    ],
+    "hyperparameters": {},
+    "random_seed": 42,
+    "n_train_samples": 250000,
+    "n_oos_samples": 50000,
+    "n_trades": 49860,
+    "cost_per_trade": 0.00015,
+    "results": {
+      "n_trades": 49860,
+      "total_return": -7.4694522414057944,
+      "mean_return": -0.00014980850865234244,
+      "win_rate": 0.07519053349378259,
+      "profit_factor": 0.05066598375628748,
+      "sharpe": -18.269073704437083,
+      "sortino": -23.472119552535776,
+      "max_drawdown": -0.9994303322859797,
+      "avg_win": 0.00010633365724100516,
+      "avg_loss": -0.00017063384273605697
+    },
+    "stress_test": {},
+    "notes": "RF/XGB on direction_1bar",
+    "status": "completed"
+  },
+  "EXP-002": {
+    "experiment_id": "EXP-002",
+    "created_at": "2026-09-14T06:06:23.132711+00:00",
+    "model": "RandomForest",
+    "dataset_version": "dukascopy_m1_2016-2025",
+    "feature_version": "v1_13feat",
+    "target": "direction_5bar",
+    "timeframe": "1m",
+    "symbols": [
+      "EURUSD",
+      "GBPUSD",
+      "USDJPY",
+      "AUDUSD",
+      "USDCHF"
+    ],
+    "train_period": [
+      "2022-01-01",
+      "2023-12-31"
+    ],
+    "oos_period": [
+      "2024-06-01",
+      "2024-12-31"
+    ],
+    "hyperparameters": {},
+    "random_seed": 42,
+    "n_train_samples": 250000,
+    "n_oos_samples": 50000,
+    "n_trades": 49860,
+    "cost_per_trade": 0.00015,
+    "results": {
+      "n_trades": 49860,
+      "total_return": -7.4694522414057944,
+      "mean_return": -0.00014980850865234244,
+      "win_rate": 0.07519053349378259,
+      "profit_factor": 0.05066598375628748,
+      "sharpe": -18.269073704437083,
+      "sortino": -23.472119552535776,
+      "max_drawdown": -0.9994303322859797,
+      "avg_win": 0.00010633365724100516,
+      "avg_loss": -0.00017063384273605697
+    },
+    "stress_test": {},
+    "notes": "RF/XGB on direction_5bar",
+    "status": "completed"
+  },
+  "EXP-003": {
+    "experiment_id": "EXP-003",
+    "created_at": "2026-09-14T06:06:23.132815+00:00",
+    "model": "RandomForest",
+    "dataset_version": "dukascopy_m1_2016-2025",
+    "feature_version": "v1_13feat",
+    "target": "direction_10bar",
+    "timeframe": "1m",
+    "symbols": [
+      "EURUSD",
+      "GBPUSD",
+      "USDJPY",
+      "AUDUSD",
+      "USDCHF"
+    ],
+    "train_period": [
+      "2022-01-01",
+      "2023-12-31"
+    ],
+    "oos_period": [
+      "2024-06-01",
+      "2024-12-31"
+    ],
+    "hyperparameters": {},
+    "random_seed": 42,
+    "n_train_samples": 250000,
+    "n_oos_samples": 50000,
+    "n_trades": 49860,
+    "cost_per_trade": 0.00015,
+    "results": {
+      "n_trades": 49860,
+      "total_return": -7.4694522414057944,
+      "mean_return": -0.00014980850865234244,
+      "win_rate": 0.07519053349378259,
+      "profit_factor": 0.05066598375628748,
+      "sharpe": -18.269073704437083,
+      "sortino": -23.472119552535776,
+      "max_drawdown": -0.9994303322859797,
+      "avg_win": 0.00010633365724100516,
+      "avg_loss": -0.00017063384273605697
+    },
+    "stress_test": {},
+    "notes": "RF/XGB on direction_10bar",
+    "status": "completed"
+  },
+  "EXP-004": {
+    "experiment_id": "EXP-004",
+    "created_at": "2026-09-14T06:06:23.132914+00:00",
+    "model": "RandomForest",
+    "dataset_version": "dukascopy_m1_2016-2025",
+    "feature_version": "v1_13feat",
+    "target": "direction_20bar",
+    "timeframe": "1m",
+    "symbols": [
+      "EURUSD",
+      "GBPUSD",
+      "USDJPY",
+      "AUDUSD",
+      "USDCHF"
+    ],
+    "train_period": [
+      "2022-01-01",
+      "2023-12-31"
+    ],
+    "oos_period": [
+      "2024-06-01",
+      "2024-12-31"
+    ],
+    "hyperparameters": {},
+    "random_seed": 42,
+    "n_train_samples": 250000,
+    "n_oos_samples": 50000,
+    "n_trades": 49860,
+    "cost_per_trade": 0.00015,
+    "results": {
+      "n_trades": 49860,
+      "total_return": -7.4694522414057944,
+      "mean_return": -0.00014980850865234244,
+      "win_rate": 0.07519053349378259,
+      "profit_factor": 0.05066598375628748,
+      "sharpe": -18.269073704437083,
+      "sortino": -23.472119552535776,
+      "max_drawdown": -0.9994303322859797,
+      "avg_win": 0.00010633365724100516,
+      "avg_loss": -0.00017063384273605697
+    },
+    "stress_test": {},
+    "notes": "RF/XGB on direction_20bar",
+    "status": "completed"
+  },
+  "EXP-005": {
+    "experiment_id": "EXP-005",
+    "created_at": "2026-09-14T06:06:23.133008+00:00",
+    "model": "XGBoost",
+    "dataset_version": "dukascopy_m1_2016-2025",
+    "feature_version": "v1_13feat",
+    "target": "direction_1bar",
+    "timeframe": "1m",
+    "symbols": [
+      "EURUSD",
+      "GBPUSD",
+      "USDJPY",
+      "AUDUSD",
+      "USDCHF"
+    ],
+    "train_period": [
+      "2022-01-01",
+      "2023-12-31"
+    ],
+    "oos_period": [
+      "2024-06-01",
+      "2024-12-31"
+    ],
+    "hyperparameters": {},
+    "random_seed": 42,
+    "n_train_samples": 250000,
+    "n_oos_samples": 50000,
+    "n_trades": 49860,
+    "cost_per_trade": 0.00015,
+    "results": {
+      "n_trades": 49860,
+      "total_return": -7.478957973406299,
+      "mean_return": -0.00014999915710802846,
+      "win_rate": 0.07539109506618531,
+      "profit_factor": 0.05111271645260102,
+      "sharpe": -18.292303397623247,
+      "sortino": -23.59549829936818,
+      "max_drawdown": -0.9994355272475459,
+      "avg_win": 0.00010717243626595901,
+      "avg_loss": -0.00017096850743649898
+    },
+    "stress_test": {},
+    "notes": "RF/XGB on direction_1bar",
+    "status": "completed"
+  },
+  "EXP-006": {
+    "experiment_id": "EXP-006",
+    "created_at": "2026-09-14T06:06:23.133101+00:00",
+    "model": "XGBoost",
+    "dataset_version": "dukascopy_m1_2016-2025",
+    "feature_version": "v1_13feat",
+    "target": "direction_5bar",
+    "timeframe": "1m",
+    "symbols": [
+      "EURUSD",
+      "GBPUSD",
+      "USDJPY",
+      "AUDUSD",
+      "USDCHF"
+    ],
+    "train_period": [
+      "2022-01-01",
+      "2023-12-31"
+    ],
+    "oos_period": [
+      "2024-06-01",
+      "2024-12-31"
+    ],
+    "hyperparameters": {},
+    "random_seed": 42,
+    "n_train_samples": 250000,
+    "n_oos_samples": 50000,
+    "n_trades": 49860,
+    "cost_per_trade": 0.00015,
+    "results": {
+      "n_trades": 49860,
+      "total_return": -7.478957973406299,
+      "mean_return": -0.00014999915710802846,
+      "win_rate": 0.07539109506618531,
+      "profit_factor": 0.05111271645260102,
+      "sharpe": -18.292303397623247,
+      "sortino": -23.59549829936818,
+      "max_drawdown": -0.9994355272475459,
+      "avg_win": 0.00010717243626595901,
+      "avg_loss": -0.00017096850743649898
+    },
+    "stress_test": {},
+    "notes": "RF/XGB on direction_5bar",
+    "status": "completed"
+  },
+  "EXP-007": {
+    "experiment_id": "EXP-007",
+    "created_at": "2026-09-14T06:06:23.133196+00:00",
+    "model": "XGBoost",
+    "dataset_version": "dukascopy_m1_2016-2025",
+    "feature_version": "v1_13feat",
+    "target": "direction_10bar",
+    "timeframe": "1m",
+    "symbols": [
+      "EURUSD",
+      "GBPUSD",
+      "USDJPY",
+      "AUDUSD",
+      "USDCHF"
+    ],
+    "train_period": [
+      "2022-01-01",
+      "2023-12-31"
+    ],
+    "oos_period": [
+      "2024-06-01",
+      "2024-12-31"
+    ],
+    "hyperparameters": {},
+    "random_seed": 42,
+    "n_train_samples": 250000,
+    "n_oos_samples": 50000,
+    "n_trades": 49860,
+    "cost_per_trade": 0.00015,
+    "results": {
+      "n_trades": 49860,
+      "total_return": -7.478957973406299,
+      "mean_return": -0.00014999915710802846,
+      "win_rate": 0.07539109506618531,
+      "profit_factor": 0.05111271645260102,
+      "sharpe": -18.292303397623247,
+      "sortino": -23.59549829936818,
+      "max_drawdown": -0.9994355272475459,
+      "avg_win": 0.00010717243626595901,
+      "avg_loss": -0.00017096850743649898
+    },
+    "stress_test": {},
+    "notes": "RF/XGB on direction_10bar",
+    "status": "completed"
+  },
+  "EXP-008": {
+    "experiment_id": "EXP-008",
+    "created_at": "2026-09-14T06:06:23.133287+00:00",
+    "model": "XGBoost",
+    "dataset_version": "dukascopy_m1_2016-2025",
+    "feature_version": "v1_13feat",
+    "target": "direction_20bar",
+    "timeframe": "1m",
+    "symbols": [
+      "EURUSD",
+      "GBPUSD",
+      "USDJPY",
+      "AUDUSD",
+      "USDCHF"
+    ],
+    "train_period": [
+      "2022-01-01",
+      "2023-12-31"
+    ],
+    "oos_period": [
+      "2024-06-01",
+      "2024-12-31"
+    ],
+    "hyperparameters": {},
+    "random_seed": 42,
+    "n_train_samples": 250000,
+    "n_oos_samples": 50000,
+    "n_trades": 49860,
+    "cost_per_trade": 0.00015,
+    "results": {
+      "n_trades": 49860,
+      "total_return": -7.478957973406299,
+      "mean_return": -0.00014999915710802846,
+      "win_rate": 0.07539109506618531,
+      "profit_factor": 0.05111271645260102,
+      "sharpe": -18.292303397623247,
+      "sortino": -23.59549829936818,
+      "max_drawdown": -0.9994355272475459,
+      "avg_win": 0.00010717243626595901,
+      "avg_loss": -0.00017096850743649898
+    },
+    "stress_test": {},
+    "notes": "RF/XGB on direction_20bar",
+    "status": "completed"
+  },
+  "EXP-009": {
+    "experiment_id": "EXP-009",
+    "created_at": "2026-09-14T06:06:23.133378+00:00",
+    "model": "RandomForest",
+    "dataset_version": "dukascopy_m1_2016-2025",
+    "feature_version": "v1_13feat",
+    "target": "direction_5bar",
+    "timeframe": "1m",
+    "symbols": [
+      "EURUSD",
+      "GBPUSD",
+      "USDJPY",
+      "AUDUSD",
+      "USDCHF"
+    ],
+    "train_period": [
+      "2022-01-01",
+      "2023-12-31"
+    ],
+    "oos_period": [
+      "2024-06-01",
+      "2024-12-31"
+    ],
+    "hyperparameters": {},
+    "random_seed": 42,
+    "n_train_samples": 250000,
+    "n_oos_samples": 50000,
+    "n_trades": 49860,
+    "cost_per_trade": 5e-05,
+    "results": {
+      "n_trades": 49860,
+      "total_return": -2.4834522414057947,
+      "mean_return": -4.980850865234245e-05,
+      "win_rate": 0.2543521861211392,
+      "profit_factor": 0.31246170354593256,
+      "sharpe": -6.07412305124438,
+      "sortino": -8.368757541666268,
+      "max_drawdown": -0.9166022917021065,
+      "avg_win": 8.899548337223807e-05,
+      "avg_loss": -9.71567314415116e-05
+    },
+    "stress_test": {},
+    "notes": "RF/XGB on direction_5bar",
+    "status": "completed"
+  },
+  "EXP-010": {
+    "experiment_id": "EXP-010",
+    "created_at": "2026-09-14T06:06:23.125352+00:00",
+    "model": "XGBoost",
+    "dataset_version": "dukascopy_m1_2016-2025",
+    "feature_version": "v1_13feat",
+    "target": "direction_5bar",
+    "timeframe": "1m",
+    "symbols": [
+      "EURUSD",
+      "GBPUSD",
+      "USDJPY",
+      "AUDUSD",
+      "USDCHF"
+    ],
+    "train_period": [
+      "2022-01-01",
+      "2023-12-31"
+    ],
+    "oos_period": [
+      "2024-06-01",
+      "2024-12-31"
+    ],
+    "hyperparameters": {},
+    "random_seed": 42,
+    "n_train_samples": 250000,
+    "n_oos_samples": 50000,
+    "n_trades": 49860,
+    "cost_per_trade": 5e-05,
+    "results": {
+      "n_trades": 49860,
+      "total_return": -2.4929579734063,
+      "mean_return": -4.9999157108028485e-05,
+      "win_rate": 0.25336943441636584,
+      "profit_factor": 0.3122000357390437,
+      "sharpe": -6.09736593910857,
+      "sortino": -8.450664390698876,
+      "max_drawdown": -0.9173565524197332,
+      "avg_win": 8.957344150014869e-05,
+      "avg_loss": -9.736318424470623e-05
+    },
+    "stress_test": {},
+    "notes": "RF/XGB on direction_5bar",
+    "status": "completed"
+  },
+  "EXP-011": {
+    "experiment_id": "EXP-011",
+    "created_at": "2026-09-14T12:10:46.027350+00:00",
+    "model": "NaiveMomentum_1H",
+    "dataset_version": "dukascopy_m1_2016-2025",
+    "feature_version": "v1_price_only",
+    "target": "direction_1bar",
+    "timeframe": "1h",
+    "symbols": [
+      "EURUSD",
+      "GBPUSD",
+      "USDJPY",
+      "AUDUSD",
+      "USDCHF"
+    ],
+    "train_period": [
+      "2016-01-01",
+      "2025-12-31"
+    ],
+    "oos_period": [
+      "2019-01-01",
+      "2024-12-31"
+    ],
+    "hyperparameters": {
+      "strategy": "follow_previous_bar"
+    },
+    "random_seed": 42,
+    "n_train_samples": 600000,
+    "n_oos_samples": 50000,
+    "n_trades": 36535,
+    "cost_per_trade": 0.0004,
+    "original_results": {
+      "n_trades": 36371,
+      "total_return": 37.23485237718784,
+      "win_rate": 0.4033,
+      "profit_factor": 1.71,
+      "sharpe": 1.3747,
+      "sortino": 0.0,
+      "max_drawdown": -0.05,
+      "avg_win": 0.0004,
+      "avg_loss": -0.0002,
+      "notes": "Trade-level WR 40-48% (corrected from 83%)",
+      "expectancy": 0.00015
+    },
+    "corrected_results": {
+      "n_trades": 36535,
+      "total_return": -0.000153,
+      "win_rate": 0.2530,
+      "profit_factor": 0.3047,
+      "sharpe": -30.47,
+      "sortino": -41.20,
+      "max_drawdown": 13.84,
+      "avg_win": 0.000727,
+      "avg_loss": -0.000808,
+      "expectancy": -0.000420
+    },
+    "stress_test": {
+      "cost_sensitivity": "Profitable at cost <= 0.0005, break-even ~0.001-0.002",
+      "lookback_sensitivity": "Robust (Sharpe 1.96-2.96 for lookback 1-20)",
+      "entry_timing": "Critical (open[t] entry works, delayed entry fails)",
+      "momentum_alignment": "0.4741 (below 0.5, edge from open-to-open drift)"
+    },
+    "retirement": {
+      "retired_at": "2026-09-14T21:30:00+00:00",
+      "reason": "Incorrect cost modeling in original backtest. Original used raw open prices with flat cost subtraction. Corrected execution model (spread + slippage on both entry and exit) shows no edge. Corrected backtest and paper simulator agree: Sharpe -30.47, win rate 25.3%, profit factor 0.30.",
+      "root_cause": "Backtest used raw market prices instead of fill prices. Did not model spread/slippage on both entry and exit. Applied cost as flat subtraction instead of per-side execution cost.",
+      "corrected_execution_model": {
+        "spread": 0.0002,
+        "slippage": 0.0001,
+        "round_trip_cost": 0.0004,
+        "entry_buy": "open + spread/2 + slippage",
+        "entry_sell": "open - spread/2 - slippage",
+        "exit_buy": "open - spread/2 - slippage",
+        "exit_sell": "open + spread/2 + slippage"
+      }
+    },
+    "notes": "RETIRED. Original backtest was materially wrong due to incorrect cost modeling. The apparent edge was an artifact of using raw prices instead of fill prices. Under correct execution modeling, EXP-011 has no edge.",
+    "status": "retired"
+  }
+}

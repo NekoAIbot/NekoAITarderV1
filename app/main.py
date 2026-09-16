@@ -6,8 +6,10 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from app.startup_notification import send_startup_message
 from app.error_handler       import report_exception
 from app.scheduler           import run_scheduler
+from config                  import validate_startup_config
 
 def main():
+    validate_startup_config()
     send_startup_message()
     run_scheduler()
 

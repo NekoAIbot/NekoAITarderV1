@@ -1,0 +1,18 @@
+{
+  "timestamp": "2026-09-14T19:22:43.309553",
+  "strategy": "EXP-011",
+  "symbol": "EURUSD",
+  "period": "2019-01-01 to 2024-12-31",
+  "spread": 0.0002,
+  "slippage": 0.0001,
+  "stats": {
+    "total_return": -0.00015327970000056666,
+    "max_drawdown": 0.00015329709733326693,
+    "total_trades": 36536,
+    "winning_trades": 9242,
+    "losing_trades": 27294,
+    "win_rate": 0.2529559886139698,
+    "avg_pnl": -0.0004195360740091538,
+    "final_equity": 99984.67202999994
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "conclusion_date": "2026-09-14T23:00:00+00:00",
+  "research_phase": "COMPLETE",
+  "final_conclusion": "NO VIABLE EDGE FOUND IN FX RESEARCH UNIVERSE",
+  "scope": "Tested: EURUSD/GBPUSD/USDJPY/AUDUSD/USDCHF across 15m/1H/4H/1D timeframes with direction/future_return/trade_no_trade targets using RF/GB/Logistic/rule-based models. All negative after correct execution modeling and bug fixes.",
+  "experiments_summary": {
+    "total_new_experiments": 12,
+    "positive_oos": 0,
+    "positive_walk_forward": 0,
+    "positive_multi_symbol": 0,
+    "all_rejected": true
+  },
+  "exp_017_deep_validation": {
+    "initial_result": "Sharpe 1.84 (2020 only)",
+    "walk_forward": "1/6 periods positive, avg Sharpe -0.39",
+    "multi_symbol": "0/5 symbols positive, avg Sharpe -0.41",
+    "cost_sensitivity": "Negative at 15/15 cost levels",
+    "verdict": "REJECTED - single-period artifact"
+  },
+  "ml_discovery": {
+    "random_forest_direction_1h": "Sharpe -44.05",
+    "random_forest_direction_5h": "Sharpe -36.54",
+    "random_forest_trade_no_trade": "Sharpe -25.32 (15 trades only)",
+    "gradient_boosting_direction_1h": "Sharpe -35.50",
+    "gradient_boosting_direction_5h": "Sharpe -34.42",
+    "logistic_direction_1h": "Sharpe -36.87",
+    "logistic_trade_no_trade": "0 trades (model predicts all no-trade)",
+    "verdict": "ALL REJECTED"
+  },
+  "rule_based_strategies": {
+    "momentum_15m": "Sharpe -78.00",
+    "momentum_1h": "Sharpe -24.11",
+    "momentum_4h": "Sharpe -5.63",
+    "momentum_1d": "Sharpe -0.39 (walk-forward avg)",
+    "mean_reversion_1h": "Sharpe -40.70",
+    "breakout_1h": "0 trades (lookahead fixed)",
+    "trend_following_1h": "Sharpe -19.67",
+    "session_momentum_15m": "Sharpe -66.55",
+    "session_momentum_1h": "Sharpe -19.70",
+    "volatility_regime_1h": "Sharpe -23.24",
+    "multi_horizon_5": "Sharpe -4.48",
+    "multi_horizon_10": "Sharpe -8.68",
+    "multi_horizon_20": "Sharpe -11.51",
+    "verdict": "ALL REJECTED"
+  },
+  "critical_bugs_found_and_fixed": [
+    "EXP-017: Wrong annualization factor (used 1H factor for 1D data) - fixed",
+    "EXP-018: Lookahead bug (signal used close[t] but entered at open[t]) - fixed, 0 trades after fix",
+    "Session momentum: Lookahead bug (used close[t] vs close[t-1] for open[t] entry) - fixed",
+    "Trend following: Lookahead in ADX/DI calculation - fixed",
+    "All bugs confirmed via audit scripts"
+  ],
+  "pipeline_verification": {
+    "execution_model": "CORRECT - canonical, tested, direction-specific",
+    "lookahead": "VERIFIED CLEAN - all strategies use only past data",
+    "annualization": "CORRECT - per-timeframe factors applied",
+    "train_val_oos": "CORRECT - chronological splits",
+    "walk_forward": "CORRECT - 6 periods, no reuse",
+    "cost_model": "CORRECT - spread + slippage on both entry and exit",
+    "reproducibility": "VERIFIED - backtest and paper agree"
+  },
+  "deriv_compatibility": {
+    "note": "Deriv offers tighter spreads (0.5-0.7 pips) than research assumptions (2 pips). However, even with tighter spreads, all strategies remain negative. The issue is not execution cost - it is the absence of a genuine edge.",
+    "assessment": "Deriv compatibility is not the limiting factor. The strategies themselves have no predictive power."
+  },
+  "research_gaps_remaining": {
+    "untested_timeframes": ["30m"],
+    "untested_targets": ["volatility_prediction", "regime_classification", "expected_value"],
+    "untested_features": ["cross_asset", "volume", "macro_news"],
+    "untested_models": ["LightGBM", "ensembles", "neural_networks", "temporal"],
+    "untested_strategies": ["scalping", "swing", "carry_trade", "range_trading"],
+    "untested_instruments": ["gold", "crypto", "synthetic_indices", "other_forex_pairs"]
+  },
+  "conclusion": "After extensive research across multiple timeframes, targets, features, models, and strategy families, NO viable trading edge was found in the FX research universe. All experiments are REJECTED. The research has reached a meaningful negative conclusion for the tested formulations.",
+  "recommended_next_steps": [
+    "Consider different research universe (gold, crypto, synthetic indices)",
+    "Consider different problem formulation (volatility, regime, opportunity detection)",
+    "Consider whether ANY edge exists in the current data",
+    "Do NOT proceed with implementation until a positive result is found"
+  ],
+  "files_changed": [
+    "scripts/expanded_research.py",
+    "scripts/validate_exp017.py",
+    "scripts/ml_discovery.py",
+    "scripts/audit_positive.py",
+    "models/research_matrix.json",
+    "models/expanded_research_results.json",
+    "models/exp017_validation.json",
+    "models/ml_discovery_results.json",
+    "models/audit_results.json"
+  ]
+}

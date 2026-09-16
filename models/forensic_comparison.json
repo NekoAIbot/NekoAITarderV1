@@ -1,0 +1,16 @@
+{
+  "backtest": {
+    "total_trades": 36535,
+    "total_gross_pnl": -0.7138100000000325,
+    "total_cost": 18.267500000000002,
+    "total_net_pnl": -18.98131000000153,
+    "win_rate": 0.21516354180922403
+  },
+  "paper": {
+    "total_trades": 36535,
+    "total_gross_pnl": -0.7138100000000327,
+    "total_cost": 14.614,
+    "total_net_pnl": -15.327810000001895,
+    "win_rate": 0.25296291227589984
+  }
+}

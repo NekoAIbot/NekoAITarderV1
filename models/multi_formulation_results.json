@@ -1,0 +1,50 @@
+[
+  {
+    "name": "Mean Reversion",
+    "total_return": -0.0001554869999982475,
+    "sharpe": -37.65427472069707,
+    "win_rate": 0.25003718578015766,
+    "n_trades": 20169,
+    "strategy": "mean_reversion"
+  },
+  {
+    "name": "Session Momentum",
+    "total_return": -4.251229999543284e-05,
+    "sharpe": -18.126614327314353,
+    "win_rate": 0.3490861355144906,
+    "n_trades": 9903,
+    "strategy": "session_momentum"
+  },
+  {
+    "name": "Volatility Regime",
+    "total_return": -6.609760000705137e-05,
+    "sharpe": -23.242179791539403,
+    "win_rate": 0.3118621603711067,
+    "n_trades": 15090,
+    "strategy": "volatility_regime"
+  },
+  {
+    "name": "Multi-Horizon 5",
+    "total_return": -2.6373700004187414e-05,
+    "sharpe": -4.4830392112178945,
+    "win_rate": 0.4105481891945379,
+    "n_trades": 30318,
+    "strategy": "multi_horizon_5"
+  },
+  {
+    "name": "Multi-Horizon 10",
+    "total_return": -5.158510000546812e-05,
+    "sharpe": -8.683644502617076,
+    "win_rate": 0.3837957312044337,
+    "n_trades": 30313,
+    "strategy": "multi_horizon_10"
+  },
+  {
+    "name": "Multi-Horizon 20",
+    "total_return": -6.864870000645169e-05,
+    "sharpe": -11.507899483223026,
+    "win_rate": 0.36362736362736364,
+    "n_trades": 30303,
+    "strategy": "multi_horizon_20"
+  }
+]

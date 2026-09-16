@@ -30,14 +30,14 @@ from xgboost import XGBRegressor
 # PATH SETUP
 # ======================================
 
-ROOT = Path("/workspaces/NekoAITarderV1")
+ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from config import FOREX_MAJORS
 
 MODEL_DIR = ROOT / "models" / "production"
-DATA_DIR = ROOT / "data/FX_DATA/PARQUET"
+DATA_DIR = ROOT / "data" / "FX_DATA" / "PARQUET"
 
 # ======================================
 # CONFIG

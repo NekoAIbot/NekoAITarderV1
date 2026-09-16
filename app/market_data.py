@@ -225,21 +225,9 @@ def fetch_market_data(symbol: str, timeframe: str = "1m", limit: int = 1000) -> 
                 df = fetch_alphavantage(symbol, timeframe, limit)
             except Exception as e3:
                 print(f"⚠️ AlphaVantage failed for {symbol}: {e3}")
-                # Final safe fallback (FIXED frequency)
-                import numpy as np
-                freq = PANDAS_FREQ_MAP.get(timeframe, "1min")
-                idx = pd.date_range(
-                    end=pd.Timestamp.utcnow(),
-                    periods=limit,
-                    freq=freq
-                )
-                df = pd.DataFrame({
-                    "open": np.random.rand(limit),
-                    "high": np.random.rand(limit),
-                    "low": np.random.rand(limit),
-                    "close": np.random.rand(limit),
-                    "volume": np.random.randint(1, 1000, limit),
-                }, index=idx)
+                raise ValueError(
+                    f"All market data providers failed for {symbol} {timeframe}"
+                ) from e3
 
     _write_cache(symbol, timeframe, df)
     time.sleep(API_CALL_DELAY)
