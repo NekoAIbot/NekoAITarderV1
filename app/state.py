@@ -32,8 +32,9 @@ def _load_state():
     if state_file.exists():
         try:
             return json.loads(state_file.read_text())
-        except (json.JSONDecodeError, IOError):
-            pass
+        except (json.JSONDecodeError, OSError) as e:
+            print(f"Warning: could not load state from {state_file}: {e}")
+            return {}
     return {}
 
 

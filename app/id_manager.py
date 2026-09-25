@@ -10,12 +10,13 @@ ID_FILE = Path(__file__).parent / "id_state.json"
 
 
 class IDManager:
-    def __init__(self):
-        self.file = ID_FILE
+    def __init__(self, state_file=None):
+        self.file = state_file or os.getenv("FLUX_ID_STATE_FILE") or ID_FILE
         self.current_id = 0
         self._load()
 
     def _load(self):
+        self.file = Path(self.file)
         if self.file.exists():
             try:
                 payload = json.loads(self.file.read_text())

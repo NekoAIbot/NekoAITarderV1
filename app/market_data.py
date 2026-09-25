@@ -162,8 +162,10 @@ def fetch_twelvedata(symbol: str, timeframe: str, limit: int) -> pd.DataFrame:
     raw = raw.set_index("datetime")
 
     for col in ("open", "high", "low", "close", "volume"):
-        raw[col] = pd.to_numeric(raw[col], errors="coerce").fillna(0.0)
-
+        raw[col] = pd.to_numeric(raw[col], errors="coerce")
+    # P9: Raise if any required column has NaN after coercion — don't silently zero-fill
+    if raw[["open", "high", "low", "close", "volume"]].isnull().any().any():
+        raise ValueError(f"TwelveData returned NaN values for {symbol} — data rejected")
     time.sleep(random.uniform(8, 12))
     return raw[["open", "high", "low", "close", "volume"]].tail(limit)
 

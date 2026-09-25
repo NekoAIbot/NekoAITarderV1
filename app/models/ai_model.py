@@ -72,7 +72,11 @@ class MomentumModel:
         joblib.dump(self.pipeline, MODEL_FILE)
 
     def predict(self, df: pd.DataFrame, news=0.0):
-        """Predict next-bar direction."""
+        """Predict next-bar direction.
+
+        Fails closed: if features contain NaN/inf or the feature set is empty,
+        returns HOLD rather than guessing.
+        """
         df2 = df.reset_index(drop=True).copy()
         n = len(df2)
         news_s = pd.Series([news] * n, index=df2.index)
@@ -81,13 +85,24 @@ class MomentumModel:
         if feats.empty:
             return {"signal": "HOLD", "confidence": 0.0, "predicted_change": 0.0}
 
-        proba = self.pipeline.predict_proba(feats.iloc[[-1]])[0]
+        # P9: Validate features before prediction — reject NaN/inf
+        last = feats.iloc[[-1]]
+        if not np.isfinite(last.values).all():
+            return {
+                "signal": "HOLD",
+                "confidence": 0.0,
+                "predicted_change": 0.0,
+                "feature_valid": False,
+            }
+
+        proba = self.pipeline.predict_proba(last)[0]
         up, dn = proba[1], proba[0]
         sig = "BUY" if up > dn else "SELL"
         return {
             "signal": sig,
             "confidence": max(up, dn) * 100,
             "predicted_change": (up - dn) * 100,
+            "feature_valid": True,
         }
 
 

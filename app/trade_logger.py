@@ -67,7 +67,23 @@ def log_trade_event(
     failure_reason: str = "",
     notes: str = "",
 ):
-    """Append a rich trading lifecycle event to project-level CSV."""
+    """Append a rich trading lifecycle event to project-level CSV.
+
+    P9: Validate critical fields before writing. Missing symbol or invalid
+    status causes rejection rather than silent corruption.
+    """
+    # P9: Validate before writing
+    if not symbol or not isinstance(symbol, str):
+        raise ValueError(f"log_trade_event: invalid symbol={symbol!r}")
+    if status not in {"open", "executed", "closed", "failed", "NO_SIGNAL", "HOLD"}:
+        raise ValueError(f"log_trade_event: invalid status={status!r}")
+    if entry_price is not None and not np.isfinite(entry_price):
+        raise ValueError(f"log_trade_event: non-finite entry_price={entry_price}")
+    if exit_price is not None and not np.isfinite(exit_price):
+        raise ValueError(f"log_trade_event: non-finite exit_price={exit_price}")
+    if profit is not None and not np.isfinite(profit):
+        raise ValueError(f"log_trade_event: non-finite profit={profit}")
+
     _ensure_file()
     row = [
         datetime.now(timezone.utc).isoformat(),
@@ -125,7 +141,10 @@ def _safe_float(v):
 
 
 def build_daily_summary(target_date=None):
-    """Return metrics dict and Telegram-ready summary for given UTC date."""
+    """Return metrics dict and Telegram-ready summary for given UTC date.
+
+    Uses the canonical CSV-backed implementation (trade_activity.csv).
+    """
     _ensure_file()
     if target_date is None:
         target_date = datetime.now(timezone.utc).date()
@@ -144,7 +163,20 @@ def build_daily_summary(target_date=None):
 
     if not rows:
         msg = f"📊 Daily Trading Summary ({target_date} UTC)\nNo signals/trades recorded today."
-        return {"trades": 0, "signals": 0, "message": msg}
+        return {
+            "signals": 0,
+            "trades": 0,
+            "closed": 0,
+            "failed": 0,
+            "total_pnl": 0.0,
+            "wins": 0,
+            "losses": 0,
+            "win_rate": 0.0,
+            "most_traded_asset": "N/A",
+            "avg_confidence_pct": 0.0,
+            "avg_predicted_change_pct": 0.0,
+            "message": msg,
+        }
 
     signals = len(rows)
     executed = [r for r in rows if r.get("status") in {"executed", "closed"}]

@@ -127,10 +127,28 @@ def open_trade(mt5, symbol, signal, strat_vol):
         print(f"ℹ️ Skipping HOLD for {symbol}")
         return None
 
+    # P5: Guard against mt5=None (mock mode or failed initialization).
+    # Never attempt real MT5 operations when mt5 is None.
+    if mt5 is None:
+        print(f"🔸 MOCK trade — skipping real order for {symbol} {sig}")
+        # Return sentinel values: no real broker_sym, no real SL/TP
+        return {
+            "mock": True,
+            "retcode": 0,
+            "order": 0,
+            "comment": "mock_mode",
+        }, symbol.upper(), None, None
+
     broker_sym, info = get_symbol_properties(mt5mod, symbol)
     if not broker_sym:
         print(f"❌ Symbol not found: {symbol}")
-        return None
+        # Return sentinel: no real trade, but 4-tuple for caller unpacking
+        return {
+            "mock": False,
+            "retcode": -1,
+            "order": 0,
+            "comment": f"symbol_not_found:{symbol}",
+        }, symbol.upper(), None, None
 
     # fetch entry price
     tick = None
@@ -167,6 +185,10 @@ def open_trade(mt5, symbol, signal, strat_vol):
         "type_time":   mt5mod.ORDER_TIME_GTC,
     }
 
+    # Track what was actually sent to the broker for reconciliation
+    sent_sl = lvl["sl"]
+    sent_tp = lvl["tp"]
+
     for mode in modes:
         req["type_filling"] = mode
         res = mt5mod.order_send(req)
@@ -174,7 +196,7 @@ def open_trade(mt5, symbol, signal, strat_vol):
             msg = f"✅ {sig} {broker_sym} ticket={res.order} vol={vol:.2f}"
             print(msg)
             send_telegram(msg)
-            return res
+            return res, broker_sym, sent_sl, sent_tp
         print(f"⚠️ Mode {mode} failed: {res.comment}")
         time.sleep(0.5)
 
@@ -205,20 +227,20 @@ def open_trade(mt5, symbol, signal, strat_vol):
             if raw_pl > 0:
                 _, _ = close_trade(mt5, p.ticket, broker_sym)
 
-    return None
+    return None, broker_sym, sent_sl, sent_tp
 
 def close_trade(mt5, ticket, symbol):
-    """Close a given position."""
+    """Close a given position. Returns (result_dict, exit_price, realized_pnl) or (None, None, None)."""
     import MetaTrader5 as mt5mod
 
     if mt5 is None:
         print(f"🔸 MOCK close {ticket} for {symbol}")
-        return {"mock": True}, None
+        return {"mock": True, "retcode": 0, "order": 0, "comment": "mock_mode"}, symbol, None, None
 
     positions = mt5mod.positions_get(ticket=ticket)
     if not positions:
         print(f"❌ No position {ticket}")
-        return None, None
+        return None, symbol, None, None
     pos = positions[0]
     side = "SELL" if pos.type == mt5mod.ORDER_TYPE_BUY else "BUY"
 
@@ -250,11 +272,19 @@ def close_trade(mt5, ticket, symbol):
         msg = f"✅ Closed {ticket}@{price:.5f}"
         print(msg)
         send_telegram(msg)
-        return res, price
+        # P0.1: Realized PnL MUST come from broker-confirmed data.
+        # If the broker position object carries a profit attribute, use it directly.
+        # If profit is unavailable, realized_pnl stays None — we do NOT synthesize
+        # a PnL from exit price vs open price, because that is a guess, not confirmation.
+        realized_pnl = None
+        profit = getattr(pos, "profit", None)
+        if profit is not None:
+            realized_pnl = float(profit)
+        return res, symbol, price, realized_pnl
 
     print(f"❌ Close failed: {res.comment}")
     send_telegram(f"❌ Close failed for {ticket}: {res.comment}")
-    return None, None
+    return None, symbol, None, None
 
 def monitor_positions(mt5):
     """

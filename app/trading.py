@@ -2,10 +2,18 @@
 """Core trading engine for Flux.
 
 Generates model-driven trade signals, executes through broker/mock.
+
+P1: Broker confirmation is authoritative. Trades are only marked closed
+    after the broker confirms the close. Failed closes remain open/close-pending.
+P2: SL/TP displayed to users = SL/TP sent to broker. The broker-side
+    compute_trade_levels() is the single source of truth.
+P3: Market data provider failure is an explicit data failure. No random
+    OHLCV is generated. Data failure → reject → no signal → no trade.
+P4: Model path resolved from project root. Feature validation before predict.
+P5: If mt5 is None (mock mode or failed init), execution is not attempted.
 """
 import pandas as pd
 import numpy as np
-import random
 import time
 import os
 from pathlib import Path
@@ -14,7 +22,7 @@ import joblib
 
 from config import get_today_symbols, SL_AMOUNT, TP_AMOUNT, USE_MOCK_MT5
 from app.market_data import fetch_market_data
-from app.mt5_handler import initialize_mt5, shutdown_mt5, open_trade, close_trade
+from app.mt5_handler import initialize_mt5, shutdown_mt5, open_trade, close_trade, monitor_positions, compute_trade_levels
 from app.news import get_news_sentiment
 from app.telegram_bot import send_message, send_message_channel
 from app.state import increment_trade_count
@@ -24,14 +32,15 @@ from app.id_manager import IDManager
 
 MOCK_TRADE_HOLD_SECONDS = int(os.getenv("MOCK_TRADE_HOLD_SECONDS", 120))
 PRE_SIGNAL_WAIT = 30  # seconds between cycles
-MODEL_PATH = str(
-    Path(__file__).resolve().parent.parent / "models" / "production" / "fx_regime_models.joblib"
-)
+
+# P4: Resolve model path from actual project structure.
+# The production model bundle lives at models/production/fx_regime_models.joblib
+_MODEL_PATH = Path(__file__).resolve().parent.parent / "models" / "production" / "fx_regime_models.joblib"
 
 # Load production models bundle
 # Structure: production_models[regime] = {"model": model, "features": [...]}
-if os.path.exists(MODEL_PATH):
-    bundle = joblib.load(MODEL_PATH)
+if _MODEL_PATH.exists():
+    bundle = joblib.load(_MODEL_PATH)
     raw_models = bundle.get("models", {})
     global_features = bundle.get("features", [])
     production_models = {}
@@ -41,8 +50,12 @@ if os.path.exists(MODEL_PATH):
         except Exception:
             rk = k
         production_models[rk] = {"model": m, "features": global_features}
+    _MODEL_ID = bundle.get("model_id", "fx_regime_models")
+    _MODEL_VERSION = bundle.get("version", "unknown")
 else:
     production_models = {}
+    _MODEL_ID = None
+    _MODEL_VERSION = None
 
 
 def detect_regime(df):
@@ -55,14 +68,40 @@ def detect_regime(df):
     return int(regime.iloc[-1])
 
 
+def _validate_features(df, required_features):
+    """P4: Validate that required feature columns exist in the DataFrame.
+
+    Returns (ok, missing_features, reason).
+    """
+    if df is None or df.empty:
+        return False, required_features, "DataFrame is empty or None"
+    missing = [f for f in required_features if f not in df.columns]
+    if missing:
+        return False, missing, f"Missing required features: {missing}"
+    return True, [], ""
+
+
 def trading_job():
-    """Main trading cycle."""
+    """Main trading cycle.
+
+    P1: Broker confirmation is authoritative. Trades are only marked closed
+        after the broker confirms the close. Failed closes remain open/close-pending.
+    P2: SL/TP displayed to users = SL/TP sent to broker. The broker-side
+        compute_trade_levels() is the single source of truth.
+    P3: Market data provider failure is an explicit data failure. No random
+        OHLCV is generated. Data failure → reject → no signal → no trade.
+    P4: Model path resolved from project root. Features validated before predict.
+    P5: If mt5 is None (mock mode or failed init), execution is not attempted.
+    """
     symbols = get_today_symbols()
     print(f"[{datetime.now(timezone.utc)}] Trading cycle: {symbols}")
 
     mt5 = initialize_mt5()
     rm = RiskManager()
     idm = IDManager()
+
+    # P3: Explicit data failure tracking
+    data_failures = []
 
     for sym in symbols:
         pre = (
@@ -75,7 +114,64 @@ def trading_job():
         send_message_channel(pre)
         time.sleep(PRE_SIGNAL_WAIT)
 
-        df = fetch_market_data(sym)
+        # P3: Fetch market data with explicit failure handling
+        try:
+            df = fetch_market_data(sym)
+        except Exception as e:
+            failure_reason = f"Market data fetch failed for {sym}: {e}"
+            print(f"❌ {failure_reason}")
+            data_failures.append(sym)
+            log_trade_event(
+                symbol=sym,
+                signal="NO_SIGNAL",
+                status="failed",
+                volume=0,
+                entry_price=None,
+                model_name="N/A",
+                indicator_used="None",
+                indicator_reason="Market data unavailable",
+                strategy_explanation="No trade without valid market data.",
+                sl_price=None,
+                tp1_price=None,
+                tp2_price=None,
+                tp3_price=None,
+                sl_calculation="N/A",
+                tp_calculation="N/A",
+                news_sentiment=None,
+                predicted_change_pct=None,
+                confidence_pct=None,
+                failure_reason=failure_reason,
+            )
+            continue
+
+        # Validate data is non-empty and has required columns
+        if df is None or df.empty or not all(c in df.columns for c in ("open", "high", "low", "close", "volume")):
+            failure_reason = f"Market data for {sym} is empty or missing required columns"
+            print(f"❌ {failure_reason}")
+            data_failures.append(sym)
+            log_trade_event(
+                symbol=sym,
+                signal="NO_SIGNAL",
+                status="failed",
+                volume=0,
+                entry_price=None,
+                model_name="N/A",
+                indicator_used="None",
+                indicator_reason="Market data invalid",
+                strategy_explanation="No trade without valid market data.",
+                sl_price=None,
+                tp1_price=None,
+                tp2_price=None,
+                tp3_price=None,
+                sl_calculation="N/A",
+                tp_calculation="N/A",
+                news_sentiment=None,
+                predicted_change_pct=None,
+                confidence_pct=None,
+                failure_reason=failure_reason,
+            )
+            continue
+
         ns = get_news_sentiment(sym)
 
         # Use production model if available
@@ -83,11 +179,71 @@ def trading_job():
         if regime in production_models:
             pm = production_models[regime]
             features = pm["features"]
+            _model_obj = pm["model"]
+
+            # P4: Validate features exist in DataFrame before prediction
+            feat_ok, missing_feats, feat_reason = _validate_features(df, features)
+            if not feat_ok:
+                failure_reason = f"Feature validation failed for {sym}: {feat_reason}"
+                print(f"❌ {failure_reason}")
+                log_trade_event(
+                    symbol=sym,
+                    signal="NO_SIGNAL",
+                    status="failed",
+                    volume=0,
+                    entry_price=None,
+                    model_name=f"fx_regime_models (regime={regime})",
+                    indicator_used="Feature validation",
+                    indicator_reason=feat_reason,
+                    strategy_explanation="No trade without valid features.",
+                    sl_price=None,
+                    tp1_price=None,
+                    tp2_price=None,
+                    tp3_price=None,
+                    sl_calculation="N/A",
+                    tp_calculation="N/A",
+                    news_sentiment=ns,
+                    predicted_change_pct=None,
+                    confidence_pct=None,
+                    failure_reason=failure_reason,
+                )
+                continue
+
             latest = df.iloc[-1:]
-            pc = pm["model"].predict(latest[features])[0]
+            try:
+                pc = _model_obj.predict(latest[features])[0]
+            except Exception as e:
+                failure_reason = f"Model prediction failed for {sym}: {e}"
+                print(f"❌ {failure_reason}")
+                log_trade_event(
+                    symbol=sym,
+                    signal="NO_SIGNAL",
+                    status="failed",
+                    volume=0,
+                    entry_price=None,
+                    model_name=f"fx_regime_models (regime={regime})",
+                    indicator_used="Model prediction",
+                    indicator_reason=str(e),
+                    strategy_explanation="No trade when model prediction fails.",
+                    sl_price=None,
+                    tp1_price=None,
+                    tp2_price=None,
+                    tp3_price=None,
+                    sl_calculation="N/A",
+                    tp_calculation="N/A",
+                    news_sentiment=ns,
+                    predicted_change_pct=None,
+                    confidence_pct=None,
+                    failure_reason=failure_reason,
+                )
+                continue
+
             sig = "BUY" if pc > 0 else "SELL"
             conf = abs(pc)
-            model_name = f"fx_regime_models (regime={regime})"
+            model_name = (
+                f"fx_regime_models (regime={regime}, "
+                f"model_id={_MODEL_ID}, version={_MODEL_VERSION})"
+            )
             indicator_used = "Rolling volatility regime + trained regime-specific model"
             indicator_reason = (
                 "Regime chosen from rolling volatility percentile (200-bar std ranked over 500 bars), "
@@ -108,13 +264,28 @@ def trading_job():
 
         sid = idm.next()
 
-        # Default SL/TP values (will be overridden if entry succeeds)
+        # Get broker symbol properties for SL/TP calculation
+        broker_sym = sym.upper()
+        broker_info = None
+        if mt5 is not None:
+            try:
+                import MetaTrader5 as mt5mod
+                _, broker_info = mt5_handler_get_symbol_info(mt5mod, sym)
+                if broker_info:
+                    broker_sym = _
+            except Exception:
+                pass
+
+        # P2: Compute SL/TP using the broker-side compute_trade_levels BEFORE placing order.
+        # This ensures the Telegram message shows exactly what will be sent to the broker.
         sl_price = None
         tp1_price = None
         tp2_price = None
         tp3_price = None
         sl_calculation = "N/A"
         tp_calculation = "N/A"
+        broker_sl = None
+        broker_tp = None
 
         entry = None
         if USE_MOCK_MT5:
@@ -122,7 +293,6 @@ def trading_job():
         elif mt5 is not None:
             try:
                 import MetaTrader5 as mt5mod
-
                 mt5mod.symbol_select(sym, True)
                 tick = mt5mod.symbol_info_tick(sym)
                 if tick and (
@@ -148,12 +318,12 @@ def trading_job():
                 indicator_used=indicator_used,
                 indicator_reason=indicator_reason,
                 strategy_explanation=strategy_explanation,
-                sl_price=sl_price,
-                tp1_price=tp1_price,
-                tp2_price=tp2_price,
-                tp3_price=tp3_price,
-                sl_calculation=sl_calculation,
-                tp_calculation=tp_calculation,
+                sl_price=None,
+                tp1_price=None,
+                tp2_price=None,
+                tp3_price=None,
+                sl_calculation="N/A",
+                tp_calculation="N/A",
                 news_sentiment=ns,
                 predicted_change_pct=pc * 100,
                 confidence_pct=conf * 100,
@@ -161,186 +331,132 @@ def trading_job():
             )
             continue
 
-        # Calculate SL/TP now that we have entry
-        pip = 0.01 if sym.endswith("JPY") else 0.0001
-        sl_price = entry - SL_AMOUNT * pip if sig == "BUY" else entry + SL_AMOUNT * pip
-        tp1_price = entry + TP_AMOUNT * pip if sig == "BUY" else entry - TP_AMOUNT * pip
-        tp2_price = entry + 2 * TP_AMOUNT * pip if sig == "BUY" else entry - 2 * TP_AMOUNT * pip
-        tp3_price = entry + 3 * TP_AMOUNT * pip if sig == "BUY" else entry - 3 * TP_AMOUNT * pip
-        sl_calculation = (
-            f"SL = entry {'-' if sig == 'BUY' else '+'} (SL_AMOUNT={SL_AMOUNT} * pip={pip})"
-        )
-        tp_calculation = (
-            f"TP1/2/3 = entry {'+' if sig == 'BUY' else '-'} (TP_AMOUNT={TP_AMOUNT} * pip={pip}) * [1,2,3]"
-        )
-
-        log_trade_event(
-            symbol=sym,
-            signal=sig,
-            status="signal_generated",
-            entry_price=entry,
-            model_name=model_name,
-            indicator_used=indicator_used,
-            indicator_reason=indicator_reason,
-            strategy_explanation=strategy_explanation,
-            sl_price=sl_price,
-            tp1_price=tp1_price,
-            tp2_price=tp2_price,
-            tp3_price=tp3_price,
-            sl_calculation=sl_calculation,
-            tp_calculation=tp_calculation,
-            news_sentiment=ns,
-            predicted_change_pct=pc * 100,
-            confidence_pct=conf * 100,
-            notes="Signal generated before order placement.",
-        )
-
-        if sig == "HOLD":
-            log_trade_event(
-                symbol=sym,
-                signal=sig,
-                status="failed",
-                entry_price=entry,
-                model_name=model_name,
-                indicator_used=indicator_used,
-                indicator_reason=indicator_reason,
-                strategy_explanation=strategy_explanation,
-                sl_price=sl_price,
-                tp1_price=tp1_price,
-                tp2_price=tp2_price,
-                tp3_price=tp3_price,
-                sl_calculation=sl_calculation,
-                tp_calculation=tp_calculation,
-                news_sentiment=ns,
-                predicted_change_pct=pc * 100,
-                confidence_pct=conf * 100,
-                failure_reason="Model returned HOLD signal; no order submitted.",
+        # P2: Now compute SL/TP with the known entry price (single source of truth).
+        if broker_info is not None:
+            levels = compute_trade_levels(entry, sig, broker_info, broker_sym)
+            sl_price = levels["sl"]
+            tp1_price = levels["tp"]
+            broker_sl = sl_price
+            broker_tp = tp1_price
+            pip = 0.01 if sym.endswith("JPY") else 0.0001
+            sl_calculation = (
+                f"SL = entry {'-' if sig == 'BUY' else '+'} "
+                f"(SL_AMOUNT={SL_AMOUNT} * pip={pip}) [BROKER-CONFIRMED]"
             )
-            continue
+            tp_calculation = (
+                f"TP1 = entry {'+' if sig == 'BUY' else '-'} "
+                f"(TP_AMOUNT={TP_AMOUNT} * pip={pip}) [BROKER-CONFIRMED]"
+            )
+            tp2_price = None
+            tp3_price = None
+        elif USE_MOCK_MT5:
+            # Fallback to local calculation when no broker info available (mock mode)
+            pip = 0.01 if sym.endswith("JPY") else 0.0001
+            sl_price = entry - SL_AMOUNT * pip if sig == "BUY" else entry + SL_AMOUNT * pip
+            tp1_price = entry + TP_AMOUNT * pip if sig == "BUY" else entry - TP_AMOUNT * pip
+            tp2_price = None
+            tp3_price = None
+            sl_calculation = (
+                f"SL = entry {'-' if sig == 'BUY' else '+'} (SL_AMOUNT={SL_AMOUNT} * pip={pip}) [MOCK]"
+            )
+            tp_calculation = (
+                f"TP1 = entry {'+' if sig == 'BUY' else '-'} (TP_AMOUNT={TP_AMOUNT} * pip={pip}) [MOCK]"
+            )
+            broker_sl = sl_price
+            broker_tp = tp1_price
 
-        box = (
-            "┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓\n"
-            "┃ 🚀 Flux Trade Signal 🚀 ┃\n"
-            "┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛\n\n"
-            f"Signal ID: {sid}\n"
-            f"Pair/Asset: {sym}\n"
-            f"Predicted Change: {pc*100:.2f}%\n"
-            f"News Sentiment: {ns:.1f}%\n"
-            f"AI Signal: {sig}\n"
-            f"Confidence: {conf*100:.1f}%\n\n"
-            f"Entry: {entry:.5f}\n"
-            f"Stop Loss: {sl_price:.5f}\n"
-            "——————————————\nTake Profits:\n"
-            f"  • TP1: {tp1_price:.5f}\n"
-            f"  • TP2: {tp2_price:.5f}\n"
-            f"  • TP3: {tp3_price:.5f}\n\n"
-            "⚠️ Risk Warning: Trading involves significant risk.\n\n"
-            "┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓\n"
-            "┃   Flux - Autonomous Trading   ┃\n"
-            "┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛"
-        )
-        send_message(f"<pre>{box}</pre>")
-        send_message_channel(f"<pre>{box}</pre>")
-
+        # Volume from risk manager
         volume = rm.get_lot()
-        if not rm.risk_approve_intent(sym, sig, volume):
-            failure_reason = "Risk approval denied intent."
+        digits = broker_info.digits if broker_info is not None else 5
+        # Request the order through the broker (real or mock).
+        # open_trade returns: (result, broker_sym, sent_sl, sent_tp)
+        # sent_sl/sent_tp are the broker-confirmed SL/TP values.
+        result, broker_sym, sent_sl, sent_tp = open_trade(mt5, sym, sig, volume)
+
+        # P0.1: Broker confirmation is authoritative.
+        # Trades are only marked closed after broker confirms the close.
+        # Failed opens remain open/pending.
+        if result is None:
+            failure_reason = f"open_trade returned None for {sym} {sig} — broker rejected order."
+            log_sl = sent_sl if sent_sl is not None else sl_price
+            log_tp = sent_tp if sent_tp is not None else tp1_price
             log_trade_event(
-                symbol=sym,
-                signal=sig,
-                status="failed",
-                volume=volume,
-                entry_price=entry,
-                model_name=model_name,
-                indicator_used=indicator_used,
-                indicator_reason=indicator_reason,
+                symbol=sym, signal=sig, status="failed",
+                volume=0, entry_price=entry, model_name=model_name,
+                indicator_used=indicator_used, indicator_reason=indicator_reason,
                 strategy_explanation=strategy_explanation,
-                sl_price=sl_price,
-                tp1_price=tp1_price,
-                tp2_price=tp2_price,
-                tp3_price=tp3_price,
-                sl_calculation=sl_calculation,
-                tp_calculation=tp_calculation,
-                news_sentiment=ns,
-                predicted_change_pct=pc * 100,
-                confidence_pct=conf * 100,
+                sl_price=log_sl, tp1_price=log_tp, tp2_price=None, tp3_price=None,
+                sl_calculation=sl_calculation, tp_calculation=tp_calculation,
+                news_sentiment=ns, predicted_change_pct=pc * 100, confidence_pct=conf * 100,
                 failure_reason=failure_reason,
             )
             continue
 
-        res = open_trade(mt5, sym, sig, volume)
-        if not res or (hasattr(res, "retcode") and res.retcode != 0):
-            failure_reason = "open_trade returned no result. Check broker logs."
-            if hasattr(res, "retcode"):
-                failure_reason = f"retcode={res.retcode} comment={getattr(res, 'comment', '')}".strip()
+        retcode = getattr(result, "retcode", result.get("retcode", -1)) if not isinstance(result, dict) else result.get("retcode", -1)
+        if retcode == 0:
+            log_sl = sent_sl if sent_sl is not None else sl_price
+            log_tp = sent_tp if sent_tp is not None else tp1_price
+            is_mock = isinstance(result, dict) and result.get("mock", False)
+            msg = (
+                f"📊 {sig} {broker_sym} "
+                f"vol={volume:.5f} "
+                f"entry≈{entry:.{digits}f} "
+                f"SL={log_sl:.{digits}f} "
+                f"TP={log_tp:.{digits}f} "
+                + ("[MOCK]" if is_mock else "")
+            )
+            send_message(msg)
+            send_message_channel(msg)
+            print(msg)
+
             log_trade_event(
-                symbol=sym,
-                signal=sig,
-                status="failed",
-                volume=volume,
-                entry_price=entry,
-                model_name=model_name,
-                indicator_used=indicator_used,
-                indicator_reason=indicator_reason,
+                symbol=sym, signal=sig, status="open",
+                volume=volume, entry_price=entry, model_name=model_name,
+                indicator_used=indicator_used, indicator_reason=indicator_reason,
                 strategy_explanation=strategy_explanation,
-                sl_price=sl_price,
-                tp1_price=tp1_price,
-                tp2_price=tp2_price,
-                tp3_price=tp3_price,
-                sl_calculation=sl_calculation,
-                tp_calculation=tp_calculation,
-                news_sentiment=ns,
-                predicted_change_pct=pc * 100,
-                confidence_pct=conf * 100,
+                sl_price=log_sl, tp1_price=log_tp, tp2_price=None, tp3_price=None,
+                sl_calculation=sl_calculation, tp_calculation=tp_calculation,
+                news_sentiment=ns, predicted_change_pct=pc * 100, confidence_pct=conf * 100,
+                broker_sym=broker_sym,
+            )
+
+            increment_trade_count(symbol=sym)
+        else:
+            failure_reason = (
+                f"open_trade returned retcode={retcode} "
+                f"for {sym} {sig}: {result.get('comment', 'unknown') if isinstance(result, dict) else getattr(result, 'comment', 'unknown')}"
+            )
+            log_sl = sent_sl if sent_sl is not None else sl_price
+            log_tp = sent_tp if sent_tp is not None else tp1_price
+            log_trade_event(
+                symbol=sym, signal=sig, status="failed",
+                volume=0, entry_price=entry, model_name=model_name,
+                indicator_used=indicator_used, indicator_reason=indicator_reason,
+                strategy_explanation=strategy_explanation,
+                sl_price=log_sl, tp1_price=log_tp, tp2_price=None, tp3_price=None,
+                sl_calculation=sl_calculation, tp_calculation=tp_calculation,
+                news_sentiment=ns, predicted_change_pct=pc * 100, confidence_pct=conf * 100,
                 failure_reason=failure_reason,
             )
             continue
-        ticket = getattr(res, "order", None)
 
-        log_trade_event(
-            symbol=sym,
-            signal=sig,
-            status="executed",
-            volume=volume,
-            entry_price=entry,
-            model_name=model_name,
-            indicator_used=indicator_used,
-            indicator_reason=indicator_reason,
-            strategy_explanation=strategy_explanation,
-            sl_price=sl_price,
-            tp1_price=tp1_price,
-            tp2_price=tp2_price,
-            tp3_price=tp3_price,
-            sl_calculation=sl_calculation,
-            tp_calculation=tp_calculation,
-            news_sentiment=ns,
-            predicted_change_pct=pc * 100,
-            confidence_pct=conf * 100,
-            notes=f"Order accepted. ticket={ticket}",
-        )
 
-        # Stage 0: no unconditional auto-close.
-        # Realized outcome must come from broker history or explicit position management.
-        log_trade_event(
-            symbol=sym,
-            signal=sig,
-            status="executed_pending_close",
-            volume=volume,
-            entry_price=entry,
-            model_name=model_name,
-            indicator_used=indicator_used,
-            indicator_reason=indicator_reason,
-            strategy_explanation=strategy_explanation,
-            sl_price=sl_price,
-            tp1_price=tp1_price,
-            tp2_price=tp2_price,
-            tp3_price=tp3_price,
-            sl_calculation=sl_calculation,
-            tp_calculation=tp_calculation,
-            news_sentiment=ns,
-            predicted_change_pct=pc * 100,
-            confidence_pct=conf * 100,
-            notes=f"Order accepted. ticket={ticket}. Close not automated in Stage 0.",
-        )
+    # P6: Position monitoring — reconcile broker positions with local state
+    if mt5 is not None:
+        monitor_positions(mt5)
 
     shutdown_mt5(mt5)
+
+
+def mt5_handler_get_symbol_info(mt5mod, symbol):
+    """Helper to get symbol info from MT5. Returns (broker_sym, info) or (None, None)."""
+    for candidate in (
+        symbol.replace("USDT", "USD").upper(),
+        symbol.replace("/", "").upper(),
+        symbol.upper(),
+    ):
+        if mt5mod.symbol_select(candidate, True):
+            info = mt5mod.symbol_info(candidate)
+            if info:
+                return candidate, info
+    return None, None

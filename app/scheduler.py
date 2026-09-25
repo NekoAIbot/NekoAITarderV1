@@ -9,12 +9,30 @@ import time
 import signal
 import subprocess
 import sys
+import threading
 from config import TESTING_MODE, TRADING_INTERVAL_MINUTES
 from app.trading import trading_job
+from app.mt5_handler import initialize_mt5, monitor_positions
 from app.telegram_bot import send_message, send_message_channel
-from app.state import get_bot_status, reset_daily_trades, daily_summary
+from app.state import get_bot_status, reset_daily_trades
+from app.trade_logger import build_daily_summary
 
 _shutdown = False
+# P10: Single-flight guards to prevent overlapping job execution
+_job_locks = {}
+
+
+def _acquire_lock(label):
+    """Acquire a single-flight lock for a job. Returns True if acquired."""
+    if label in _job_locks:
+        return False
+    _job_locks[label] = True
+    return True
+
+
+def _release_lock(label):
+    """Release a single-flight lock."""
+    _job_locks.pop(label, None)
 
 
 def _handle_signal(signum, frame):
@@ -44,7 +62,26 @@ def heartbeat_job():
 
 
 def daily_summary_job():
-    send_message_channel(daily_summary())
+    """Daily summary using the canonical CSV-based implementation."""
+    from app.trade_logger import build_daily_summary
+    summary = build_daily_summary()
+    send_message_channel(summary["message"])
+
+
+def position_monitor_job():
+    """P6: Periodically reconcile broker positions with local state."""
+    mt5 = initialize_mt5()
+    if mt5 is not None:
+        try:
+            monitor_positions(mt5)
+        except Exception as e:
+            print(f"⚠️ Position monitoring failed: {e}")
+        try:
+            shutdown_mt5(mt5)
+        except Exception:
+            pass
+    else:
+        print("⚠️ Position monitor: MT5 not available (mock or init failure)")
 
 
 def _run_bounded(cmd, label, channel_note):
@@ -77,7 +114,10 @@ def retrain_backtest_job():
 
 
 def _safe_job(job_func, label):
-    """Run a job with error containment."""
+    """Run a job with error containment and single-flight protection."""
+    if not _acquire_lock(label):
+        print(f"⚠️ Job '{label}' skipped — previous instance still running")
+        return
     try:
         job_func()
     except Exception as e:
@@ -86,6 +126,8 @@ def _safe_job(job_func, label):
             send_message_channel(f"❌ Job '{label}' failed: {e}")
         except Exception:
             pass
+    finally:
+        _release_lock(label)
 
 
 def run_scheduler():
@@ -103,6 +145,9 @@ def run_scheduler():
     schedule.every().hour.do(_safe_job, heartbeat_job, "heartbeat")
     schedule.every().day.at("23:59").do(_safe_job, daily_summary_job, "daily_summary")
     schedule.every().day.at("00:00").do(_safe_job, reset_daily_trades, "daily_reset")
+
+    # P6: Position monitoring every 15 minutes
+    schedule.every(15).minutes.do(_safe_job, position_monitor_job, "position_monitor")
 
     # Retrain every 6 hours
     schedule.every(6).hours.do(_safe_job, retrain_backtest_job, "retrain")
