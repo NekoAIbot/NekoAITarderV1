@@ -147,6 +147,10 @@ def get_regime_models() -> dict[int, Any]:
     return _models
 
 
+
+import numpy as np
+import pandas as pd
+
 def predict_symbol(
     symbol: str,
     df: pd.DataFrame,
