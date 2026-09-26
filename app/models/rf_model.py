@@ -5,7 +5,7 @@ from pathlib import Path
 from sklearn.preprocessing import StandardScaler
 from sklearn.pipeline import Pipeline
 from sklearn.ensemble import RandomForestClassifier
-from .feature_builder import build_features
+from app.models.feature_builder import build_features  # DEPRECATED — uses wrong 13-feature schema
 
 MODEL_DIR  = Path(__file__).parent / "models"
 MODEL_DIR.mkdir(exist_ok=True)
@@ -58,13 +58,24 @@ class RFModel:
         if feats.empty:
             return {"signal": "HOLD", "confidence": 0.0, "predicted_change": 0.0}
 
-        proba = self.pipeline.predict_proba(feats.iloc[[-1]])[0]
+        # P9: Validate features before prediction — reject NaN/inf
+        last = feats.iloc[[-1]]
+        if not np.isfinite(last.values).all():
+            return {
+                "signal": "HOLD",
+                "confidence": 0.0,
+                "predicted_change": 0.0,
+                "feature_valid": False,
+            }
+
+        proba = self.pipeline.predict_proba(last)[0]
         up, dn = proba[1], proba[0]
         sig = "BUY" if up > dn else "SELL"
         return {
             "signal": sig,
             "confidence": max(up, dn) * 100,
-            "predicted_change": (up - dn) * 100
+            "predicted_change": (up - dn) * 100,
+            "feature_valid": True,
         }
 
 __all__ = ["RFModel"]

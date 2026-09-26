@@ -56,7 +56,7 @@ class EnsembleModel:
                 from .lstm_model import LSTMModel
                 from .cnn_model import CNNModel
                 if isinstance(m, (LSTMModel, CNNModel)):
-                    from .feature_builder import build_features
+                    from app.models.feature_builder import build_features  # DEPRECATED
                     feats = build_features(df, news)
                     if feats.empty:
                         continue

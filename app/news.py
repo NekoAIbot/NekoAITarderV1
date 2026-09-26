@@ -187,3 +187,7 @@ def get_news_sentiment(symbol: str) -> float:
     # Fallback to VADER
     from app.news_sentiment import get_news_sentiment as get_vader
     return get_vader(symbol)
+
+
+# Alias for backward compatibility
+_get_news_sentiment = get_news_sentiment

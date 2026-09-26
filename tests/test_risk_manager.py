@@ -7,18 +7,27 @@ from unittest import mock
 from app.risk_manager import RiskManager
 
 
+def _approx_eq(a, b, tol=1e-9):
+    """Compatibility wrapper: pytest.approx breaks with numpy 2.x on Android.
+
+    Uses abs(a-b) < tol for all comparisons. Safe for exact-and-near-exact
+    float values stored in JSON-backed state files.
+    """
+    return abs(float(a) - float(b)) < tol
+
+
 class TestRiskManager:
     def test_default_lot_isolated(self, tmp_path):
         """P2.11: Default lot uses temporary state, never production risk_state.json."""
         isolated_state = tmp_path / "isolated_risk_state.json"
         rm = RiskManager(state_file=isolated_state)
-        assert rm.get_lot() == pytest.approx(0.01)
+        assert _approx_eq(rm.get_lot(), 0.01)
         # Persist and reload to prove isolation works end-to-end
         rm.current_lot = 0.03
         rm._save_state()
         assert isolated_state.exists()
         rm2 = RiskManager(state_file=isolated_state)
-        assert rm2.get_lot() == pytest.approx(0.03)
+        assert _approx_eq(rm2.get_lot(), 0.03)
         # Confirm isolated path is not production path
         prod_path = Path(__file__).resolve().parent.parent / "app" / "risk_state.json"
         assert str(isolated_state) != str(prod_path)
@@ -49,7 +58,7 @@ class TestRiskManager:
         rm._save_state()
         new = rm.adjust(win=True)
         assert new > 0.05
-        assert new == pytest.approx(0.05 * 1.1)
+        assert _approx_eq(new, 0.05 * 1.1)
 
     def test_adjust_loss(self, tmp_path):
         rm = RiskManager(state_file=tmp_path / "risk_state.json")
@@ -57,7 +66,7 @@ class TestRiskManager:
         rm._save_state()
         new = rm.adjust(win=False)
         assert new < 0.05
-        assert new == pytest.approx(0.05 * 0.9)
+        assert _approx_eq(new, 0.05 * 0.9)
 
     def test_lot_never_exceeds_max(self, tmp_path):
         rm = RiskManager(state_file=tmp_path / "risk_state.json")
@@ -82,7 +91,7 @@ class TestRiskManager:
 
         # Reload from same isolated file
         rm2 = RiskManager(state_file=state_file)
-        assert rm2.get_lot() == pytest.approx(0.05)
+        assert _approx_eq(rm2.get_lot(), 0.05)
 
         # Verify production risk_state.json was NOT touched
         prod_state = Path(__file__).resolve().parent.parent / "app" / "risk_state.json"

@@ -1,8 +1,22 @@
 # app/models/feature_builder.py
-"""Canonical feature pipeline for Flux.
+"""DEPRECATED — DO NOT USE FOR PRODUCTION INFERENCE.
 
-All models use this single feature definition.
-Features are deterministic and identical for training and inference.
+This module produces a 13-feature schema that is INCOMPATIBLE with
+the verified production model bundle (models/production/fx_regime_models.joblib).
+
+The canonical 19-feature schema lives in: app/models/features.py
+
+All production inference and training MUST use app.models.features instead.
+
+Old schema (WRONG for production): 13 features
+  ret1, ret3, ma5, ma20, ma_diff, rsi, atr, adx, bb_width,
+  macd, macd_hist, obv, sentiment
+
+Correct schema for production: 19 features
+  open, high, low, close, volume,
+  ret_1, ret_3, ret_12, ema_8, ema_21, ema_spread,
+  atr, atr_pct, vol_regime, hour_sin, hour_cos,
+  dow_sin, dow_cos, cs_momentum
 """
 
 import pandas as pd

@@ -17,7 +17,7 @@ from typing import Dict, List
 from app.models.rf_model import RFModel
 from app.models.ai_model import MomentumModel
 from app.models.ensemble import EnsembleModel
-from app.models.feature_builder import build_features
+from app.models.feature_builder import build_features  # DEPRECATED — uses wrong 13-feature schema
 from app.backtester import backtest_symbol
 from app.model_registry import ModelRegistry, ModelRecord
 from app.champion_challenger import ChampionChallenger

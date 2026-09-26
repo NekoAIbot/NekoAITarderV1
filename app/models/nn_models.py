@@ -9,7 +9,7 @@ from tensorflow.keras.layers import (
 )
 from tensorflow.keras.callbacks import EarlyStopping
 
-from .feature_builder import build_features
+from app.models.feature_builder import build_features  # DEPRECATED — uses wrong 13-feature schema
 
 MODEL_DIR = Path(__file__).parent / "models"
 MODEL_DIR.mkdir(exist_ok=True)

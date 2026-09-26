@@ -29,6 +29,13 @@ from app.state import increment_trade_count
 from app.trade_logger import log_trade_event
 from app.risk_manager import RiskManager
 from app.id_manager import IDManager
+from app.models.features import (
+    build_features,
+    build_panel,
+    detect_regime,
+    FEATURE_NAMES,
+    validate_features,
+)
 
 MOCK_TRADE_HOLD_SECONDS = int(os.getenv("MOCK_TRADE_HOLD_SECONDS", 120))
 PRE_SIGNAL_WAIT = 30  # seconds between cycles
@@ -59,26 +66,39 @@ else:
 
 
 def detect_regime(df):
-    """Detect numeric volatility regime (0, 1, 2) from price series."""
-    s = df.copy()
-    ret = s["close"].pct_change()
-    vol = ret.rolling(200).std()
-    pct = vol.rolling(500).rank(pct=True)
-    regime = pd.cut(pct, bins=[0.0, 0.33, 0.66, 1.0], labels=[0, 1, 2]).astype(float)
-    return int(regime.iloc[-1])
+    """Detect numeric volatility regime (0, 1, 2) from price series.
+
+    Delegates to app.models.features.detect_regime for the canonical
+    implementation. Kept here for backward compatibility.
+    """
+    from app.models.features import detect_regime as _detect
+    return _detect(df)
 
 
 def _validate_features(df, required_features):
-    """P4: Validate that required feature columns exist in the DataFrame.
+    """Validate that required feature columns exist in the DataFrame.
+
+    Uses the canonical 19-feature validation from app.models.features.
+    Kept for backward compatibility with source-level tests.
 
     Returns (ok, missing_features, reason).
     """
+    from app.models.features import validate_features as _vfmt
+    # _validate_features takes (df, required_features) — delegate to
+    # the canonical validate_features which checks all 19 features.
+    if required_features is None or required_features == []:
+        return _vfmt(df)
+    # For backward compat: if caller passes specific feature list,
+    # check those against the DataFrame columns.
     if df is None or df.empty:
         return False, required_features, "DataFrame is empty or None"
     missing = [f for f in required_features if f not in df.columns]
     if missing:
         return False, missing, f"Missing required features: {missing}"
     return True, [], ""
+
+
+
 
 
 def trading_job():
@@ -174,15 +194,71 @@ def trading_job():
 
         ns = get_news_sentiment(sym)
 
+        # Build canonical 19 features from raw OHLCV
+        try:
+            feats = build_features(df)
+        except ValueError as e:
+            failure_reason = f"Feature build failed for {sym}: {e}"
+            print(f"❌ {failure_reason}")
+            log_trade_event(
+                symbol=sym,
+                signal="NO_SIGNAL",
+                status="failed",
+                volume=0,
+                entry_price=None,
+                model_name="N/A",
+                indicator_used="Feature build",
+                indicator_reason=str(e),
+                strategy_explanation="No trade without valid features.",
+                sl_price=None,
+                tp1_price=None,
+                tp2_price=None,
+                tp3_price=None,
+                sl_calculation="N/A",
+                tp_calculation="N/A",
+                news_sentiment=ns,
+                predicted_change_pct=None,
+                confidence_pct=None,
+                failure_reason=failure_reason,
+            )
+            continue
+
+        # Detect regime from raw OHLCV
+        try:
+            regime = detect_regime(df)
+        except ValueError as e:
+            failure_reason = f"Regime detection failed for {sym}: {e}"
+            print(f"❌ {failure_reason}")
+            log_trade_event(
+                symbol=sym,
+                signal="NO_SIGNAL",
+                status="failed",
+                volume=0,
+                entry_price=None,
+                model_name="N/A",
+                indicator_used="Regime detection",
+                indicator_reason=str(e),
+                strategy_explanation="No trade without valid regime.",
+                sl_price=None,
+                tp1_price=None,
+                tp2_price=None,
+                tp3_price=None,
+                sl_calculation="N/A",
+                tp_calculation="N/A",
+                news_sentiment=ns,
+                predicted_change_pct=None,
+                confidence_pct=None,
+                failure_reason=failure_reason,
+            )
+            continue
+
         # Use production model if available
-        regime = detect_regime(df)
         if regime in production_models:
             pm = production_models[regime]
-            features = pm["features"]
             _model_obj = pm["model"]
 
-            # P4: Validate features exist in DataFrame before prediction
-            feat_ok, missing_feats, feat_reason = _validate_features(df, features)
+            # Validate the built features match what the model expects
+            feat_ok, missing_feats, feat_reason = validate_features(feats)
             if not feat_ok:
                 failure_reason = f"Feature validation failed for {sym}: {feat_reason}"
                 print(f"❌ {failure_reason}")
@@ -209,9 +285,9 @@ def trading_job():
                 )
                 continue
 
-            latest = df.iloc[-1:]
+            # Predict using the built features (XGBRegressor → predicted return)
             try:
-                pc = _model_obj.predict(latest[features])[0]
+                pc = float(_model_obj.predict(feats[FEATURE_NAMES].iloc[[-1]])[0])
             except Exception as e:
                 failure_reason = f"Model prediction failed for {sym}: {e}"
                 print(f"❌ {failure_reason}")

@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 from pathlib import Path
 
-from .feature_builder import build_features
+from app.models.feature_builder import build_features  # DEPRECATED — uses wrong 13-feature schema
 
 MODEL_DIR = Path(__file__).parent / "models"
 MODEL_FILE = MODEL_DIR / "dense_model.h5"

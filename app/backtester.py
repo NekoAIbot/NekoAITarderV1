@@ -27,7 +27,23 @@ def backtest_symbol(symbol, model, fee_per_trade=DEFAULT_FEE_PER_TRADE,
     Returns:
         numpy array of trade profits/losses
     """
-    df = fetch_market_data(symbol)
+    try:
+        df = fetch_market_data(symbol)
+    except Exception as e:
+        print(f"⚠️ Backtest data fetch failed for {symbol}: {e}")
+        return np.array([])
+
+    # P9: Validate data before use
+    if df is None or df.empty:
+        print(f"⚠️ Backtest: no data for {symbol}")
+        return np.array([])
+
+    required_cols = {"open", "high", "low", "close", "volume"}
+    if not required_cols.issubset(df.columns):
+        missing = required_cols - set(df.columns)
+        print(f"⚠️ Backtest: missing columns {missing} for {symbol}")
+        return np.array([])
+
     opens = df["open"].values
     closes = df["close"].values
     profits = []
