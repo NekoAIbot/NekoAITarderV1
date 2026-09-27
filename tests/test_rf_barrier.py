@@ -1,11 +1,7 @@
 """
 Tests for the RF Barrier Champion Adapter.
 
-Run in Debian proot where sklearn + pandas + joblib are available:
-    python3 -m pytest tests/test_rf_barrier.py -q --tb=short
-
-Or directly:
-    python3 tests/test_rf_barrier.py
+Run in Debian proot where sklearn + pandas + joblib are available.
 """
 import sys
 import os
@@ -15,9 +11,7 @@ import joblib
 from pathlib import Path
 from datetime import datetime, timezone
 
-# Ensure project root is on path
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(PROJECT_ROOT))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import pytest
 
@@ -676,7 +670,6 @@ class TestSafety:
 
     def test_model_loading_failure_fails_closed(self, monkeypatch):
         """If model loading fails, prediction must be rejected."""
-        # Monkeypatch _load_bundle to return False
         import app.models.rf_barrier as rf_mod
         original = rf_mod._bundle_loaded
         monkeypatch.setattr(rf_mod, "_bundle_loaded", False)
@@ -824,21 +817,21 @@ class TestXGBPreservation:
     """Verify XGB model is preserved and not deleted."""
 
     def test_xgb_artifact_preserved(self):
-        xgb_path = PROJECT_ROOT / "models" / "production" / "fx_regime_models.joblib"
+        xgb_path = RF_PROJECT_ROOT / "models" / "production" / "fx_regime_models.joblib"
         assert xgb_path.exists(), (
             f"XGB artifact must be preserved: {xgb_path}"
         )
 
     def test_xgb_not_deleted(self):
         """Verify XGB artifact still exists (we didn't delete it)."""
-        xgb_path = PROJECT_ROOT / "models" / "production" / "fx_regime_models.joblib"
+        xgb_path = RF_PROJECT_ROOT / "models" / "production" / "fx_regime_models.joblib"
         assert xgb_path.stat().st_size > 1_000_000
 
     def test_rf_not_xgb(self, rf_bundle):
         """RF artifact must NOT be the XGB model."""
         # RF artifact path != XGB artifact path
         assert str(RF_ARTIFACT_PATH) != str(
-            PROJECT_ROOT / "models" / "production" / "fx_regime_models.joblib"
+            RF_PROJECT_ROOT / "models" / "production" / "fx_regime_models.joblib"
         )
         # RF model type is RandomForestClassifier, not XGBRegressor
         for sym, model in rf_bundle["models"].items():

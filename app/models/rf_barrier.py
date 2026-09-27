@@ -1,6 +1,5 @@
-# app/models/rf_barrier.py
 """
-Flux RF Barrier Champion Adapter — FLUX-RF-BARRIER-v1.0.
+Flux RF Barrier Champion Adapter — FLUX-RF-BARRIER-v1.0
 
 Recovered frozen Random Forest model trained on EURUSD daily data with
 price-only features (ret1, ret5) and a +0.5R/-1.0R asymmetric barrier target.
@@ -127,9 +126,6 @@ def build_features_and_context(df) -> Dict[str, Any]:
     import pandas as pd  # lazy
     import numpy as np  # lazy
 
-    if df is None or not isinstance(df, pd.DataFrame) or len(df) < 55:
-        return {"valid": False, "reason": "insufficient_data"}
-
     close = df["close"]
     high = df["high"]
     low = df["low"]
@@ -236,17 +232,17 @@ def predict_symbol(symbol: str, df) -> Optional[RFBarrierPrediction]:
             indexed by datetime. Must have >= 55 rows.
 
     Returns:
-        RFBarrierPrediction if inference succeeded, None if data/model error.
+        RFBarrierPrediction if inference succeeded, None on unrecoverable error.
     """
+    import pandas as pd  # lazy
     if symbol not in SUPPORTED_SYMBOLS:
         pred = RFBarrierPrediction(symbol=symbol)
         pred.eligible_reason = f"rejected: unsupported_symbol_{symbol}"
         return pred
 
-    ctx = build_features_and_context(df)
-    if not ctx["valid"]:
+    if df is None or not isinstance(df, pd.DataFrame) or len(df) < 55:
         pred = RFBarrierPrediction(symbol=symbol)
-        pred.eligible_reason = f"rejected: {ctx.get('reason', 'unknown')}"
+        pred.eligible_reason = "rejected: insufficient_data"
         return pred
 
     if not _load_bundle():
@@ -261,6 +257,12 @@ def predict_symbol(symbol: str, df) -> Optional[RFBarrierPrediction]:
         return pred
 
     import numpy as np  # lazy
+    ctx = build_features_and_context(df)
+    if not ctx["valid"]:
+        pred = RFBarrierPrediction(symbol=symbol)
+        pred.eligible_reason = f"rejected: {ctx.get('reason', 'unknown')}"
+        return pred
+
     X = ctx["features"]
     proba = model.predict_proba(X)[0]
     # classes_ is sorted: [0, 1] → index 1 = P(class=1) = P(+0.5R)
@@ -276,11 +278,11 @@ def predict_symbol(symbol: str, df) -> Optional[RFBarrierPrediction]:
     else:
         reason_parts.append("trend_filter_pass")
 
-    # Eligibility: BOTH trend filter pass AND probability above threshold
-    eligible = ctx["trend_pass"] and (prob_barrier > PROB_THRESHOLD)
-
+    # Probability threshold
     if prob_barrier > PROB_THRESHOLD:
         reason_parts.append(f"prob_{prob_barrier:.4f}_above_{PROB_THRESHOLD}")
+        if ctx["trend_pass"]:
+            eligible = True
     else:
         reason_parts.append(f"prob_{prob_barrier:.4f}_below_{PROB_THRESHOLD}")
 
