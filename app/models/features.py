@@ -23,7 +23,6 @@ Regime logic (volatility percentile):
 from __future__ import annotations
 
 import numpy as np
-import pandas as pd
 
 # ---------------------------------------------------------------------------
 # Canonical feature names — MUST match the production model bundle exactly
@@ -56,11 +55,17 @@ FEATURE_NAMES = RAW_FEATURES + ENGINEERED_FEATURES
 MIN_LOOKBACK = 500
 
 
+def _pd():
+    """Lazy import of pandas — only when a pandas-based function is called."""
+    import pandas as pd
+    return pd
+
+
 # ---------------------------------------------------------------------------
 # Core feature builder (single symbol)
 # ---------------------------------------------------------------------------
 
-def build_features(df: pd.DataFrame) -> pd.DataFrame:
+def build_features(df):
     """Compute the 14 engineered features for a single symbol.
 
     Args:
@@ -73,6 +78,7 @@ def build_features(df: pd.DataFrame) -> pd.DataFrame:
     Raises:
         ValueError: if required columns are missing or index is not DatetimeIndex.
     """
+    pd = _pd()
     _validate_ohlcv(df)
 
     x = df[RAW_FEATURES].copy()
@@ -124,14 +130,23 @@ def build_features(df: pd.DataFrame) -> pd.DataFrame:
     return x
 
 
+def _ret_ok(x):
+    """Quick check: does x have enough rows for ret_12 to be non-NaN at the end?"""
+    close = x["close"]
+    if len(close) < 13:
+        return False
+    # ret_12 needs 12 bars, plus we need the current row
+    return not np.isnan(close.pct_change(12).iloc[-1])
+
+
 # ---------------------------------------------------------------------------
 # Cross-sectional momentum (panel-level)
 # ---------------------------------------------------------------------------
 
-def compute_cs_momentum(panel: pd.DataFrame) -> pd.Series:
+def compute_cs_momentum(panel):
     """Compute cross-sectional rank of ret_3 across all symbols at each timestamp.
 
-    Matches production_train.py: panel.groupby(panel.index)["ret_3"].rank(pct=True)
+    Matches production_train.py: panel.groupby(panel.index)[\"ret_3\"].rank(pct=True)
 
     Args:
         panel: DataFrame with a MultiIndex or regular Index, must contain 'ret_3' column
@@ -141,6 +156,7 @@ def compute_cs_momentum(panel: pd.DataFrame) -> pd.Series:
     Returns:
         Series with same index as panel, values in [0, 1].
     """
+    pd = _pd()
     if "ret_3" not in panel.columns:
         raise ValueError("panel must contain 'ret_3' column for cs_momentum")
     return panel.groupby(panel.index)["ret_3"].rank(pct=True)
@@ -150,7 +166,7 @@ def compute_cs_momentum(panel: pd.DataFrame) -> pd.Series:
 # Regime detection
 # ---------------------------------------------------------------------------
 
-def detect_regime(df: pd.DataFrame) -> int:
+def detect_regime(df):
     """Detect numeric volatility regime (0, 1, or 2) from price series.
 
     Uses the EXACT same calculation as production_train.py:
@@ -168,6 +184,7 @@ def detect_regime(df: pd.DataFrame) -> int:
     Raises:
         ValueError: if regime cannot be determined (insufficient data, NaN).
     """
+    pd = _pd()
     _validate_ohlcv(df)
 
     ret = df["close"].pct_change()
@@ -192,7 +209,7 @@ def detect_regime(df: pd.DataFrame) -> int:
 # Feature validation
 # ---------------------------------------------------------------------------
 
-def _validate_ohlcv(df: pd.DataFrame) -> None:
+def _validate_ohlcv(df):
     """Raise ValueError if df is missing required OHLCV data."""
     if df is None or df.empty:
         raise ValueError("DataFrame is empty or None")
@@ -200,11 +217,12 @@ def _validate_ohlcv(df: pd.DataFrame) -> None:
     missing = required - set(df.columns)
     if missing:
         raise ValueError(f"Missing required OHLCV columns: {sorted(missing)}")
+    pd = _pd()
     if not isinstance(df.index, pd.DatetimeIndex):
         raise ValueError("DataFrame index must be a DatetimeIndex")
 
 
-def validate_features(df: pd.DataFrame) -> tuple[bool, list[str], str]:
+def validate_features(df):
     """Validate that a DataFrame contains all 19 canonical features.
 
     Returns:
@@ -222,21 +240,20 @@ def validate_features(df: pd.DataFrame) -> tuple[bool, list[str], str]:
 # Panel builder — combines single-symbol features into a cross-sectional panel
 # ---------------------------------------------------------------------------
 
-def build_panel(
-    symbol_data: dict[str, pd.DataFrame],
-) -> pd.DataFrame:
+def build_panel(symbol_data):
     """Build a cross-sectional panel with all 19 features for multiple symbols.
 
     This is the canonical way to prepare data for cs_momentum computation
     and matches how production_train.py:assemble_panel() works.
 
     Args:
-        symbol_data: dict mapping symbol name → OHLCV DataFrame (with DatetimeIndex).
+        symbol_data: dict mapping symbol name -> OHLCV DataFrame (with DatetimeIndex).
 
     Returns:
         DataFrame with columns: symbol + all FEATURE_NAMES.
         Indexed by timestamp, with a 'symbol' column for identifying rows.
     """
+    pd = _pd()
     rows = []
     for sym, df in symbol_data.items():
         _validate_ohlcv(df)
@@ -254,7 +271,7 @@ def build_panel(
     return panel
 
 
-def model_features_from_panel(panel: pd.DataFrame) -> list[str]:
+def model_features_from_panel(panel):
     """Return the feature list that should be passed to model.predict().
 
     This mirrors production_train.py:191:
@@ -270,7 +287,7 @@ def model_features_from_panel(panel: pd.DataFrame) -> list[str]:
 # Convenience: build features for a single symbol WITH cs_momentum via panel
 # ---------------------------------------------------------------------------
 
-def build_features_with_cs(df: pd.DataFrame, other_symbols_data: dict[str, pd.DataFrame] | None = None) -> pd.DataFrame:
+def build_features_with_cs(df, other_symbols_data=None):
     """Build features for a single symbol, computing cs_momentum from a panel.
 
     If other_symbols_data is provided, it is combined with df to form a panel
@@ -286,9 +303,12 @@ def build_features_with_cs(df: pd.DataFrame, other_symbols_data: dict[str, pd.Da
     _validate_ohlcv(df)
 
     if other_symbols_data:
-        panel = build_panel({ "primary": df, **other_symbols_data })
+        panel = build_panel({"primary": df, **other_symbols_data})
         # Extract just the primary symbol's rows
-        primary_rows = panel[panel.get("symbol", "") == "primary"] if "symbol" in panel.columns else panel.iloc[:len(df)]
+        if "symbol" in panel.columns:
+            primary_rows = panel[panel["symbol"] == "primary"]
+        else:
+            primary_rows = panel.iloc[: len(df)]
         # Re-index to match original df index
         result = primary_rows.reindex(df.index)
     else:

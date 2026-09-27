@@ -5,23 +5,20 @@ Loads models/production/fx_regime_models.joblib and uses the canonical
 19-feature pipeline from features.py for both training and inference.
 
 This replaces the deprecated MomentumModel (XGBClassifier, wrong features).
+
+IMPORTANT: This module does NOT import pandas, numpy, or sklearn at import
+time.  All heavy dependencies are imported lazily inside functions, so the
+module can be imported on systems where pandas is not available (e.g. Android
+Termux).  Only call predict_symbol() or get_regime_models() where pandas +
+sklearn + xgboost are installed (Debian proot).
 """
 
 from __future__ import annotations
 
-import numpy as np
-import pandas as pd
 from pathlib import Path
-
-from app.models.features import (
-    FEATURE_NAMES,
-    RAW_FEATURES,
-    build_features,
-    build_panel,
-    detect_regime,
-    model_features_from_panel,
-    validate_features,
-)
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from typing import Any
 
 # ---------------------------------------------------------------------------
 # Model identity
@@ -38,28 +35,36 @@ from pathlib import Path as _Path
 _PROJECT_ROOT = _Path(__file__).resolve().parent.parent.parent
 _BUNDLE_PATH = _PROJECT_ROOT / "models" / "production" / "fx_regime_models.joblib"
 
-import joblib
-
+# Lazy placeholders — set when bundle is loaded
 _bundle = None
-_models = {}
-_bundle_features = []
+_models: dict = {}
+_bundle_features: list = []
 _model_id = "fx_regime_models"
 _model_version = "unknown"
 _bundle_loaded = False
 
 
 def _load_bundle():
-    """Load the production model bundle lazily."""
+    """Load the production model bundle lazily.
+
+    On first call, loads the joblib bundle from disk and extracts
+    regime-specific models, feature list, and metadata.
+
+    Returns the regime→model dict on success, False if the bundle
+    cannot be loaded, or the already-loaded dict if already cached.
+    """
     global _bundle, _models, _bundle_features, _model_id, _model_version, _bundle_loaded
-    if _bundle_loaded and _models:
-        return True
+    if _bundle_loaded:
+        return _models
     if not _BUNDLE_PATH.exists():
         return False
+    import joblib
     try:
         _bundle = joblib.load(_BUNDLE_PATH)
     except Exception:
         return False
 
+    # Bundle structure: {"models": {regime_int: Pipeline}, "features": [...], ...}
     raw_models = _bundle.get("models", {})
     _models = {}
     for k, m in raw_models.items():
@@ -73,16 +78,24 @@ def _load_bundle():
     _model_id = _bundle.get("model_id", "fx_regime_models")
     _model_version = _bundle.get("version", "unknown")
     _bundle_loaded = True
-    return True
+    return _models
 
 
 # ---------------------------------------------------------------------------
-# Prediction object
+# Prediction object — dataclass with runtime-resolved defaults
 # ---------------------------------------------------------------------------
 
-from dataclasses import dataclass, field
-from datetime import datetime, timezone
-from typing import Any
+_FEATURE_NAMES = None  # resolved lazily on first use
+
+
+def _get_feature_names():
+    """Return canonical 19 feature names, loading features.py if needed."""
+    global _FEATURE_NAMES
+    if _FEATURE_NAMES is not None:
+        return _FEATURE_NAMES
+    from app.models.features import FEATURE_NAMES as _FN
+    _FEATURE_NAMES = list(_FN)
+    return _FEATURE_NAMES
 
 
 @dataclass
@@ -97,14 +110,23 @@ class Prediction:
     timestamp: datetime
     regime: int
     predicted_return: float
-    model_id: str = _model_id
-    model_version: str = _model_version
-    model_artifact: str = str(_BUNDLE_PATH)
+    model_id: str = ""
+    model_version: str = ""
+    model_artifact: str = ""
     feature_schema: str = "fx_regime_19v1"
-    feature_names: list[str] = field(default_factory=lambda: FEATURE_NAMES.copy())
+    feature_names: list[str] = field(default_factory=lambda: _get_feature_names())
     feature_valid: bool = True
     sufficient_history: bool = True
     raw_features: dict[str, float] = field(default_factory=dict)
+
+    def __post_init__(self):
+        """Resolve model_id/model_version/artifact from bundle if not set."""
+        if not self.model_id:
+            self.model_id = _model_id
+        if not self.model_version:
+            self.model_version = _model_version
+        if not self.model_artifact:
+            self.model_artifact = str(_BUNDLE_PATH)
 
     @property
     def is_positive(self) -> bool:
@@ -118,7 +140,7 @@ class Prediction:
 
 
 # ---------------------------------------------------------------------------
-# Public API
+# Public API — module-level functions (lazy, no heavy imports at module level)
 # ---------------------------------------------------------------------------
 
 def get_model_id() -> str:
@@ -142,19 +164,18 @@ def get_regime_models() -> dict[int, Any]:
     """Return the dict of regime → model from the production bundle.
 
     Models are the raw sklearn Pipeline objects (XGBRegressor inside).
+    Returns {} if the bundle cannot be loaded (e.g. pandas/sklearn missing).
     """
-    _load_bundle()
+    result = _load_bundle()
+    if result is False:
+        return {}
     return _models
 
 
-
-import numpy as np
-import pandas as pd
-
 def predict_symbol(
     symbol: str,
-    df: pd.DataFrame,
-    panel_features: pd.DataFrame | None = None,
+    df,  # pd.DataFrame
+    panel_features=None,  # pd.DataFrame | None
 ) -> Prediction:
     """Run production model inference for one symbol.
 
@@ -170,14 +191,26 @@ def predict_symbol(
 
     Raises:
         ValueError: if data is insufficient or features are invalid.
+        RuntimeError: if the model bundle cannot be loaded or no regime
+            model matches the detected regime.
     """
-    _load_bundle()
+    import numpy as np
+    import pandas as pd
 
-    if not _models:
+    result = _load_bundle()
+    if result is False:
         raise RuntimeError(
             f"Production model bundle not available at {_BUNDLE_PATH}. "
             f"Model ID: {_model_id}, version: {_model_version}"
         )
+    if not _models:
+        raise RuntimeError(
+            f"No regime models found in bundle at {_BUNDLE_PATH}. "
+            f"Model ID: {_model_id}, version: {_model_version}"
+        )
+
+    # Import features lazily inside the function (features.py already defers pandas)
+    from app.models.features import build_features, detect_regime, FEATURE_NAMES, validate_features
 
     # Validate input
     if df is None or df.empty:
@@ -248,110 +281,26 @@ def predict_symbol(
         timestamp=datetime.now(timezone.utc),
         regime=regime,
         predicted_return=pred,
+        model_id=_model_id,
+        model_version=_model_version,
+        model_artifact=str(_BUNDLE_PATH),
+        feature_schema="fx_regime_19v1",
+        feature_names=list(FEATURE_NAMES),
         feature_valid=True,
         sufficient_history=True,
         raw_features=raw_feats,
     )
 
 
-def predict_from_panel(
-    panel: pd.DataFrame,
-    symbols: list[str] | None = None,
-) -> dict[str, Prediction]:
-    """Run production model inference for multiple symbols from a panel.
-
-    This is the canonical batch inference path — it computes cs_momentum
-    correctly across all symbols and predicts for each.
-
-    Args:
-        panel: Panel DataFrame with all 19 FEATURE_NAMES + 'symbol' column.
-        symbols: Optional list of symbols to predict. If None, predicts for
-            all symbols in the panel.
-
-    Returns:
-        dict mapping symbol → Prediction.
-    """
-    _load_bundle()
-
-    if symbols is None:
-        symbols = sorted(panel["symbol"].unique())
-
-    results = {}
-    for sym in symbols:
-        sym_rows = panel[panel.get("symbol", "") == sym]
-        if sym_rows.empty:
-            continue
-
-        # Detect regime from the raw OHLCV data embedded in the panel
-        # (we need the raw data for regime detection — extract it)
-        raw_cols = [c for c in RAW_FEATURES if c in sym_rows.columns]
-        if not raw_cols:
-            raise ValueError(f"No raw OHLCV columns in panel for {sym}")
-
-        # Build a temporary df with just raw OHLCV for regime detection
-        raw_df = sym_rows[raw_cols].copy()
-        raw_df.index = sym_rows.index
-
-        try:
-            regime = detect_regime(raw_df)
-        except ValueError:
-            # Fall back to vol_regime column if available
-            if "vol_regime" in sym_rows.columns:
-                regime = int(sym_rows["vol_regime"].iloc[-1])
-                if pd.isna(regime):
-                    raise
-            else:
-                raise
-
-        if regime not in _models:
-            continue
-
-        model = _models[regime]
-
-        # Validate features
-        ok, missing, reason = validate_features(sym_rows)
-        if not ok:
-            continue
-
-        X = sym_rows[FEATURE_NAMES].iloc[[-1]]
-        if not np.isfinite(X.values).all():
-            continue
-
-        try:
-            pred = float(model.predict(X)[0])
-        except Exception:
-            continue
-
-        raw_feats = {}
-        for col in FEATURE_NAMES:
-            val = sym_rows[col].iloc[-1]
-            raw_feats[col] = float(val) if pd.notna(val) else None
-
-        results[sym] = Prediction(
-            symbol=sym,
-            timestamp=datetime.now(timezone.utc),
-            regime=regime,
-            predicted_return=pred,
-            feature_valid=True,
-            sufficient_history=True,
-            raw_features=raw_feats,
-        )
-
-    return results
-
+# ---------------------------------------------------------------------------
+# Exports
+# ---------------------------------------------------------------------------
 
 __all__ = [
     "Prediction",
-    "build_features",
-    "build_panel",
-    "detect_regime",
-    "FEATURE_NAMES",
-    "RAW_FEATURES",
     "get_model_id",
     "get_model_version",
     "get_bundle_path",
     "get_regime_models",
     "predict_symbol",
-    "predict_from_panel",
-    "validate_features",
 ]
