@@ -1,52 +1,85 @@
 # Flux Production Model Identity — Truth Record
-Generated: 2026-09-24
+Generated: 2026-09-27
 Project Root: /data/data/com.termux/files/home/NekoAITarderV1
 
-## Actual Production Model
+## Active Champion Model
+
+### Path
+`models/flux_rf_barrier_v1.0.joblib` (2,595,581 bytes)
+
+### Type
+RandomForestClassifier — FLUX-RF-BARRIER-v1.0
+
+### Feature Schema
+- Features: `["ret1", "ret5"]` (price-only, 2 columns)
+  - ret1 = close.pct_change(1) — 1-day return
+  - ret5 = close.pct_change(5) — 5-day return
+- NO pipeline, NO scaler — bare RandomForestClassifier per symbol
+- Input: raw numpy array of shape (1, 2) with [ret1, ret5]
+
+### Model Identity
+- model_id: "FLUX-RF-BARRIER-v1.0"
+- model_version: "v1.0"
+- model_type: RandomForestClassifier
+- frozen_at: 2026-09-20
+- Status: ACTIVE CHAMPION (recovered)
+
+### Training
+- Symbols: EURUSD, GBPUSD, AUDUSD, USDCHF, XAUUSD (one model per symbol in artifact)
+- Timeframe: 1D (daily OHLC)
+- Data: 2019-01-01 to 2024-12-31
+- Target: barrier_outcome — 1 if +0.5R hit before -1.0R within 3 bars, 0 otherwise
+- R definition: ATR(14).shift(1)
+- Probability threshold: P(class=1) > 0.55
+- Trend filter: close > SMA50
+
+### Inference
+- Load artifact → extract per-symbol RandomForestClassifier
+- Build ret1, ret5 from daily OHLC (last 2 and 6 bars)
+- Compute SMA50, ATR(14).shift(1) for context
+- model.predict_proba(X)[0][1] → P(+0.5R barrier)
+- Eligible if: trend_pass AND probability > 0.55
+
+### Trade Levels (PAPER/MANUAL)
+- Entry: current reference price
+- TP = Entry + 0.5 × ATR(14).shift(1)
+- SL = Entry - 1.0 × ATR(14).shift(1)
+
+## Preserved Historical Model
 
 ### Path
 `models/production/fx_regime_models.joblib` (1,470,939 bytes)
 
 ### Type
 Regime-specific XGBoost bundle. The bundle contains:
-- `models`: dict keyed by regime (0, 1, 2) → XGBoost model
-- `features`: list of feature names used by all regime models
+- `models`: dict keyed by regime (0, 1, 2) → Pipeline(SimpleImputer → StandardScaler → XGBRegressor)
+- `features`: list of 19 feature names
 
-### Feature Schema
-The features used by the production bundle are loaded from bundle metadata (`bundle["features"]`).
-The trading loop in `app/trading.py` validates that all required bundle features exist in the DataFrame
-before calling `model.predict()` (P4 fix). Missing required features cause trade rejection.
+### Status
+PRESERVED — historical/research artifact. NOT the active champion.
 
-### Model Identity
-- NOT "FLUX-RF-BARRIER-v1.0" (this name appears in tests and documentation but the repository does not contain a verified model by that name)
-- The actual production model is a regime XGBoost bundle
-- The "RF Barrier" models in `models/flux_rf_barrier_v1.0.joblib` and the registry are separate artifacts (RandomForestClassifier) — they are NOT loaded by `trading.py`
+The XGB regime model is preserved for research comparison. It is NOT loaded by the RF champion runtime.
 
-## Model Registry
+## Model Adapter
 
-Two records in `app/model_registry.json`:
+### File
+`app/models/rf_barrier.py` — RF Barrier Champion Adapter
 
-1. **RF Barrier Outcome +0.5R/-1R_v1_1789839701** (challenger)
-   - Type: RandomForestClassifier
-   - Features: `["atr_disp", "vol_pct", "trend", "ret1", "ret5", "cross_disp"]`
-   - Symbols: EURUSD only
-   - Training: 2026-09-17
-   - Status: challenger
-
-2. **RF Barrier +0.5R/-1R_v1_1789916370** (candidate)
-   - Type: RandomForestClassifier
-   - Features: `["ret1", "ret5"]`
-   - Symbols: EURUSD, GBPUSD, AUDUSD, USDCHF, XAUUSD
-   - Training: 2026-09-20
-   - Status: candidate
+### Exposed API
+- `predict_symbol(symbol, df)` → RFBarrierPrediction
+- `predict_all(df_by_symbol)` → Dict[str, RFBarrierPrediction]
+- `compute_trade_levels(current_price, atr)` → RBasedTradeLevels
+- `build_features_and_context(df)` → Dict (features + context)
+- `get_model_id()`, `get_model_version()`, `get_artifact_path()`
+- `get_supported_symbols()`, `is_champion()`
 
 ## Loopback Warning
 
-The `trading.py` module loads `fx_regime_models.joblib` and uses regime-specific XGBoost models.
-The `trading.py` `detect_regime()` function uses the same logic as `production_backtest.py` build_features vol_regime.
-The production model uses its own feature list from the bundle (`bundle["features"]`).
+The `trading.py` module still loads `fx_regime_models.joblib` (XGB regime model) for its own feature pipeline.
+The RF champion runtime (`app/models/rf_barrier.py`) is a SEPARATE inference path using the frozen RF artifact.
+The two model paths are independent — RF champion does NOT use the 19-feature XGB pipeline.
 
-**Fix applied (P4)**: The trading loop now validates that all required bundle features exist in the DataFrame before calling `model.predict()`. Missing required features cause trade rejection.
+**Fix applied**: The RF champion adapter uses only ret1+ret5 features, matching the frozen model contract exactly.
 
 ## TimesFM Status
 
