@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Flux SIGNAL/PAPER mode entrypoint.
+"""Flux SIGNAL/PAPER mode entrypoint — RF Barrier v1.0 pipeline.
 
 Runs Flux in non-live mode:
 - Telegram bot (send startup + heartbeats + signals)
-- Signal-generation loop using the canonical pipeline
+- RF Barrier v1.0 signal-generation loop
 - Scheduler (heartbeat, daily summary, signal loop)
 - Market-data polling via yfinance (no MT5)
 - Daily summary mechanism
@@ -60,14 +60,6 @@ def _import_state():
     from app.state import get_bot_status, reset_daily_trades
     return get_bot_status, reset_daily_trades
 
-def _import_features():
-    from app.models.features import build_features, detect_regime, FEATURE_NAMES, validate_features
-    return build_features, detect_regime, FEATURE_NAMES, validate_features
-
-def _import_ai_model():
-    from app.models.ai_model import load_production_model, predict_symbol, Prediction
-    return load_production_model, predict_symbol, Prediction
-
 def _import_opportunity():
     from app.models.opportunity import build_opportunity, Direction
     return build_opportunity, Direction
@@ -96,9 +88,17 @@ def _import_id_manager():
     from app.id_manager import IDManager
     return IDManager
 
-def _import_trading():
-    from app.trading import trading_job
-    return trading_job
+def _import_rf_barrier():
+    from app.models.rf_barrier import (
+        predict_symbol, compute_trade_levels,
+        RFBarrierPrediction, SUPPORTED_SYMBOLS,
+        PROB_THRESHOLD, MODEL_ID, MODEL_VERSION,
+        get_artifact_path, get_model_id, get_model_version,
+    )
+    return (predict_symbol, compute_trade_levels,
+            RFBarrierPrediction, SUPPORTED_SYMBOLS,
+            PROB_THRESHOLD, MODEL_ID, MODEL_VERSION,
+            get_artifact_path, get_model_id, get_model_version)
 
 # ── Environment validation ─────────────────────────────────────────────────────
 def _check_env():
@@ -123,53 +123,18 @@ def _env_bool(name, default):
     v = os.getenv(name, str(default)).lower()
     return v in ("true", "1", "yes")
 
-# ── Telegram signal broadcast ──────────────────────────────────────────────────
-def broadcast_signal_card(signal_dict):
-    """Send a formatted signal card to Telegram channel."""
-    try:
-        format_signal_card = _import_signal_card()
-        card = format_signal_card(signal_dict)
-        send_message_channel, _, _ = _import_telegram()
-        send_message_channel(card)
-        print(f"📡 Signal broadcast to channel: {signal_dict.get('symbol')} {signal_dict.get('direction')}")
-    except Exception as e:
-        print(f"❌ Signal broadcast failed: {e}")
-
-def broadcast_plain_signal(signal_dict):
-    """Send a plain-text signal as fallback."""
-    try:
-        send_message, send_message_channel, _ = _import_telegram()
-        lines = [
-            "⚡ FLUX PAPER SIGNAL",
-            "",
-            f"Symbol: {signal_dict.get('symbol', 'N/A')}",
-            f"Direction: {signal_dict.get('direction', 'N/A')}",
-            f"Regime: {signal_dict.get('regime', 'N/A')}",
-            f"Predicted Return: {signal_dict.get('predicted_return', 0):+.4%}",
-            f"Strategy: {signal_dict.get('strategy', 'N/A')}",
-            f"Qualification: {signal_dict.get('qualification', 'N/A')}",
-            f"EV: {signal_dict.get('ev', 0):+.4%}",
-            f"Risk Decision: {signal_dict.get('risk_decision', 'N/A')}",
-            f"Status: MANUAL/PAPER — NOT EXECUTED BY FLUX",
-            f"Signal ID: {signal_dict.get('signal_id', 'N/A')}",
-            f"Timestamp: {signal_dict.get('timestamp', 'N/A')}",
-        ]
-        msg = "\n".join(lines)
-        send_message_channel(msg)
-        print(f"📡 Plain signal broadcast: {signal_dict.get('symbol')}")
-    except Exception as e:
-        print(f"❌ Plain signal broadcast failed: {e}")
-
-# ── Paper-signal job (canonical pipeline) ──────────────────────────────────────
+# ── Paper-signal job (RF Barrier v1.0 canonical pipeline) ─────────────────────
 def paper_signal_job():
-    """Run the canonical FLUX pipeline and broadcast PAPER signals to Telegram.
+    """Run the RF Barrier v1.0 pipeline and broadcast PAPER signals to Telegram.
 
-    MARKET DATA → FEATURES → REGIME → MODEL → PREDICTED RETURN
-    → OPPORTUNITY → STRATEGY → QUALIFICATION → EV → RISK DECISION
+    MARKET DATA → RF FEATURES (ret1, ret5) → RF INFERENCE
+    → PROBABILITY → SMA50 QUALIFICATION → ATR14
+    → ENTRY/SL/TP → TRADE INTELLIGENCE → RISK DECISION
     → TELEGRAM BROADCAST (PAPER/MANUAL)
 
     No broker order submission. No live execution. No MT5.
     """
+
     print(f"\n[{datetime.now(timezone.utc).isoformat()}] 🔄 Paper signal cycle starting...")
 
     try:
@@ -178,8 +143,6 @@ def paper_signal_job():
         build_daily_summary = _import_trade_logger()
         RiskManager = _import_risk_manager()
         get_bot_status, reset_daily_trades = _import_state()
-        build_features, detect_regime, FEATURE_NAMES, validate_features = _import_features()
-        load_production_model, predict_symbol, Prediction = _import_ai_model()
         build_opportunity, Direction = _import_opportunity()
         select_strategy, StrategyType = _import_strategy()
         qualify_opportunity, QualificationStatus = _import_qualification()
@@ -187,94 +150,149 @@ def paper_signal_job():
         run_trade_pipeline, RiskDecisionStatus = _import_risk_decision()
         fetch_market_data = _import_market_data()
         IDManager = _import_id_manager()
+        (predict_symbol, compute_trade_levels,
+         RFBarrierPrediction, SUPPORTED_SYMBOLS,
+         PROB_THRESHOLD, MODEL_ID, MODEL_VERSION,
+         get_artifact_path, get_model_id, get_model_version) = _import_rf_barrier()
     except Exception as e:
         print(f"❌ Import failed in paper_signal_job: {e}")
         return
 
-    # ── Market data ────────────────────────────────────────────────────────────
-    from config import get_today_symbols
-    symbols = get_today_symbols()
-    print(f"📡 Symbols to scan: {symbols}")
-
-    model = None
-    try:
-        model = load_production_model()
-        print(f"✅ Model loaded: {model.model_id} v{model.model_version}")
-    except Exception as e:
-        print(f"⚠️ Model load failed: {e}")
-        send_message_channel(f"⚠️ FLUX: Model load failed — {e}")
+    # ── Verify RF model artifact ───────────────────────────────────────────────
+    artifact_path = get_artifact_path()
+    if not artifact_path.exists():
+        print(f"❌ RF model artifact not found: {artifact_path}")
+        try:
+            send_message_channel(f"⚠️ FLUX: RF model artifact not found: {artifact_path}")
+        except Exception:
+            pass
         return
 
-    if model is None:
-        print("❌ No model available — skipping cycle")
-        return
+    print(f"✅ RF Barrier v1.0 champion loaded: {MODEL_ID} v{MODEL_VERSION}")
+    print(f"   Artifact: {artifact_path}")
+    print(f"   Symbols: {SUPPORTED_SYMBOLS}")
+    print(f"   Threshold: {PROB_THRESHOLD}")
+    print(f"   Features: ['ret1', 'ret5']")
 
     # ── Per-symbol signal generation ───────────────────────────────────────────
-    for sym in symbols:
+    processed = 0
+    qualified = 0
+    rejected = 0
+
+    for sym in SUPPORTED_SYMBOLS:
+        processed += 1
         print(f"\n─── Processing {sym} ───")
 
-        # Fetch market data
+        # Fetch DAILY market data (RF needs daily OHLC with 55+ bars)
         try:
-            df = fetch_market_data(sym, timeframe="1h", limit=800)
+            df = fetch_market_data(sym, timeframe="1d", limit=200)
             if df is None or df.empty:
                 print(f"❌ No market data for {sym}")
+                rejected += 1
                 continue
-            print(f"✅ Data: {len(df)} rows for {sym}")
+            if len(df) < 55:
+                print(f"⚠️ Insufficient data for {sym}: {len(df)} bars (need 55+)")
+                rejected += 1
+                continue
+            print(f"✅ Data: {len(df)} rows for {sym} "
+                  f"({df.index[0].date()} → {df.index[-1].date()})")
         except Exception as e:
             print(f"❌ Market data failed for {sym}: {e}")
+            rejected += 1
             continue
 
-        # Build features
+        # ── RF inference ──────────────────────────────────────────────────────
         try:
-            features_df = build_features(df)
-            if features_df is None or features_df.empty:
-                print(f"❌ Feature build returned empty for {sym}")
+            pred = predict_symbol(sym, df)
+            if pred is None:
+                print(f"❌ RF prediction returned None for {sym}")
+                rejected += 1
                 continue
-            print(f"✅ Features: {features_df.shape[1]} cols, {features_df.shape[0]} rows")
+
+            print(f"🎯 RF Prediction for {sym}:")
+            print(f"   ret1={pred.ret1:.6f}  ret5={pred.ret5:.6f}")
+            print(f"   close={pred.current_price:.5f}  SMA50={pred.sma50:.5f}")
+            print(f"   ATR14={pred.atr:.5f}")
+            print(f"   P(+0.5R)={pred.probability_barrier:.4f}  "
+                  f"threshold={PROB_THRESHOLD}")
+            print(f"   Trend filter: {'PASS' if pred.trend_pass else 'FAIL'} "
+                  f"(close {'>' if pred.trend_pass else '<='} SMA50)")
+            print(f"   Eligible: {pred.eligible} ({pred.eligible_reason})")
         except Exception as e:
-            print(f"❌ Feature build failed for {sym}: {e}")
+            print(f"❌ RF prediction failed for {sym}: {e}")
+            rejected += 1
             continue
 
-        # Validate features
-        ok, missing, reason = validate_features(features_df, FEATURE_NAMES)
-        if not ok:
-            print(f"⚠️ Feature validation failed: {missing} — {reason}")
+        # ── Eligibility check ─────────────────────────────────────────────────
+        if not pred.eligible:
+            print(f"⏭️ {sym} not eligible — {pred.eligible_reason}")
+            rejected += 1
             continue
 
-        # Detect regime
+        # ── Trade levels ──────────────────────────────────────────────────────
         try:
-            regime = detect_regime(df)
-            print(f"🌐 Regime: {regime}")
+            levels = compute_trade_levels(pred.current_price, pred.atr)
+            print(f"📊 Trade levels: "
+                  f"Entry={levels.entry:.5f}  "
+                  f"SL={levels.sl:.5f}  "
+                  f"TP={levels.tp:.5f}  "
+                  f"R={levels.r_value:.5f}")
         except Exception as e:
-            print(f"❌ Regime detection failed: {e}")
+            print(f"❌ Trade level computation failed for {sym}: {e}")
+            rejected += 1
             continue
 
-        # Predict
+        # ── Adapt RF prediction for downstream pipeline ──────────────────────
+        # The existing pipeline expects a Prediction-like object with
+        # predicted_return (float). We adapt the RF probability output.
+        class RFPredictionAdapter:
+            """Adapts RFBarrierPrediction to the PredictionLike protocol."""
+
+            def __init__(self, rf_pred, symbol, artifact_path):
+                self.symbol = symbol
+                self.timestamp = rf_pred.timestamp or datetime.now(timezone.utc)
+                self.regime = 0  # RF doesn't use regimes
+                # Center probability around 0: P > 0.55 → positive return
+                self.predicted_return = rf_pred.probability_barrier - 0.5
+                self.model_id = rf_pred.model_id
+                self.model_version = rf_pred.model_version
+                self.model_artifact = str(artifact_path)
+                self.feature_schema = "rf_barrier_v1.0"
+                self.feature_names = ["ret1", "ret5"]
+                self.feature_valid = True
+                self.sufficient_history = True
+                self.raw_features = {
+                    "ret1": rf_pred.ret1,
+                    "ret5": rf_pred.ret5,
+                }
+
+            @property
+            def magnitude(self):
+                return abs(self.predicted_return)
+
+        adapter = RFPredictionAdapter(pred, sym, artifact_path)
+
+        # ── Build opportunity ─────────────────────────────────────────────────
         try:
-            pred = predict_symbol(df, sym)
-            print(f"🎯 Prediction: {pred.predicted_return:+.4%} (regime={pred.regime}, valid={pred.feature_valid})")
+            opp = build_opportunity(adapter, f"rf-{sym}-{int(time.time())}")
+            print(f"📝 Opportunity: {opp.id}  "
+                  f"dir={opp.direction}  "
+                  f"magnitude={opp.magnitude:.4f}")
         except Exception as e:
-            print(f"❌ Prediction failed for {sym}: {e}")
+            print(f"❌ Opportunity build failed for {sym}: {e}")
+            rejected += 1
             continue
 
-        # Build opportunity
-        try:
-            opp = build_opportunity(pred, f"paper-{sym}-{int(time.time())}")
-            print(f"📝 Opportunity: {opp.id} dir={opp.direction} magnitude={opp.magnitude:.4%}")
-        except Exception as e:
-            print(f"❌ Opportunity build failed: {e}")
-            continue
-
-        # Select strategy
+        # ── Select strategy ───────────────────────────────────────────────────
         strategy_sel = select_strategy(opp)
         print(f"🎯 Strategy: {strategy_sel.strategy.value} — {strategy_sel.reason}")
 
         if strategy_sel.strategy == StrategyType.NO_TRADE:
             print(f"⏭️ No trade strategy — skipping {sym}")
-            # Still log the rejection for observability
+            rejected += 1
             continue
 
-        # Qualify
+        # ── Qualify ───────────────────────────────────────────────────────────
         qual = qualify_opportunity(
             opp,
             strategy_sel.strategy,
@@ -286,56 +304,80 @@ def paper_signal_job():
 
         if not qual.is_pass():
             print(f"⏭️ Not qualified — skipping {sym}")
+            rejected += 1
             continue
 
-        # Expected value
+        # ── Expected value ────────────────────────────────────────────────────
         try:
             ev = compute_expected_value(opp, CostModel())
-            print(f"💰 EV: {ev.expected_value:+.4%} (costs={ev.total_costs:.4%}, positive={ev.is_positive_ev})")
+            print(f"💰 EV: {ev.expected_value:+.4f}  "
+                  f"(costs={ev.total_costs:.4f}, positive={ev.is_positive_ev})")
         except Exception as e:
-            print(f"❌ EV computation failed: {e}")
+            print(f"❌ EV computation failed for {sym}: {e}")
+            rejected += 1
             continue
 
-        # Risk decision
+        # ── Risk decision ─────────────────────────────────────────────────────
         rm = RiskManager()
-        risk_dec = rm.risk_approve_intent(opp.symbol, "BUY" if opp.direction == Direction.LONG else "SELL", rm.get_lot())
-        print(f"🛡️ RiskManager: {'APPROVED' if risk_dec else 'REJECTED'} (lot={rm.get_lot():.5f})")
+        risk_dec = rm.risk_approve_intent(
+            sym, "BUY" if opp.direction == Direction.LONG else "SELL", rm.get_lot()
+        )
+        print(f"🛡️ RiskManager: {'APPROVED' if risk_dec else 'REJECTED'} "
+              f"(lot={rm.get_lot():.5f})")
 
         if not risk_dec:
             print(f"⏭️ RiskManager rejected — skipping {sym}")
+            rejected += 1
             continue
 
-        # ── BUILD SIGNAL DICTIONARY ────────────────────────────────────────────
+        # ── BUILD SIGNAL DICTIONARY ───────────────────────────────────────────
         signal_dict = {
             "signal_id": opp.id,
-            "symbol": opp.symbol,
+            "symbol": sym,
             "direction": opp.direction.value,
-            "regime": opp.regime,
-            "predicted_return": opp.predicted_return,
+            "regime": "RF-BARRIER",
+            "predicted_return": pred.probability_barrier,
             "strategy": strategy_sel.strategy.value,
             "qualification": qual.status.value,
             "ev": ev.expected_value,
-            "risk_decision": "APPROVED" if risk_dec else "REJECTED",
+            "risk_decision": "APPROVED",
             "risk_lot": rm.get_lot(),
-            "model_id": pred.model_id,
-            "model_version": pred.model_version,
-            "feature_schema": pred.feature_schema,
-            "feature_valid": pred.feature_valid,
-            "sufficient_history": pred.sufficient_history,
+            "model_id": MODEL_ID,
+            "model_version": MODEL_VERSION,
+            "feature_schema": "rf_barrier_v1.0",
+            "feature_valid": True,
+            "sufficient_history": True,
             "timestamp": datetime.now(timezone.utc).isoformat(),
-            "thesis": opp.thesis,
-            "entry_reference": df["close"].iloc[-1],
+            "thesis": (
+                f"RF Barrier v1.0: P(+0.5R)={pred.probability_barrier:.1%} | "
+                f"SMA50={'ABOVE' if pred.trend_pass else 'BELOW'} | "
+                f"ATR14={pred.atr:.5f}"
+            ),
+            "entry_reference": levels.entry,
+            "entry": levels.entry,
+            "stop_loss": levels.sl,
+            "take_profit": levels.tp,
+            "sl_price": levels.sl,
+            "tp_price": levels.tp,
             "status": "PAPER_TRADE",
             "paper_warning": "MANUAL/PAPER SIGNAL — NOT EXECUTED BY FLUX",
-            # SL/TP are not yet computed by the canonical pipeline
-            # They would come from compute_trade_levels in mt5_handler or a future execution plan component
-            "sl_price": None,
-            "tp_price": None,
-            "sl_note": "SL/TP not yet computed — execution plan component needed",
-            "tp_note": "TP not yet computed — execution plan component needed",
+            # RF-specific observability fields
+            "model_probability": pred.probability_barrier,
+            "confidence": pred.probability_barrier,
+            "threshold": PROB_THRESHOLD,
+            "sma50_qualification": "QUALIFIED" if pred.trend_pass else "REJECTED",
+            "atr": pred.atr,
+            "timeframe": "1D",
+            "volatility": f"ATR14={pred.atr:.5f}",
+            "structure": f"SMA50={'ABOVE' if pred.trend_pass else 'BELOW'}",
+            "ret1": pred.ret1,
+            "ret5": pred.ret5,
+            "close": pred.current_price,
+            "sma50": pred.sma50,
+            "signal_time": datetime.now(timezone.utc).isoformat(),
         }
 
-        # ── BROADCAST ──────────────────────────────────────────────────────────
+        # ── BROADCAST ─────────────────────────────────────────────────────────
         print(f"\n📡 Broadcasting PAPER signal for {sym}...")
         try:
             card = format_signal_card(signal_dict)
@@ -345,7 +387,7 @@ def paper_signal_job():
             print(f"❌ Signal card failed, sending plain text: {e}")
             broadcast_plain_signal(signal_dict)
 
-        # ── LOG ────────────────────────────────────────────────────────────────
+        # ── LOG ───────────────────────────────────────────────────────────────
         try:
             from app.trade_logger import log_trade_event
             log_trade_event(
@@ -353,29 +395,51 @@ def paper_signal_job():
                 signal=opp.direction.value,
                 status="open",
                 volume=rm.get_lot(),
-                entry_price=signal_dict["entry_reference"],
-                model_name=signal_dict["model_id"],
-                indicator_used="Canonical 19-feature XGBRegressor pipeline",
-                indicator_reason=f"Regime {opp.regime}, predicted_return {opp.predicted_return:+.4%}",
+                entry_price=levels.entry,
+                model_name=MODEL_ID,
+                indicator_used="RF Barrier v1.0 (ret1, ret5, +0.5R/-1.0R barrier)",
+                indicator_reason=(
+                    f"P(+0.5R)={pred.probability_barrier:.4f} > {PROB_THRESHOLD}, "
+                    f"close > SMA50"
+                ),
                 strategy_explanation=strategy_sel.reason,
-                sl_price=None,
-                tp1_price=None,
+                sl_price=levels.sl,
+                tp1_price=levels.tp,
                 tp2_price=None,
                 tp3_price=None,
-                sl_calculation="Not computed — execution plan pending",
-                tp_calculation="Not computed — execution plan pending",
-                predicted_change_pct=opp.predicted_return * 100,
-                confidence_pct=abs(opp.predicted_return) * 100,
+                sl_calculation=(
+                    f"SL = Entry - 1.0 * ATR14 = {levels.entry:.5f} - "
+                    f"{levels.r_value:.5f} = {levels.sl:.5f}"
+                ),
+                tp_calculation=(
+                    f"TP = Entry + 0.5 * ATR14 = {levels.entry:.5f} + "
+                    f"{levels.r_value * 0.5:.5f} = {levels.tp:.5f}"
+                ),
+                predicted_change_pct=pred.probability_barrier * 100,
+                confidence_pct=pred.probability_barrier * 100,
                 notes="PAPER signal — not executed",
             )
             print(f"📝 Logged paper signal for {sym}")
         except Exception as e:
             print(f"⚠️ Log failed: {e}")
 
-        # Small delay between symbols
+        qualified += 1
         time.sleep(2)
 
+    # ── Cycle summary ──────────────────────────────────────────────────────────
     print(f"\n[{datetime.now(timezone.utc).isoformat()}] ✅ Paper signal cycle complete")
+    print(f"   Processed: {processed}")
+    print(f"   Qualified: {qualified}")
+    print(f"   Rejected: {rejected}")
+
+    if qualified == 0 and processed > 0:
+        try:
+            send_message_channel(
+                f"🔍 FLUX RF SCAN COMPLETE — No qualifying signals. "
+                f"Processed {processed} symbols, 0 qualified."
+            )
+        except Exception:
+            pass
 
 
 # ── Heartbeat job ──────────────────────────────────────────────────────────────
@@ -423,8 +487,13 @@ def send_startup_notification():
     """Send startup message to Telegram."""
     try:
         send_message, send_message_channel, _ = _import_telegram()
-        now = datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC")
-        msg = f"🤖 FLUX SIGNAL/PAPER MODE ONLINE\n🕒 {now}\n📡 Mode: SIGNAL/PAPER (no live execution)"
+        now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+        msg = (
+            f"🤖 FLUX SIGNAL/PAPER MODE ONLINE\n"
+            f"🕒 {now}\n"
+            f"📡 Mode: SIGNAL/PAPER (no live execution)\n"
+            f"🤖 Model: FLUX-RF-BARRIER-v1.0"
+        )
         send_message(msg)
         send_message_channel(msg)
         print(f"✅ Startup notification sent")
@@ -436,6 +505,7 @@ def send_startup_notification():
 if __name__ == "__main__":
     print("=" * 60)
     print("FLUX — SIGNAL/PAPER MODE")
+    print(f"Model: FLUX-RF-BARRIER-v1.0")
     print(f"Started: {datetime.now(timezone.utc).isoformat()}")
     print("=" * 60)
 
@@ -452,7 +522,6 @@ if __name__ == "__main__":
     paper_signal_job()
 
     # Set up scheduler
-    # Default to 5-minute intervals if not configured
     trading_interval = int(os.getenv("TRADING_INTERVAL_MINUTES", "5"))
     testing_mode = _env_bool("TESTING_MODE", "false")
 

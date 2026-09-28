@@ -86,6 +86,8 @@ def _write_cache(symbol: str, timeframe: str, df: pd.DataFrame):
 # ──────────────────────────────────────────────────────────────────────────────
 
 def _normalize_for_yf(symbol: str) -> str:
+    if symbol == "XAUUSD":
+        return "GC=F"
     if len(symbol) == 6 and not symbol.endswith("USDT"):
         return f"{symbol}=X"
     if symbol.endswith("USDT"):
@@ -122,7 +124,12 @@ def fetch_yfinance(symbol: str, timeframe: str, limit: int) -> pd.DataFrame:
     yf_sym = _normalize_for_yf(symbol)
     interval = YF_INTERVAL_MAP.get(timeframe, "1m")
 
-    period = "60d" if timeframe in ["1h", "4h"] else "7d"
+    if timeframe == "1d":
+        period = "2y"
+    elif timeframe in ["1h", "4h"]:
+        period = "60d"
+    else:
+        period = "7d"
 
     hist = yf.Ticker(yf_sym).history(
         period=period,

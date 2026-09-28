@@ -29,8 +29,12 @@ def format_signal_card(signal: Dict[str, Any]) -> str:
             if tp:
                 tp_levels.append(tp)
 
-    # Support both model_probability and confidence
-    confidence = signal.get("model_probability", signal.get("confidence", 0))
+    # RF Barrier-specific fields
+    rf_prob = signal.get("model_probability", signal.get("confidence", 0))
+    rf_threshold = signal.get("threshold", None)
+    sma50_qual = signal.get("sma50_qualification", None)
+    atr_val = signal.get("atr", None)
+    tf = signal.get("timeframe", None)
     regime = signal.get("regime", "N/A")
     volatility = signal.get("volatility", "N/A")
     structure = signal.get("structure", "N/A")
@@ -107,12 +111,27 @@ def format_signal_card(signal: Dict[str, Any]) -> str:
 
     lines.extend([
         "📊 Model:",
-        f"Confidence: {conf_display * 100:.0f}%",
+        f"Confidence: {conf_display * 100:.1f}%",
         f"Regime: {regime}",
         f"Volatility: {volatility}",
         f"Structure: {structure}",
         "",
     ])
+
+    # RF Barrier-specific fields
+    if rf_prob is not None and rf_threshold is not None:
+        lines.extend([
+            f"RF: {rf_prob * 100:.1f}%",
+            f"THRESHOLD: {rf_threshold * 100:.1f}%",
+            "",
+        ])
+    if sma50_qual is not None:
+        lines.append(f"SMA50: {sma50_qual}")
+    if atr_val is not None:
+        lines.append(f"ATR14: {atr_val:.5f}")
+    if tf is not None:
+        lines.append(f"TIMEFRAME: {tf}")
+    lines.append("")
 
     # Thesis
     if thesis and thesis != "N/A":
