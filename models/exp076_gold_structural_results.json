@@ -1,0 +1,29 @@
+{
+  "experiment_id": "EXP-076",
+  "hypothesis": "Gold structural market behaviors produce economically viable edges",
+  "market": "Gold",
+  "symbol": "XAUUSD (GC=F)",
+  "timeframe": "1D",
+  "data_period": "2010-01-04 to 2025-12-30",
+  "result": {
+    "displacement_reversion": {
+      "1.5_std": {"trades": 462, "sharpe": 0.03, "exp": -205},
+      "2.0_std": {"trades": 340, "sharpe": 0.08, "exp": -135},
+      "2.5_std": {"trades": 232, "sharpe": -0.42, "exp": -318},
+      "3.0_std": {"trades": 149, "sharpe": 0.13, "exp": 89}
+    },
+    "volatility_regimes": {
+      "low_vol": {"trades": 124, "sharpe": -0.37, "exp": -375},
+      "high_vol": {"trades": 89, "sharpe": 0.29, "exp": 647}
+    },
+    "compression_breakout": {"trades": 159, "sharpe": 0.23, "exp": 125},
+    "failed_breakout": {"trades": 627, "sharpe": 0.02, "exp": -36},
+    "prev_day_rejection": {"trades": 556, "sharpe": -0.04, "exp": -66},
+    "session_behavior": "mixed, mostly negative",
+    "multi_timeframe": {"trades": 28, "sharpe": -0.09, "exp": -189},
+    "volatility_compression": {"trades": 138, "sharpe": 0.26, "exp": 292}
+  },
+  "verdict": "REJECTED — No Gold structural mechanism produces economically viable edge. Best result (vol compression: $292/trade) is below $500/trade threshold.",
+  "status": "REJECTED",
+  "next_steps": "Continue with next research family"
+}

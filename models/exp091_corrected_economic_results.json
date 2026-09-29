@@ -1,0 +1,28 @@
+{
+  "experiment_id": "EXP-091",
+  "hypothesis": "Corrected economic validation removes lookahead bias from EXP-089",
+  "market": "FX",
+  "symbol": "EURUSD",
+  "timeframe": "1D",
+  "data_period": "2019-01-01 to 2024-12-31",
+  "result": {
+    "corrected_performance": {
+      "total_trades": 386,
+      "total_pnl": -15659.64,
+      "mean_pnl_per_trade": -40.57,
+      "win_rate": 0.481,
+      "predicted_prob": 0.712,
+      "actual_outcome": 0.681,
+      "calibration_ratio": 0.957
+    },
+    "comparison_with_exp089": {
+      "original_lookahead": {"pnl": -10292, "exp_per_trade": -26.66},
+      "corrected": {"pnl": -15660, "exp_per_trade": -40.57},
+      "difference": "Corrected is WORSE because lookahead bias was actually helping trades go in the right direction"
+    },
+    "root_cause": "Model predicts 71% probability but wins only 48% of trades. The 68% actual barrier hit rate is insufficient to overcome costs on 1:1 R:R trades. Gross expectancy (0.68 - 0.32 = 0.36R) is smaller than realized because actual moves are often less than 1R."
+  },
+  "verdict": "PREDICTIVE_BUT_NOT_ECONOMIC",
+  "status": "REJECTED",
+  "key_insight": "Lookahead bias was masking the true economic performance. With correct trade direction from model predictions, the strategy loses even more money. The model has directional information but the payoff structure (1:1 R:R with 68% win rate) cannot overcome trading costs."
+}

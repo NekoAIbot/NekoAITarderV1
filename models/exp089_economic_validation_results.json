@@ -1,0 +1,32 @@
+{
+  "experiment_id": "EXP-089",
+  "hypothesis": "RF barrier outcome predictions produce positive expectancy after realistic trading costs",
+  "market": "FX",
+  "symbol": "EURUSD",
+  "timeframe": "1D",
+  "data_period": "2019-01-01 to 2024-12-31",
+  "result": {
+    "predictive_performance": {
+      "mean_accuracy": 0.6406,
+      "mean_auc": 0.7434,
+      "beats_momentum": "6/6",
+      "beats_majority": "6/6"
+    },
+    "economic_performance": {
+      "total_trades": 386,
+      "total_pnl": -10291.64,
+      "mean_pnl_per_trade": -26.66,
+      "win_rate": 0.478,
+      "profit_factor": 0.89
+    },
+    "calibration": {
+      "predicted_probability": 0.712,
+      "actual_outcome": 0.681,
+      "calibration_ratio": 0.957,
+      "verdict": "WELL CALIBRATED"
+    }
+  },
+  "verdict": "PREDICTIVE BUT NOT ECONOMICALLY VIABLE — The RF model is well-calibrated and has genuine predictive value (AUC 0.74), but the 68% barrier hit rate is insufficient to overcome spread+slippage costs on 1:1 R:R trades. Total PnL is negative.",
+  "status": "PREDICTIVE_NOT_ECONOMIC",
+  "lesson_learned": "Predictive quality (AUC, accuracy) does NOT guarantee economic viability. A model can be well-calibrated and still lose money if the expected move is too small relative to trading costs. The economic gate is essential."
+}

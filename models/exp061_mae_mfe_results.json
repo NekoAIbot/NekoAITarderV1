@@ -1,0 +1,44 @@
+{
+  "experiment_id": "EXP-061",
+  "hypothesis": "MAE/MFE-based exit architecture (trailing stops, time stops) can create positive expectancy from SMA crossover entries",
+  "market": "FX",
+  "symbols": ["EURUSD", "GBPUSD", "USDJPY"],
+  "timeframe": "1D",
+  "data_period": "2019-01-01 to 2024-12-31",
+  "features": ["SMA(10)/SMA(20) crossover", "ATR-based trailing stop (1x ATR)", "Time stop (10 days)"],
+  "entry": "SMA crossover at close, enter at next open",
+  "exit": "Trailing stop (locked at 1x ATR after 1.5x ATR profit), initial stop (2x ATR), time stop (10 days)",
+  "costs": "0.6 pip spread + 0.3 pip slippage (JPY: spread=0.006, slippage=0.003)",
+  "result": {
+    "EURUSD": {
+      "trades": 87,
+      "sharpe": -0.27,
+      "win_rate": 0.736,
+      "profit_factor": 0.80,
+      "expectancy": -0.0007,
+      "MAE_MFE_ratio": 1.05,
+      "walk_forward_avg": -0.35
+    },
+    "GBPUSD": {
+      "trades": 83,
+      "sharpe": -0.47,
+      "win_rate": 0.651,
+      "profit_factor": 0.69,
+      "expectancy": -0.0015,
+      "MAE_MFE_ratio": 1.12,
+      "walk_forward_avg": -0.36
+    },
+    "USDJPY": {
+      "trades": 84,
+      "sharpe": 0.28,
+      "win_rate": 0.726,
+      "profit_factor": 1.25,
+      "expectancy": 0.0787,
+      "MAE_MFE_ratio": 0.94,
+      "walk_forward_avg": 0.11
+    }
+  },
+  "rejection": "MAE/MFE ratios near 1.0 for all symbols confirm that the trailing stop creates no asymmetry. The exit architecture is not the problem — the entry signal has no edge. EURUSD and GBPUSD negative. USDJPY marginally positive (Sharpe 0.28) with MAE/MFE ratio 0.94 but walk-forward variance is extreme.",
+  "rejection_class": "INSUFFICIENT EDGE",
+  "key_finding": "The exit architecture is NOT the source of failure. The entry signal itself has no predictive power. No amount of sophisticated exit management can create an edge from a weak entry."
+}

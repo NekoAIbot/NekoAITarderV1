@@ -1,0 +1,36 @@
+{
+  "experiment_id": "EXP-046",
+  "hypothesis": "Price rejection at previous day high/low creates asymmetric trading opportunity",
+  "market": "FX",
+  "symbols": ["EURUSD", "GBPUSD"],
+  "timeframe": "1D",
+  "data_period": "2019-01-01 to 2024-12-31",
+  "features": ["Previous day high/low distance", "Close position relative to day range"],
+  "entry": "Price within 0.5% of previous day high (sell) or low (buy), closes back away",
+  "exit": "5 days after entry",
+  "costs": "spread + slippage on both entry/exit",
+  "validation": "Walk-forward (6 periods)",
+  "result": {
+    "EURUSD": {
+      "trades": 371,
+      "total_return": -0.00004,
+      "sharpe": -1.88,
+      "win_rate": 0.3962,
+      "profit_factor": 0.47,
+      "expectancy": -0.0026,
+      "walk_forward": [-1.33, -3.28, -1.04, -0.83, -2.33, -0.72]
+    },
+    "GBPUSD": {
+      "trades": 370,
+      "total_return": -0.00004,
+      "sharpe": -1.87,
+      "win_rate": 0.3919,
+      "profit_factor": 0.45,
+      "expectancy": -0.0041,
+      "walk_forward": [-2.22, -1.65, -0.40, -2.77, -2.46, -2.94]
+    }
+  },
+  "rejection": "All periods negative. Key level rejection does not produce asymmetric opportunity.",
+  "rejection_class": "INSUFFICIENT EDGE",
+  "next_hypothesis": "Volatility compression-expansion state machine"
+}

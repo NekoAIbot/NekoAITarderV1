@@ -1,0 +1,57 @@
+{
+  "risk_limits": {
+    "max_risk_per_trade": 0.01,
+    "max_daily_loss": 0.03,
+    "max_weekly_loss": 0.05,
+    "max_exposure": 0.25,
+    "max_simultaneous_positions": 3,
+    "max_leverage": 1000
+  },
+  "deriv_specs": {
+    "EURUSD": {
+      "contract_size": 100000,
+      "min_size": 0.01,
+      "pip_size": 0.0001,
+      "pip_value_per_lot": 10.0,
+      "margin_rate": 0.001,
+      "min_spread_pips": 0.44,
+      "max_leverage": 1000
+    },
+    "GBPUSD": {
+      "contract_size": 100000,
+      "min_size": 0.01,
+      "pip_size": 0.0001,
+      "pip_value_per_lot": 10.0,
+      "margin_rate": 0.001,
+      "min_spread_pips": 1.4,
+      "max_leverage": 1000
+    },
+    "AUDUSD": {
+      "contract_size": 100000,
+      "min_size": 0.01,
+      "pip_size": 0.0001,
+      "pip_value_per_lot": 10.0,
+      "margin_rate": 0.001,
+      "min_spread_pips": 0.16,
+      "max_leverage": 1000
+    },
+    "USDCHF": {
+      "contract_size": 100000,
+      "min_size": 0.01,
+      "pip_size": 0.0001,
+      "pip_value_per_lot": 10.0,
+      "margin_rate": 0.001,
+      "min_spread_pips": 0.5,
+      "max_leverage": 1000
+    },
+    "XAUUSD": {
+      "contract_size": 100,
+      "min_size": 0.01,
+      "point_size": 0.01,
+      "point_value_per_lot": 1.0,
+      "margin_rate": 0.0013,
+      "min_spread_points": 0.16,
+      "max_leverage": 800
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "experiment_id": "EXP-092",
+  "hypothesis": "Selective_prediction_above_fixed_confidence_thresholds_improves_net_expectancy",
+  "market": "FX",
+  "symbol": "EURUSD",
+  "timeframe": "1D",
+  "result": {
+    "0.55": {"trades":386,"total_pnl":-15659.64,"exp":-40.57,"wr":0.481},
+    "0.60": {"trades":292,"total_pnl":-16882.21,"exp":-57.82,"wr":0.468},
+    "0.65": {"trades":219,"total_pnl":-13065.50,"exp":-59.66,"wr":0.467},
+    "0.70": {"trades":170,"total_pnl":-7142.43,"exp":-42.01,"wr":0.479},
+    "0.75": {"trades":145,"total_pnl":-9896.36,"exp":-68.25,"wr":0.450},
+    "0.80": {"trades":130,"total_pnl":-13021.86,"exp":-100.17,"wr":0.419}
+  },
+  "verdict": "REJECTED",
+  "reason": "Higher confidence thresholds reduce trade count but do not improve per-trade expectancy. Win rate remains ~47% even at 86% predicted probability. The 1:1 R:R payoff cannot overcome costs."
+}

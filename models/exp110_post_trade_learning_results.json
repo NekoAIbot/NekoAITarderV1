@@ -1,0 +1,40 @@
+{
+  "experiment_id": "EXP-110",
+  "hypothesis": "Post-trade learning can identify features that distinguish winners from losers",
+  "market": "FX",
+  "symbol": "EURUSD",
+  "timeframe": "1D",
+  "result": {
+    "total_trades": 1104,
+    "winners": 771,
+    "losers": 333,
+    "feature_comparison": {
+      "pred_prob": {"winners": 0.8498, "losers": 0.8547, "diff": -0.005},
+      "ret1": {"winners": -0.0015, "losers": -0.0014, "diff": -0.0001},
+      "ret5": {"winners": -0.0019, "losers": -0.0017, "diff": -0.0003}
+    },
+    "threshold_analysis": [
+      {"threshold": 0.55, "n_trades": 1104, "win_rate": 0.698, "avg_pnl": 49.06, "total_pnl": 54159.43},
+      {"threshold": 0.60, "n_trades": 1077, "win_rate": 0.696, "avg_pnl": 47.18, "total_pnl": 50808.46},
+      {"threshold": 0.65, "n_trades": 1038, "win_rate": 0.697, "avg_pnl": 45.95, "total_pnl": 47694.39},
+      {"threshold": 0.70, "n_trades": 972, "win_rate": 0.694, "avg_pnl": 45.43, "total_pnl": 44161.93},
+      {"threshold": 0.75, "n_trades": 872, "win_rate": 0.695, "avg_pnl": 45.31, "total_pnl": 39513.75},
+      {"threshold": 0.80, "n_trades": 715, "win_rate": 0.685, "avg_pnl": 37.62, "total_pnl": 26895.21}
+    ]
+  },
+  "key_findings": [
+    "NO feature distinguishes winners from losers — pred_prob, ret1, ret5 all near-zero difference",
+    "Higher probability thresholds DECREASE total PnL (fewer trades, same win rate)",
+    "Win rate constant ~69-70% across all thresholds — selectivity does NOT help",
+    "Edge comes from ASYMMETRIC PAYOFF (+0.5R/-1R), not from selectivity",
+    "Model correctly predicts ~84% probability for +0.5R barrier, but individual outcomes are coin flips"
+  ],
+  "verdict": "INFORMATIVE — Post-trade learning reveals that selectivity cannot improve the strategy. The edge is purely from the asymmetric payoff structure. No confidence threshold filtering can add value.",
+  "status": "INFORMATIVE_POST_TRADE",
+  "next_steps": [
+    "Accept that selectivity does not improve performance",
+    "Focus on portfolio construction (4 pairs, near-zero correlation)",
+    "Test trend-only filter on all 4 pairs (EXP-099)",
+    "Fix DSR formula and compute proper statistical significance"
+  ]
+}

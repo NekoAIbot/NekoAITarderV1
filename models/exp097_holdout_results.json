@@ -1,0 +1,29 @@
+{
+  "experiment_id": "EXP-097",
+  "hypothesis": "Independent holdout validation of +0.5R/-1R barrier strategy",
+  "market": "FX",
+  "symbol": "EURUSD",
+  "timeframe": "1D",
+  "data_period": "2019-01-01 to 2024-12-31",
+  "holdout_period": "2024-01-17 to 2024-12-31",
+  "result": {
+    "n_trades": 210,
+    "total_pnl": 6327.61,
+    "mean_pnl_per_trade": 30.13,
+    "win_rate": 0.690,
+    "profit_factor": 1.2432,
+    "return_pct": 6.33,
+    "mean_pred_prob": 0.826,
+    "mean_actual_outcome": 0.814,
+    "calibration_ratio": 0.986
+  },
+  "verdict": "VALIDATED — Strategy produces positive expectancy on untouched holdout data. First economically viable ML-derived signal in Flux history.",
+  "status": "VALIDATED",
+  "next_steps": [
+    "Register model in model registry",
+    "Test on other symbols (GBPUSD, USDJPY)",
+    "Test with higher probability thresholds",
+    "Compute Sharpe, max drawdown, and other risk metrics",
+    "Build Trade Intelligence layer"
+  ]
+}

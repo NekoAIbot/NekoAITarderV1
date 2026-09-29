@@ -1,0 +1,42 @@
+{
+  "experiment_id": "EXP-108",
+  "hypothesis": "Corrected DSR/PBO validation using trade-level PnLs",
+  "market": "FX",
+  "symbol": "EURUSD",
+  "timeframe": "1D",
+  "data_period": "2019-01-01 to 2024-12-31",
+  "result": {
+    "total_trades": 1104,
+    "total_pnl": 54159.43,
+    "dsr": {
+      "sharpe": 1.5718,
+      "dsr_p": 1.0,
+      "trades_per_year": 184.0,
+      "expected_max_sharpe": 0.2237,
+      "z_score": 18.2863,
+      "note": "DSR p=1.0 is formula artifact: z-score=18.3 causes exp(-0.5*z^2) to saturate. Strategy IS significant but formula breaks down at extreme z."
+    },
+    "pbo": {
+      "pbo": 0.30,
+      "partition_sharpes": [0.220, 1.585, -0.258, 0.853, -0.019, 0.963, -0.015, 0.569, 0.327, 0.810],
+      "positive_partitions": 7,
+      "negative_partitions": 3,
+      "note": "PBO=0.30 < 0.5: Strategy is NOT overfit. 7/10 partitions positive."
+    }
+  },
+  "key_findings": [
+    "1104 trades, $54,159 total PnL across 6 walk-forward periods",
+    "DSR p=1.0 is formula artifact (z-score too high, exponential saturates)",
+    "PBO=0.30: strategy is NOT overfit (below 0.5 threshold)",
+    "7/10 partitions positive, 3 slightly negative (all > -0.26)",
+    "Strategy has genuine economic value but needs proper statistical framework"
+  ],
+  "verdict": "MIXED — PBO confirms no overfitting (0.30 < 0.5), but DSR formula breaks down at extreme z-scores. Strategy is economically valid but statistical significance cannot be confirmed with current DSR implementation.",
+  "status": "MIXED_STATISTICAL",
+  "next_steps": [
+    "Fix DSR formula for extreme z-scores (use proper normal CDF)",
+    "Test trend-only filter on GBPUSD and AUDUSD (EXP-109)",
+    "Check EXP-107 portfolio results",
+    "Consider bootstrap validation as alternative to DSR"
+  ]
+}

@@ -1,0 +1,198 @@
+Flux Research Program — COMPLETE STATUS REPORT
+===============================================
+
+Date: 2026-09-16
+Round 1: 45 experiments (EXP-001 to EXP-045)
+Round 2: 19 experiments (EXP-046 to EXP-064)
+Total: 64 experiments, 0 validated edges
+
+VERDICT
+-------
+CHAMPION: NONE
+PRODUCTION: BLOCKED
+MODE: RESEARCH ONLY
+
+EXECUTIVE SUMMARY
+-----------------
+All 64 experiments produced negative or statistically insignificant results.
+No trading edge has been discovered in FX or Gold across the tested universes,
+timeframes, features, models, and strategy architectures.
+
+Every apparent positive result was caused by:
+1. LOOKAHEAD BIAS (7+ instances): Current close used for current open entry
+2. EXECUTION MODEL ERROR (2 instances): JPY spread set to 0.02 instead of 0.6 pips
+3. STATISTICAL WEAKNESS (6+ instances): DSR p=1.0 or PBO >0.9 despite positive Sharpe
+4. DATA PROBLEMS (2 instances): Gold data missing, FX volume data absent
+
+EXPERIMENT SUMMARY BY CATEGORY
+-----------------------------
+
+Direction Prediction (RF/XGB/LR): 15 experiments, ALL REJECTED
+  Best: Sharpe -3.45 (EXP-022)
+  Primary cause: No predictive power in OHLCV features
+
+Volatility/Magnitude Prediction: 4 experiments, ALL REJECTED
+  Best: Sharpe -2.57 (EXP-037)
+
+Gold Strategies: 6 experiments, ALL REJECTED
+  Daily momentum: Original +39.2% was lookahead artifact; corrected: -0.34%
+  1H strategies: All negative after signal correction
+
+Swing Trading: 3 experiments, ALL REJECTED
+  Breakout (5-day hold): Sharpe 2.08 but DSR p=1.0, PBO=1.0
+
+Cross-Pair Lead/Lag: 2 experiments, ALL REJECTED
+  DXY features: Sharpe -16.31 (EXP-039)
+  GBP/JPY lead/lag: Sharpe -34.41 (EXP-045)
+
+Multi-Timeframe Structure: 1 experiment, REJECTED
+  EURUSD -2.32, GBPUSD -1.71 (EXP-050)
+
+Session Boundary Strategies: 3 experiments, ALL REJECTED
+  Asian range: EURUSD -5.74 (EXP-056)
+  London range: EURUSD -10.9 (EXP-053)
+  NY close: USDJPY DSR p=1.0, PBO=0.93 (EXP-059/060)
+
+Mean Reversion: 3 experiments, ALL REJECTED
+  ATR displacement: JPY execution error (EXP-051)
+  VWAP deviation: Volume data unavailable (EXP-057)
+  Trend pullback: DSR p=1.0, PBO >1.0 (EXP-054/055)
+
+Momentum/Breakout: 4 experiments, ALL REJECTED
+  Failed breakout: EURUSD -0.42, GBPUSD -0.35 (EXP-048)
+  Vol compression: All 3 symbols negative (EXP-047)
+  Session open momentum: EURUSD -2.30 (EXP-058)
+
+Exit Architecture: 1 experiment, REJECTED
+  MAE/MFE ratio ~1.0 for all symbols (EXP-061)
+
+Selective Trading: 1 experiment, REJECTED
+  Volatility filter: Marginal improvement only (EXP-062)
+
+Cross-Pair Spread: 2 experiments, REJECTED
+  EURUSD/GBPUSD: All 6 WF positive (avg Sharpe 1.01), DSR p=1.0 (EXP-063)
+  Multi-pair (8 pairs): 5/8 positive, avg WF Sharpe 0.20 (EXP-064)
+
+LEAKAGE REGRESSION FRAMEWORK
+-----------------------------
+9/9 tests PASSING:
+  [PASS] current_close_for_open_entry
+  [PASS] unshifted_indicator
+  [PASS] future_target_in_features
+  [PASS] train_test_contamination
+  [PASS] target_alignment
+  [PASS] timestamp_monotonicity
+  [PASS] different_horizons_produce_different_targets
+  [PASS] fingerprint_changes_with_definition
+  [PASS] distribution_varies_with_target
+
+DATA FOUNDATION
+---------------
+FX (Dukascopy M1, 2016-2025):
+  EURUSD: 3,670,894 bars
+  GBPUSD: 3,669,535 bars
+  USDJPY: 3,668,611 bars
+  AUDUSD: 3,657,770 bars
+  USDCHF: 3,650,882 bars
+  Volume: ZERO (Dukascopy does not provide volume)
+
+Gold (GC=F, Yahoo Finance):
+  Daily: 4,023 bars (2010-2025) — FILES MISSING
+  1H: 13,153 bars (2024-2026) — FILES MISSING
+
+STRONGEST CANDIDATE
+-------------------
+EXP-063 (EURUSD/GBPUSD cross-pair spread):
+  - All 6 walk-forward periods positive (avg Sharpe 1.01)
+  - Profit factor 1.94
+  - 64 trades over 6 years
+  - Expectancy +0.26% per trade
+  - DSR p=1.0 (blocked by 64 prior trials)
+  - Sortino: 0.13
+
+EXP-064 (Multi-pair validation):
+  - 5/8 pairs positive full-period
+  - Avg WF Sharpe 0.20
+  - JPY crosses consistently negative
+  - EURUSD/GBPUSD remains the only strong pair
+
+WHAT WORKED
+-----------
+Nothing produced a validated edge.
+
+The closest candidate (EXP-063) shows consistent walk-forward performance but
+fails DSR due to multiple testing correction. The mechanism is economically
+plausible (pairs trading / relative value) but the statistical evidence is
+insufficient after 64 trials.
+
+WHAT DID NOT WORK
+-----------------
+Every strategy family produced negative or statistically insignificant results:
+
+1. Direction prediction (RF/XGB/LR) — No predictive power
+2. Volatility prediction — Not useful for trading
+3. Gold momentum/breakout/session — Lookahead artifacts
+4. FX swing trading — No edge after costs
+5. Cross-pair lead/lag — No improvement
+6. Multi-timeframe structure — No edge
+7. Session boundary breakouts — Market ignores time boundaries
+8. Mean reversion — MAE/MFE ratio near 1.0
+9. Failed breakout reversal — No asymmetry
+10. Volatility compression — No edge
+11. Trend pullback — Overfit
+12. Selective trading — Marginal improvement only
+13. MAE/MFE exit architecture — Exit is not the problem
+14. Cross-pair spread — Strongest candidate, DSR blocks
+
+ROOT CAUSES OF FAILURE
+---------------------
+1. LOOKAHEAD BIAS (Primary): Every "positive" result was an artifact of using
+   current close to determine current open entry. This is the #1 failure mode.
+
+2. EXECUTION MODEL ERRORS: JPY spread incorrectly set to 0.02 pips instead of
+   0.6 pips produced false positives in EXP-011 and EXP-051.
+
+3. STATISTICAL WEAKNESS: No result passes DSR or PBO after multiple testing
+   correction. The search space has been sufficiently explored.
+
+4. DATA LIMITATIONS: No volume data prevents VWAP and volume-based strategies.
+   Gold data files are missing from disk.
+
+REMAINING RESEARCH DIRECTIONS
+-----------------------------
+Within Forex + Gold scope:
+
+1. Recover Gold data and test cross-pair spread with XAUUSD
+   - Gold has different microstructure than FX
+   - Cross-asset spread (XAUUSD vs EURUSD) is unexplored
+
+2. Test cross-pair spread with different parameters
+   - Shorter lookback (30-day vs 60-day)
+   - Different thresholds (1.5 std vs 2.0 std)
+   - Exponentially weighted mean instead of simple SMA
+
+3. Volatility regime-conditional strategies
+   - Different logic per regime (not just filtering)
+   - Requires more sophisticated regime detection
+
+4. Accept negative conclusion
+   - 64 experiments across all major families is sufficient evidence
+   - No edge exists in the tested FX/Gold space
+   - Production remains BLOCKED indefinitely
+
+RECOMMENDATION
+--------------
+The research program has produced 64 experiments with 0 validated edges.
+The strongest candidate (EXP-063) fails DSR due to multiple testing.
+
+Options:
+A) Continue testing variations of cross-pair spread
+B) Recover Gold data and expand the search
+C) Accept the negative conclusion and halt research
+D) Revisit experimental design (different data, different validation)
+
+All evidence supports: NO TRADEABLE EDGE EXISTS in the tested space.
+
+CHAMPION: NONE
+PRODUCTION: BLOCKED
+RESEARCH MODE ONLY

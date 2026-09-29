@@ -1,0 +1,32 @@
+{
+  "experiment_id": "EXP-063",
+  "hypothesis": "EURUSD-GBPUSD log-spread mean reversion produces positive expectancy via pairs trading",
+  "market": "FX",
+  "symbols": ["EURUSD", "GBPUSD"],
+  "timeframe": "1D",
+  "data_period": "2019-01-01 to 2024-12-31",
+  "features": [
+    "Log spread: log(EURUSD close / GBPUSD close)",
+    "60-day rolling SMA of spread",
+    "2-standard-deviation band around rolling mean"
+  ],
+  "entry": "Spread > mean + 2*std -> SELL spread (short EURUSD, long GBPUSD); reverse for buy",
+  "exit": "5 days after entry",
+  "costs": "0.6 pip spread + 0.3 pip slippage on both legs",
+  "result": {
+    "trades": 64,
+    "sharpe": 0.64,
+    "sortino": 0.13,
+    "win_rate": 0.625,
+    "profit_factor": 1.94,
+    "expectancy": 0.0026,
+    "max_dd": 0.0001,
+    "walk_forward": [0.53, 0.15, 1.64, 1.33, 0.88, 1.55],
+    "walk_forward_avg": 1.01,
+    "DSR": -67.09,
+    "DSR_p": 1.0
+  },
+  "rejection": "Despite strong walk-forward consistency (all 6 periods positive, avg Sharpe 1.01) and good profit factor (1.94), DSR p=1.0000 means the result is not statistically significant after accounting for 63 prior trials. The DSR is negative because the observed SR (0.64) is below the expected maximum SR under the null hypothesis for 63 independent trials. This is the strongest candidate yet in the research program, but it does not pass the validation gate.",
+  "rejection_class": "STATISTICAL WEAKNESS / MULTIPLE TESTING",
+  "note": "This is the first strategy that shows consistent walk-forward performance across all periods. The DSR threshold may need recalibration for pairs trading, or a larger sample size may be needed."
+}

@@ -1,0 +1,24 @@
+{
+  "experiment_id": "EXP-039",
+  "hypothesis": "Adding USD strength (DXY/UUP) features improves FX direction prediction",
+  "market": "FX",
+  "symbol": "EURUSD",
+  "timeframe": "1H",
+  "data": "Dukascopy M1 2019-2024 + UUP daily 2010-2025",
+  "features": "returns (1-50), volatility (5-50), momentum (5-50), RSI, hour + DXY features",
+  "target": "direction_1bar (next bar)",
+  "model": "RandomForestClassifier (80 trees, max_depth 6)",
+  "training_period": "2019-01-01 to 2021-12-31",
+  "validation_period": "2022-01-01 to 2022-12-31",
+  "oos_period": "2023-01-01 to 2024-12-31",
+  "execution_model": "canonical (spread+slippage on entry+exit)",
+  "leakage_checks": "PASSED - signal uses close[t-1] vs close[t-2], entry at open[t]",
+  "results": {
+    "base_rf": {"sharpe": -32.07, "win_rate": 0.1588, "expectancy": -0.0008, "trades": 3262},
+    "dxy_rf": {"sharpe": -16.31, "win_rate": 0.2844, "expectancy": -0.0004, "trades": 3453}
+  },
+  "rejection_reasons": ["INSUFFICIENT_EDGE"],
+  "reusable_lesson": "DXY features improve win rate (15.88% -> 28.44%) and Sharpe (-32.07 -> -16.31) but both remain deeply negative. USD strength does not rescue FX direction prediction.",
+  "status": "REJECTED",
+  "date": "2026-09-15T05:00:00+00:00"
+}

@@ -1,0 +1,44 @@
+{
+  "experiment_id": "EXP-056",
+  "hypothesis": "Asian session range breakout with ATR exits produces asymmetric opportunity",
+  "market": "FX",
+  "symbols": ["EURUSD", "GBPUSD", "USDJPY"],
+  "timeframe": "1H",
+  "data_period": "2022-01-01 to 2024-12-31",
+  "features": [
+    "Asian session range high (00:00-09:00 UTC)",
+    "Asian session range low (00:00-09:00 UTC)"
+  ],
+  "entry": "Close beyond Asian range high (buy) or low (sell), enter at next open",
+  "exit": "ATR-based stop (2.5x ATR), take-profit (1.5x ATR), or time stop (8 bars)",
+  "costs": "0.6 pip spread + 0.3 pip slippage (JPY: spread=0.006, slippage=0.003)",
+  "validation": "Walk-forward (6 periods), 3 FX pairs",
+  "result": {
+    "EURUSD": {
+      "trades": 4209,
+      "sharpe": -5.74,
+      "win_rate": 0.389,
+      "profit_factor": 0.62,
+      "expectancy": -0.0001,
+      "walk_forward_avg": -6.12
+    },
+    "GBPUSD": {
+      "trades": 4170,
+      "sharpe": -5.04,
+      "win_rate": 0.404,
+      "profit_factor": 0.66,
+      "expectancy": -0.0002,
+      "walk_forward_avg": -5.32
+    },
+    "USDJPY": {
+      "trades": 4298,
+      "sharpe": -2.14,
+      "win_rate": 0.430,
+      "profit_factor": 0.82,
+      "expectancy": -0.0112,
+      "walk_forward_avg": -2.20
+    }
+  },
+  "rejection": "All 3 symbols strongly negative. All walk-forward periods negative. Asian range breakout with ATR exits produces no edge.",
+  "rejection_class": "INSUFFICIENT EDGE"
+}

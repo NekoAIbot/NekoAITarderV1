@@ -1,0 +1,89 @@
+Flux Research Program — Round 2 Status Update (COMPLETE)
+========================================================
+
+SUMMARY
+-------
+Round 1: 45 experiments, 0 validated edges
+Round 2: 18 experiments (EXP-046 through EXP-063), 0 validated edges
+Total:   63 experiments, 0 validated edges
+
+ROUND 2 RESULTS
+---------------
+
+EXP-046  Previous day high/low rejection       EURUSD -1.88, GBPUSD -1.87   REJECTED
+EXP-047  Volatility compression-expansion       EURUSD -0.20, GBPUSD -0.34    REJECTED
+EXP-048  Failed breakout reversal               EURUSD -0.42, GBPUSD -0.35    REJECTED
+EXP-049  Gold 1H daily range breakout            Gold data missing             INCOMPLETE
+EXP-050  Multi-timeframe structure (D+4H+1H)    EURUSD -2.32, GBPUSD -1.71    REJECTED
+EXP-051  ATR-normalized displacement            JPY execution model error      REJECTED
+EXP-053  London open range breakout             EURUSD -10.9, GBPUSD -10.4    REJECTED
+EXP-054  Trend-continuation pullback            USDJPY DSR p=0 but PBO=0.98   REJECTED
+EXP-055  Pullback validation (DSR/PBO)          DSR p=1.0, PBO >1.0           REJECTED
+EXP-056  Asian range breakout with ATR exits     EURUSD -5.74, GBPUSD -5.04    REJECTED
+EXP-057  VWAP deviation mean reversion          Volume data unavailable       BLOCKED
+EXP-058  Session open momentum persistence      EURUSD -2.30, GBPUSD -2.04    REJECTED
+EXP-059  NY close reversal                     USDJPY DSR p=1.0, PBO=0.93    REJECTED
+EXP-061  MAE/MFE exit architecture             MAE/MFE ratio ~1.0 for all    REJECTED
+EXP-062  Volatility-conditional filtering       Marginal improvement only       REJECTED
+EXP-063  Cross-pair spread (EURUSD/GBPUSD)      All 6 WF positive, DSR p=1.0 REJECTED
+
+STRONGEST CANDIDATE
+-------------------
+
+EXP-063 (Cross-pair spread):
+- All 6 walk-forward periods positive (avg Sharpe 1.01)
+- Profit factor 1.94
+- 64 trades over 6 years
+- Expectancy +0.26% per trade
+- DSR p=1.0 (due to 63 prior trials)
+
+KEY FINDINGS THIS ROUND
+-----------------------
+
+1. EXECUTION MODEL ERRORS
+   EXP-051: JPY spread was 0.02 pips instead of 0.6 pips (same bug class as EXP-011).
+   After correction, all 3 symbols are negative. This is the second occurrence of
+   this error class. The lesson: always verify spread parameters are pip-correct
+   for each symbol type.
+
+2. VWAP BLOCKED BY DATA
+   FX parquet files contain zero volume (Dukascopy does not provide volume).
+   All VWAP-dependent strategies are impossible without a new data source.
+
+3. SESSION BOUNDARIES FAIL
+   Asian range breakout, London open range, NY close reversal: ALL rejected.
+   The market does not respect fixed time-based boundaries in a predictable way.
+
+4. EXIT ARCHITECTURE IS NOT THE PROBLEM
+   MAE/MFE ratios near 1.0 for all symbols (EXP-061).
+   The trailing stop creates no asymmetry. The entry signal has no edge.
+
+5. GOLD DATA MISSING
+   CSV files from Round 1 (GC=F daily/1H) are no longer on disk.
+   Gold experiments cannot be re-run without re-downloading.
+
+6. CROSS-PAIR SHOWS PROMISE
+   Only mechanism with consistent walk-forward performance across all periods.
+   DSR blocks promotion due to multiple testing correction from 63 trials.
+
+REMAINING APPROACHES WITHIN FX
+------------------------------
+
+1. Test cross-pair spread across additional pair combinations
+2. Volatility regime-conditional strategies (different logic per regime)
+
+CRITICAL OBSERVATION
+--------------------
+
+63 experiments across all major mechanism families have produced zero validated
+edges. The FX research space is approaching exhaustion within the constraints of:
+- Available data (price + OHLCV without volume)
+- Available compute (Android/Termux, CPU-only)
+- Available time (multiple research cycles)
+
+The correct scientific conclusion may be:
+  "No tradeable edge exists in FX at the tested timeframes and formulations."
+
+CHAMPION: NONE
+PRODUCTION: BLOCKED
+NEXT: Cross-pair spread across additional pair combinations

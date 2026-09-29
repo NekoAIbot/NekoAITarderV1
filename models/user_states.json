@@ -1,0 +1,395 @@
+{
+  "999999": {
+    "telegram_user_id": 999999,
+    "telegram_chat_id": null,
+    "created_at": "2026-09-20T15:41:35Z",
+    "last_activity": "2026-09-20T15:41:35Z",
+    "onboarding_complete": false,
+    "onboarding_step": "start",
+    "broker_connections": {},
+    "selected_account": null,
+    "risk_config": {
+      "max_risk_per_trade": 0.01,
+      "max_daily_loss": 0.03,
+      "max_weekly_loss": 0.05,
+      "max_exposure": 0.25,
+      "max_simultaneous_positions": 3
+    },
+    "preferences": {
+      "language": "en",
+      "notifications": true
+    },
+    "conversation_state": {},
+    "prediction_history": [],
+    "execution_history": []
+  },
+  "111111": {
+    "telegram_user_id": 111111,
+    "telegram_chat_id": null,
+    "created_at": "2026-09-20T15:41:35Z",
+    "last_activity": "2026-09-24T20:23:29Z",
+    "onboarding_complete": false,
+    "onboarding_step": "test_step",
+    "broker_connections": {
+      "deriv:acc_1": {
+        "broker": "deriv",
+        "account_id": "acc_1",
+        "account_type": "DEMO",
+        "account_data": {
+          "balance": 1000
+        },
+        "connected_at": "2026-09-24T20:23:29Z",
+        "status": "connected"
+      }
+    },
+    "selected_account": null,
+    "risk_config": {
+      "max_risk_per_trade": 0.01,
+      "max_daily_loss": 0.03,
+      "max_weekly_loss": 0.05,
+      "max_exposure": 0.25,
+      "max_simultaneous_positions": 3
+    },
+    "preferences": {
+      "language": "en",
+      "notifications": true
+    },
+    "conversation_state": {},
+    "prediction_history": [],
+    "execution_history": []
+  },
+  "222222": {
+    "telegram_user_id": 222222,
+    "telegram_chat_id": null,
+    "created_at": "2026-09-20T15:41:35Z",
+    "last_activity": "2026-09-20T15:41:35Z",
+    "onboarding_complete": false,
+    "onboarding_step": "start",
+    "broker_connections": {},
+    "selected_account": null,
+    "risk_config": {
+      "max_risk_per_trade": 0.01,
+      "max_daily_loss": 0.03,
+      "max_weekly_loss": 0.05,
+      "max_exposure": 0.25,
+      "max_simultaneous_positions": 3
+    },
+    "preferences": {
+      "language": "en",
+      "notifications": true
+    },
+    "conversation_state": {},
+    "prediction_history": [],
+    "execution_history": []
+  },
+  "333333": {
+    "telegram_user_id": 333333,
+    "telegram_chat_id": null,
+    "created_at": "2026-09-20T15:41:35Z",
+    "last_activity": "2026-09-24T20:23:29Z",
+    "onboarding_complete": false,
+    "onboarding_step": "start",
+    "broker_connections": {
+      "deriv:demo_forex": {
+        "broker": "deriv",
+        "account_id": "demo_forex",
+        "account_type": "DEMO",
+        "account_data": {
+          "balance": 10000
+        },
+        "connected_at": "2026-09-24T20:23:29Z",
+        "status": "connected"
+      },
+      "deriv:live_forex": {
+        "broker": "deriv",
+        "account_id": "live_forex",
+        "account_type": "LIVE",
+        "account_data": {
+          "balance": 5000
+        },
+        "connected_at": "2026-09-24T20:23:29Z",
+        "status": "connected"
+      }
+    },
+    "selected_account": "deriv:live_forex",
+    "risk_config": {
+      "max_risk_per_trade": 0.01,
+      "max_daily_loss": 0.03,
+      "max_weekly_loss": 0.05,
+      "max_exposure": 0.25,
+      "max_simultaneous_positions": 3
+    },
+    "preferences": {
+      "language": "en",
+      "notifications": true
+    },
+    "conversation_state": {},
+    "prediction_history": [],
+    "execution_history": []
+  },
+  "444444": {
+    "telegram_user_id": 444444,
+    "telegram_chat_id": null,
+    "created_at": "2026-09-20T15:41:35Z",
+    "last_activity": "2026-09-24T20:23:29Z",
+    "onboarding_complete": false,
+    "onboarding_step": "start",
+    "broker_connections": {
+      "deriv:acc_1": {
+        "broker": "deriv",
+        "account_id": "acc_1",
+        "account_type": "DEMO",
+        "account_data": {
+          "balance": 1000
+        },
+        "connected_at": "2026-09-24T20:23:29Z",
+        "status": "disconnected"
+      }
+    },
+    "selected_account": null,
+    "risk_config": {
+      "max_risk_per_trade": 0.01,
+      "max_daily_loss": 0.03,
+      "max_weekly_loss": 0.05,
+      "max_exposure": 0.25,
+      "max_simultaneous_positions": 3
+    },
+    "preferences": {
+      "language": "en",
+      "notifications": true
+    },
+    "conversation_state": {},
+    "prediction_history": [],
+    "execution_history": []
+  },
+  "555555": {
+    "telegram_user_id": 555555,
+    "telegram_chat_id": 11111,
+    "created_at": "2026-09-20T15:41:36Z",
+    "last_activity": "2026-09-24T20:23:30Z",
+    "onboarding_complete": false,
+    "onboarding_step": "main_menu",
+    "broker_connections": {},
+    "selected_account": null,
+    "risk_config": {
+      "max_risk_per_trade": 0.01,
+      "max_daily_loss": 0.03,
+      "max_weekly_loss": 0.05,
+      "max_exposure": 0.25,
+      "max_simultaneous_positions": 3
+    },
+    "preferences": {
+      "language": "en",
+      "notifications": true
+    },
+    "conversation_state": {},
+    "prediction_history": [],
+    "execution_history": []
+  },
+  "666666": {
+    "telegram_user_id": 666666,
+    "telegram_chat_id": null,
+    "created_at": "2026-09-20T15:41:36Z",
+    "last_activity": "2026-09-24T20:23:30Z",
+    "onboarding_complete": false,
+    "onboarding_step": "start",
+    "broker_connections": {
+      "deriv:private_acc": {
+        "broker": "deriv",
+        "account_id": "private_acc",
+        "account_type": "DEMO",
+        "account_data": {
+          "balance": 99999
+        },
+        "connected_at": "2026-09-24T20:23:30Z",
+        "status": "connected"
+      }
+    },
+    "selected_account": null,
+    "risk_config": {
+      "max_risk_per_trade": 0.01,
+      "max_daily_loss": 0.03,
+      "max_weekly_loss": 0.05,
+      "max_exposure": 0.25,
+      "max_simultaneous_positions": 3
+    },
+    "preferences": {
+      "language": "en",
+      "notifications": true
+    },
+    "conversation_state": {},
+    "prediction_history": [],
+    "execution_history": []
+  },
+  "777777": {
+    "telegram_user_id": 777777,
+    "telegram_chat_id": null,
+    "created_at": "2026-09-20T15:41:36Z",
+    "last_activity": "2026-09-20T15:41:36Z",
+    "onboarding_complete": false,
+    "onboarding_step": "start",
+    "broker_connections": {},
+    "selected_account": null,
+    "risk_config": {
+      "max_risk_per_trade": 0.01,
+      "max_daily_loss": 0.03,
+      "max_weekly_loss": 0.05,
+      "max_exposure": 0.25,
+      "max_simultaneous_positions": 3
+    },
+    "preferences": {
+      "language": "en",
+      "notifications": true
+    },
+    "conversation_state": {},
+    "prediction_history": [],
+    "execution_history": []
+  },
+  "888888": {
+    "telegram_user_id": 888888,
+    "telegram_chat_id": null,
+    "created_at": "2026-09-20T15:41:36Z",
+    "last_activity": "2026-09-20T15:41:36Z",
+    "onboarding_complete": false,
+    "onboarding_step": "start",
+    "broker_connections": {},
+    "selected_account": null,
+    "risk_config": {
+      "max_risk_per_trade": 0.01,
+      "max_daily_loss": 0.03,
+      "max_weekly_loss": 0.05,
+      "max_exposure": 0.25,
+      "max_simultaneous_positions": 3
+    },
+    "preferences": {
+      "language": "en",
+      "notifications": true
+    },
+    "conversation_state": {},
+    "prediction_history": [],
+    "execution_history": []
+  },
+  "123456": {
+    "telegram_user_id": 123456,
+    "telegram_chat_id": null,
+    "created_at": "2026-09-20T15:42:53Z",
+    "last_activity": "2026-09-24T20:23:30Z",
+    "onboarding_complete": false,
+    "onboarding_step": "start",
+    "broker_connections": {},
+    "selected_account": null,
+    "risk_config": {
+      "max_risk_per_trade": 0.01,
+      "max_daily_loss": 0.03,
+      "max_weekly_loss": 0.05,
+      "max_exposure": 0.25,
+      "max_simultaneous_positions": 3
+    },
+    "preferences": {
+      "language": "en",
+      "notifications": true
+    },
+    "conversation_state": {
+      "oauth_state": "123456_049c1dd8483a1e02c7ec72ac31363ee7",
+      "code_verifier": "6NEC577JDSm06UC-_heVfeL_ogeKmsWj2bii53I_M4YmDDgW_Onhtc25_sqc0IquRGMAsquMoGJYfy2epGQicw"
+    },
+    "prediction_history": [],
+    "execution_history": []
+  },
+  "734698844": {
+    "telegram_user_id": 734698844,
+    "telegram_chat_id": 734698844,
+    "created_at": "2026-09-21T10:35:07Z",
+    "last_activity": "2026-09-22T04:37:26Z",
+    "onboarding_complete": false,
+    "onboarding_step": "main_menu",
+    "broker_connections": {},
+    "selected_account": null,
+    "risk_config": {
+      "max_risk_per_trade": 0.01,
+      "max_daily_loss": 0.03,
+      "max_weekly_loss": 0.05,
+      "max_exposure": 0.25,
+      "max_simultaneous_positions": 3
+    },
+    "preferences": {
+      "language": "en",
+      "notifications": true
+    },
+    "conversation_state": {},
+    "prediction_history": [],
+    "execution_history": []
+  },
+  "123456789": {
+    "telegram_user_id": 123456789,
+    "telegram_chat_id": 123456789,
+    "created_at": "2026-09-21T10:44:20Z",
+    "last_activity": "2026-09-21T10:44:28Z",
+    "onboarding_complete": false,
+    "onboarding_step": "main_menu",
+    "broker_connections": {},
+    "selected_account": null,
+    "risk_config": {
+      "max_risk_per_trade": 0.01,
+      "max_daily_loss": 0.03,
+      "max_weekly_loss": 0.05,
+      "max_exposure": 0.25,
+      "max_simultaneous_positions": 3
+    },
+    "preferences": {
+      "language": "en",
+      "notifications": true
+    },
+    "conversation_state": {},
+    "prediction_history": [],
+    "execution_history": []
+  },
+  "12345": {
+    "telegram_user_id": 12345,
+    "telegram_chat_id": 12345,
+    "created_at": "2026-09-21T15:15:24Z",
+    "last_activity": "2026-09-24T20:23:33Z",
+    "onboarding_complete": false,
+    "onboarding_step": "start",
+    "broker_connections": {},
+    "selected_account": null,
+    "risk_config": {
+      "max_risk_per_trade": 0.01,
+      "max_daily_loss": 0.03,
+      "max_weekly_loss": 0.05,
+      "max_exposure": 0.25,
+      "max_simultaneous_positions": 3
+    },
+    "preferences": {
+      "language": "en",
+      "notifications": true
+    },
+    "conversation_state": {},
+    "prediction_history": [],
+    "execution_history": []
+  },
+  "99999": {
+    "telegram_user_id": 99999,
+    "telegram_chat_id": 99999,
+    "created_at": "2026-09-21T15:15:34Z",
+    "last_activity": "2026-09-24T20:23:37Z",
+    "onboarding_complete": false,
+    "onboarding_step": "start",
+    "broker_connections": {},
+    "selected_account": null,
+    "risk_config": {
+      "max_risk_per_trade": 0.01,
+      "max_daily_loss": 0.03,
+      "max_weekly_loss": 0.05,
+      "max_exposure": 0.25,
+      "max_simultaneous_positions": 3
+    },
+    "preferences": {
+      "language": "en",
+      "notifications": true
+    },
+    "conversation_state": {},
+    "prediction_history": [],
+    "execution_history": []
+  }
+}

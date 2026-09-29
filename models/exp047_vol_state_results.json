@@ -1,0 +1,43 @@
+{
+  "experiment_id": "EXP-047",
+  "evidence": "Volatility compression-expansion breakout produces no edge after costs.",
+  "hypothesis": "A volatility compression-expansion state Machine produces edge after costs.",
+  "market": "FX",
+  "symbols": ["EURUSD", "GBPUSD", "USDJPY"],
+  "timeframe": "1D",
+  "data_period": "2019-01-01 to 2024-12-31",
+  "features": ["ATR percentile (rank over 100-day window)", "Range ratio vs average"],
+  "entry": "Breakout from compression (range > 1.5x average) during low-vol state",
+  "exit": "5 days after entry",
+  "costs": "spread + slippage on both entry/exit",
+  "validation": "Walk-forward (6 periods), 3 FX pairs",
+  "result": {
+    "EURUSD": {
+      "trades": 137,
+      "sharpe": -0.20,
+      "win_rate": 0.504,
+      "profit_factor": 0.89,
+      "expectancy": -0.0004,
+      "walk_forward": [-0.41, -1.07, 0.42, 1.90, 0.05, -1.01]
+    },
+    "GBPUSD": {
+      "trades": 138,
+      "sharpe": -0.34,
+      "win_rate": 0.464,
+      "profit_factor": 0.81,
+      "expectancy": -0.0010,
+      "walk_forward": [-0.10, -0.49, 1.81, 0.09, 0.08, -0.78]
+    },
+    "USDJPY": {
+      "trades": 131,
+      "sharpe": -0.82,
+      "win_rate": 0.405,
+      "profit_factor": 0.57,
+      "expectancy": -0.2848,
+      "walk_forward": [0.43, 0.94, -0.69, -0.37, -1.04, -0.80]
+    }
+  },
+  "rejection": "All 3 symbols negative Sharpe. Compression-expansion breakout is not a viable edge.",
+  "rejection_class": "INSUFFICIENT EDGE",
+  "next_hypothesis": "Failed breakout reversal"
+}

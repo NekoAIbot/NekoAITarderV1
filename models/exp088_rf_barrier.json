@@ -1,0 +1,79 @@
+{
+  "experiment_id": "EXP-088",
+  "model": "RandomForestClassifier",
+  "target": "P(+1R before -1R) over 3 days",
+  "summary": {
+    "rf_mean_acc": 0.640625,
+    "rf_mean_auc": 0.7434401835348284,
+    "beats_momentum": 6,
+    "beats_majority": 6
+  },
+  "walk_forward": [
+    {
+      "period": 1,
+      "train_size": 200,
+      "test_size": 160,
+      "rf_accuracy": 0.61875,
+      "rf_logloss": 0.639890630214953,
+      "rf_auc": 0.7643650793650794,
+      "maj_accuracy": 0.5625,
+      "mom_accuracy": 0.35625,
+      "rand_accuracy": 0.50625
+    },
+    {
+      "period": 2,
+      "train_size": 360,
+      "test_size": 160,
+      "rf_accuracy": 0.66875,
+      "rf_logloss": 0.5399648304749627,
+      "rf_auc": 0.7867693274670019,
+      "maj_accuracy": 0.5375,
+      "mom_accuracy": 0.3125,
+      "rand_accuracy": 0.4875
+    },
+    {
+      "period": 3,
+      "train_size": 520,
+      "test_size": 160,
+      "rf_accuracy": 0.65,
+      "rf_logloss": 0.5718506505371271,
+      "rf_auc": 0.7438585510874668,
+      "maj_accuracy": 0.51875,
+      "mom_accuracy": 0.25625,
+      "rand_accuracy": 0.475
+    },
+    {
+      "period": 4,
+      "train_size": 680,
+      "test_size": 160,
+      "rf_accuracy": 0.63125,
+      "rf_logloss": 0.6115688872770095,
+      "rf_auc": 0.7332393483709273,
+      "maj_accuracy": 0.525,
+      "mom_accuracy": 0.375,
+      "rand_accuracy": 0.50625
+    },
+    {
+      "period": 5,
+      "train_size": 840,
+      "test_size": 160,
+      "rf_accuracy": 0.6375,
+      "rf_logloss": 0.5709445437253388,
+      "rf_auc": 0.715619560056971,
+      "maj_accuracy": 0.55625,
+      "mom_accuracy": 0.36875,
+      "rand_accuracy": 0.5
+    },
+    {
+      "period": 6,
+      "train_size": 1000,
+      "test_size": 160,
+      "rf_accuracy": 0.6375,
+      "rf_logloss": 0.5832724679248369,
+      "rf_auc": 0.716789234861524,
+      "maj_accuracy": 0.51875,
+      "mom_accuracy": 0.3625,
+      "rand_accuracy": 0.4375
+    }
+  ]
+}

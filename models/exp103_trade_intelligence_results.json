@@ -1,0 +1,63 @@
+{
+  "experiment_id": "EXP-103",
+  "hypothesis": "Normal-trending regime filter improves strategy performance by avoiding high-vol and extreme dislocation regimes",
+  "market": "FX",
+  "symbols": ["EURUSD", "GBPUSD", "AUDUSD"],
+  "timeframe": "1D",
+  "data_period": "2019-01-01 to 2024-12-31",
+  "regime_filter": {
+    "conditions": "|atr_disp| < 2.0 AND vol < 0.008 AND trend == 1",
+    "description": "Normal-trending: not extreme dislocation, not high volatility, price above SMA50"
+  },
+  "result": {
+    "EURUSD": {
+      "status": "NO_TRADES",
+      "note": "Normal-trending filter completely blocks EURUSD — filter conditions too restrictive for EURUSD volatility characteristics"
+    },
+    "GBPUSD": {
+      "total_trades": 368,
+      "total_pnl": 28914.64,
+      "avg_sharpe": 2.70,
+      "avg_max_dd": 0.0263,
+      "periods": {
+        "P2": {"trades": 125, "pnl": 13831.07, "wr": 0.720, "sharpe": 2.89},
+        "P3": {"trades": 62, "pnl": 5172.32, "wr": 0.726, "sharpe": 3.20},
+        "P4": {"trades": 24, "pnl": 5059.93, "wr": 0.792, "sharpe": 5.64},
+        "P5": {"trades": 82, "pnl": 5081.04, "wr": 0.707, "sharpe": 1.89},
+        "P6": {"trades": 75, "pnl": -229.71, "wr": 0.640, "sharpe": -0.11}
+      }
+    },
+    "AUDUSD": {
+      "total_trades": 387,
+      "total_pnl": 13867.21,
+      "avg_sharpe": 1.20,
+      "avg_max_dd": 0.0267,
+      "periods": {
+        "P2": {"trades": 124, "pnl": 6540.68, "wr": 0.710, "sharpe": 2.20},
+        "P3": {"trades": 61, "pnl": 2757.21, "wr": 0.721, "sharpe": 1.93},
+        "P4": {"trades": 33, "pnl": -2344.68, "wr": 0.606, "sharpe": -2.12},
+        "P5": {"trades": 74, "pnl": 1968.29, "wr": 0.716, "sharpe": 1.06},
+        "P6": {"trades": 95, "pnl": 4945.71, "wr": 0.747, "sharpe": 2.91}
+      }
+    },
+    "combined_portfolio": {
+      "total_pnl": 42781.86,
+      "total_trades": 755,
+      "note": "EURUSD excluded due to filter incompatibility"
+    }
+  },
+  "key_findings": [
+    "Normal-trending filter dramatically improves GBPUSD: avg Sharpe 2.70 (vs ~0.85 unfiltered)",
+    "Filter also improves AUDUSD: avg Sharpe 1.20",
+    "EURUSD is completely blocked by the filter — needs separate regime definition",
+    "Filter conditions may be too restrictive for EURUSD's volatility profile"
+  ],
+  "verdict": "PROMISING — Regime filter significantly improves GBPUSD and AUDUSD. EURUSD needs different regime definition. Combined filtered portfolio: $42,782 / 755 trades.",
+  "status": "PROMISING_REGIME_FILTER",
+  "next_steps": [
+    "Investigate why EURUSD produces zero trades under normal-trending filter",
+    "Define EURUSD-specific regime conditions",
+    "Test looser filter for EURUSD (e.g., vol < 0.01)",
+    "Compare filtered vs unfiltered portfolio performance"
+  ]
+}

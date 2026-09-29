@@ -1,0 +1,7 @@
+Experiment ID,Date,Hypothesis,Market,Symbol,Timeframe,Target,Features,Model,Validation,Predictive Metrics,Economic Metrics,Result,Status,Next Action
+EXP-111,2026-09-20,Gold data integrity verification,Gold,XAUUSD,1D,OHLC integrity,OHLC,Data audit,4023 rows,No violations in training period,Data integrity confirmed,VALIDATED,PASS,Safe to proceed
+EXP-112,2026-09-20,Gold OHLC violation investigation,Gold,XAUUSD,1D,OHLC violations,OHLC,Investigation,25 violations,All in 2010-2011,Zero in training period,VALIDATED,PASS,No action needed
+EXP-113,2026-09-20,Gold direct replication +0.5R/-1R,Gold,XAUUSD,1D,Barrier outcome,"ret1,ret5",RF,Walk-forward 6 periods,AUC=0.75-0.83,832 trades $109.4k PnL Sharpe 1.10,VALIDATED,PASS,FX mechanism transfers to Gold
+EXP-114,2026-09-20,Gold trend filter price>SMA50,Gold,XAUUSD,1D,Barrier outcome,"ret1,ret5",RF,Walk-forward 6 periods,AUC=0.75-0.83,470 trades $119.7k PnL Sharpe 2.41,VALIDATED,PASS,Trend filter improves Gold
+EXP-115,2026-09-20,Gold holdout + FX+Gold portfolio,Gold+FX,XAUUSD+EURUSD,1D,Barrier outcome,"ret1,ret5",RF,300 bar holdout,AUC=0.812,165 trades $63.9k PnL Sharpe 3.05,VALIDATED,PASS,Holdout confirms Gold strategy
+EXP-116,2026-09-20,Gold statistical validation DSR/PBO,Gold,XAUUSD,1D,Barrier outcome,"ret1,ret5",RF,Walk-forward 6 periods,RUNNING,RUNNING,RUNNING,RUNNING,RUNNING,Computing DSR/PBO for Gold

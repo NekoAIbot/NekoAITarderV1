@@ -1,0 +1,20 @@
+{
+  "experiment_id": "EXP-057",
+  "hypothesis": "VWAP deviation mean reversion produces positive expectancy",
+  "market": "FX",
+  "symbols": ["EURUSD", "GBPUSD", "USDJPY"],
+  "timeframe": "15min",
+  "data_period": "2023-01-01 to 2024-12-31",
+  "features": [
+    "Daily VWAP from 15m data",
+    "ATR(14)-normalized displacement from VWAP"
+  ],
+  "entry": "Displacement > 2 ATR, revert toward VWAP",
+  "exit": "ATR stop (2.5x ATR), take-profit (1.5x ATR), time stop (8 bars)",
+  "result": {
+    "EURUSD": "0 signals — INCOMPLETE",
+    "GBPUSD": "0 signals — INCOMPLETE",
+    "USDJPY": "0 signals — INCOMPLETE"
+  },
+  "status": "INCOMPLETE — signal generation produced 0 trades across all 3 symbols. This is a pipeline code bug, not a rejection."
+}

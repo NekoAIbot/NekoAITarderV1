@@ -1,0 +1,12 @@
+{
+  "experiment_id": "EXP-112",
+  "hypothesis": "Investigate Gold OHLC integrity violations",
+  "result": {
+    "close_gt_high": 12,
+    "close_lt_low": 13,
+    "violations_in_training_period": 0,
+    "violation_years": "2010-2011 only",
+    "max_violation": 33.70,
+    "recommendation": "No violations in training period (2019-2024). Safe to proceed."
+  }
+}

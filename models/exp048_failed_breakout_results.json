@@ -1,0 +1,42 @@
+{
+  "experiment_id": "EXP-048",
+  "hypothesis": "Failed breakout reversal (price breaks level then fails to hold) creates asymmetric opportunity",
+  "market": "FX",
+  "symbols": ["EURUSD", "GBPUSD", "USDJPY"],
+  "timeframe": "1D",
+  "data_period": "2019-01-01 to 2024-12-31",
+  "features": ["Breakout detection (high > prev N-day high)", "Failure condition (close back below breakout level)"],
+  "entry": "Failed breakout confirmed on bar i, enter at open of bar i+1",
+  "exit": "5 days after entry",
+  "costs": "spread + slippage on both entry/exit",
+  "validation": "Walk-forward (6 periods), 3 FX pairs",
+  "result": {
+    "EURUSD": {
+      "trades": 241,
+      "sharpe": -0.42,
+      "win_rate": 0.465,
+      "profit_factor": 0.82,
+      "expectancy": -0.0008,
+      "walk_forward": [-0.44, -0.83, -0.23, -0.56, -0.09, 0.10]
+    },
+    "GBPUSD": {
+      "trades": 233,
+      "sharpe": -0.35,
+      "win_rate": 0.502,
+      "profit_factor": 0.84,
+      "expectancy": -0.0009,
+      "walk_forward": [0.80, -1.62, -0.14, -0.45, 0.12, -0.70]
+    },
+    "USDJPY": {
+      "trades": 214,
+      "sharpe": 0.32,
+      "win_rate": 0.449,
+      "profit_factor": 1.18,
+      "expectancy": 0.0875,
+      "walk_forward": [-0.61, -0.58, -1.93, 0.84, 0.41, 1.38]
+    }
+  },
+  "rejection": "EURUSD and GBPUSD rejected. USDJPY shows positive full-period Sharpe but extreme variance across periods (WF avg -0.08). Not robust.",
+  "rejection_class": "INSUFFICIENT EDGE",
+  "next_hypothesis": "Gold 1H daily range breakout with 1H execution"
+}

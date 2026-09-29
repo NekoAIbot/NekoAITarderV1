@@ -1,0 +1,29 @@
+{
+  "experiment_id": "EXP-088",
+  "hypothesis": "Random Forest can predict barrier outcome (P(+1R before -1R) over 3 days) using research-discovered features",
+  "market": "FX",
+  "symbol": "EURUSD",
+  "timeframe": "1D",
+  "data_period": "2019-01-01 to 2024-12-31",
+  "result": {
+    "model": "RandomForestClassifier(n_estimators=100, max_depth=6)",
+    "target": "P(+1R before -1R over 3 days)",
+    "features": ["atr_disp", "vol_pct", "trend", "ret1", "ret5", "cross_disp"],
+    "walk_forward": {
+      "periods": 6,
+      "rf_mean_accuracy": 0.6406,
+      "rf_mean_auc": 0.7434,
+      "beats_momentum": "6/6",
+      "beats_majority": "6/6"
+    },
+    "interpretation": "RF learns meaningful predictive information from research features. 64% accuracy and 0.74 AUC are substantially above 50% random baseline. This is the FIRST model that demonstrates predictive value."
+  },
+  "verdict": "POSITIVE PREDICTIVE — Need economic validation to determine if predictions are tradeable after costs.",
+  "status": "PROMISING_MODEL",
+  "next_steps": [
+    "Test economic viability: does P(+1R before -1R) > cost produce positive expectancy?",
+    "Check calibration: does predicted probability match actual frequency?",
+    "Test on other symbols (GBPUSD, USDJPY)",
+    "Register model in model registry"
+  ]
+}

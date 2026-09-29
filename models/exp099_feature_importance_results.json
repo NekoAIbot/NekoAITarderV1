@@ -1,0 +1,24 @@
+{
+  "experiment_id": "EXP-099",
+  "hypothesis": "Feature ablation reveals which information the RF barrier model uses",
+  "market": "FX",
+  "symbol": "EURUSD",
+  "timeframe": "1D",
+  "result": {
+    "all_features": 0.8152,
+    "no_price": 0.6312,
+    "no_volatility": 0.8085,
+    "no_trend": 0.8168,
+    "no_crosspair": 0.8200,
+    "no_disp": 0.8093,
+    "ranking": [
+      {"group": "no_price", "auc_drop": 0.1840},
+      {"group": "no_volatility", "auc_drop": 0.0066},
+      {"group": "no_disp", "auc_drop": 0.0059},
+      {"group": "no_trend", "auc_drop": -0.0016},
+      {"group": "no_crosspair", "auc_drop": -0.0048}
+    ]
+  },
+  "key_finding": "Price/return features (ret1, ret5) are CRITICAL — removing them drops AUC from 0.815 to 0.631. All other features contribute almost nothing. The model is primarily a price/return pattern recognizer. This means: (1) feature engineering should focus on price/return representations, (2) the model may be overfitting to price patterns.",
+  "verdict": "INFORMATIVE — Feature importance identified. Next: focus on price/return features and test simpler models."
+}

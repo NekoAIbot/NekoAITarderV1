@@ -1,0 +1,42 @@
+{
+  "experiment_id": "EXP-053",
+  "hypothesis": "Breakout above/below London open range (07:00-08:00 UTC) produces asymmetric opportunity",
+  "market": "FX",
+  "symbols": ["EURUSD", "GBPUSD", "USDJPY"],
+  "timeframe": "1H",
+  "data_period": "2022-01-01 to 2024-12-31",
+  "features": [
+    "London open range high (max of 07:00-08:00 UTC bars)",
+    "London open range low (min of 07:00-08:00 UTC bars)"
+  ],
+  "entry": "Close beyond London range high (buy) or low (sell), enter at next open",
+  "exit": "4 hours after entry",
+  "costs": "0.6 pip spread + 0.3 pip slippage (JPY: spread=0.006, slippage=0.003)",
+  "validation": "Walk-forward (6 periods), 3 FX pairs",
+  "result": {
+    "EURUSD": {
+      "trades": 3304,
+      "sharpe": -10.90,
+      "win_rate": 0.328,
+      "profit_factor": 0.36,
+      "expectancy": -0.0007
+    },
+    "GBPUSD": {
+      "trades": 3244,
+      "sharpe": -10.36,
+      "win_rate": 0.353,
+      "profit_factor": 0.37,
+      "expectancy": -0.0009
+    },
+    "USDJPY": {
+      "trades": 3319,
+      "sharpe": -7.05,
+      "win_rate": 0.362,
+      "profit_factor": 0.52,
+      "expectancy": -0.0841
+    }
+  },
+  "rejection": "All 3 symbols strongly negative. All walk-forward periods negative. London open range breakout produces no edge.",
+  "rejection_class": "INSUFFICIENT EDGE",
+  "next_hypothesis": "Asian session range breakout with confirmation"
+}

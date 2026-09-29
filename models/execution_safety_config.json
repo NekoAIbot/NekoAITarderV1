@@ -1,0 +1,23 @@
+{
+  "safety_checks": [
+    "startup_validation",
+    "connection_watchdog",
+    "reconnect_logic",
+    "stale_data_detection",
+    "duplicate_order_protection",
+    "order_state_reconciliation",
+    "position_reconciliation",
+    "balance_reconciliation",
+    "execution_timeout",
+    "broker_rejection_handling",
+    "emergency_stop",
+    "kill_switch",
+    "max_daily_loss",
+    "max_exposure",
+    "max_simultaneous_positions",
+    "stale_signal_rejection",
+    "invalid_price_rejection"
+  ],
+  "fail_closed": true,
+  "unknown_state_action": "DO_NOT_TRADE"
+}

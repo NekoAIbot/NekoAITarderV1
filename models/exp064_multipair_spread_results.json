@@ -1,0 +1,26 @@
+{
+  "experiment_id": "EXP-064",
+  "hypothesis": "Cross-pair spread mean reversion is a robust mechanism across multiple FX pair combinations",
+  "market": "FX",
+  "timeframe": "1D",
+  "data_period": "2019-01-01 to 2024-12-31",
+  "result": {
+    "EURUSD/GBPUSD": {"sharpe": 0.64, "wf_avg": 1.01, "trades": 64, "pf": 1.94},
+    "EURUSD/USDCHF": {"sharpe": 0.37, "wf_avg": 0.25, "trades": 77, "pf": 1.35},
+    "GBPUSD/USDCHF": {"sharpe": 0.12, "wf_avg": -0.03, "trades": 79, "pf": 1.11},
+    "EURUSD/USDJPY": {"sharpe": -0.22, "wf_avg": -0.26, "trades": 85, "pf": 0.84},
+    "GBPUSD/USDJPY": {"sharpe": -0.32, "wf_avg": -0.25, "trades": 80, "pf": 0.76},
+    "USDCHF/USDJPY": {"sharpe": 0.28, "wf_avg": 0.10, "trades": 83, "pf": 1.25},
+    "AUDUSD/EURUSD": {"sharpe": -0.15, "wf_avg": 0.40, "trades": 67, "pf": 0.86},
+    "AUDUSD/GBPUSD": {"sharpe": 0.49, "wf_avg": 0.37, "trades": 74, "pf": 1.56}
+  },
+  "summary": {
+    "pairs_tested": 8,
+    "positive_full_period": 5,
+    "avg_full_sharpe": 0.15,
+    "avg_wf_sharpe": 0.20
+  },
+  "rejection": "5/8 pairs positive, avg WF Sharpe 0.20. The mechanism shows promise but is not robust enough for promotion. 3/8 pairs negative, and avg WF Sharpe of 0.20 is well below the threshold for statistical significance after 64 prior trials. DSR would still block promotion.",
+  "rejection_class": "INSUFFICIENT EDGE",
+  "note": "EURUSD/GBPUSD remains the strongest pair (Sharpe 0.64, WF 1.01). Cross-pair spread is the most promising mechanism in the program but does not pass the validation gate."
+}

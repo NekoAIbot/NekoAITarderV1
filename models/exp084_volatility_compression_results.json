@@ -1,0 +1,23 @@
+{
+  "experiment_id": "EXP-084",
+  "hypothesis": "Volatility compression predicts subsequent expansion with economically viable edge",
+  "market": "FX",
+  "symbols": ["EURUSD", "GBPUSD", "USDJPY"],
+  "timeframe": "1D",
+  "data_period": "2019-01-01 to 2024-12-31",
+  "result": {
+    "EURUSD": {"signals": 0, "note": "compression condition too strict"},
+    "GBPUSD": {"signals": 0, "note": "compression condition too strict"},
+    "USDJPY": {
+      "signals": 7,
+      "trades": 3,
+      "sharpe": 0.30,
+      "exp_per_trade": 17966.67,
+      "wf_avg": 0.73,
+      "note": "Extreme expectancy but only 3 trades - insufficient data"
+    }
+  },
+  "verdict": "INCONCLUSIVE — USDJPY compression produces extreme per-trade edge ($17,967) but only 3 trades. Cannot validate statistically. EURUSD/GBPUSD never trigger compression condition.",
+  "status": "INCONCLUSIVE",
+  "next_steps": "Continue with displacement/reversion research (Phase 9)"
+}

@@ -1,0 +1,24 @@
+{
+  "experiment_id": "EXP-042",
+  "hypothesis": "XGBoost can predict future returns at multiple horizons (1, 5, 10 bars) better than random",
+  "market": "FX",
+  "symbol": "EURUSD",
+  "timeframe": "1H",
+  "data": "Dukascopy M1 2019-2024",
+  "features": "returns (1-50), volatility (5-50)",
+  "target": "future_return (1, 5, 10 bar horizons)",
+  "model": "XGBoostRegressor (100 trees, max_depth=4, lr=0.05)",
+  "training_period": "2019-01-01 to 2021-12-31",
+  "oos_period": "2023-01-01 to 2024-12-31",
+  "execution_model": "canonical (spread+slippage on entry+exit)",
+  "leakage_checks": "PASSED - signal uses close[t-1] vs close[t-2], entry at open[t]",
+  "results": {
+    "tgt1": {"sharpe": -0.88, "n_trades": 13, "wr": 0.46, "pf": 0.40},
+    "tgt5": {"sharpe": -0.72, "n_trades": 131, "wr": 0.40, "pf": 0.78},
+    "tgt10": {"sharpe": -2.92, "n_trades": 251, "wr": 0.33, "pf": 0.44}
+  },
+  "rejection_reasons": ["INSUFFICIENT_EDGE", "STATISTICAL_WEAKNESS"],
+  "reusable_lesson": "XGBoost cannot predict future returns at any horizon (1, 5, 10 bars). All Sharpe values are negative. The model has no predictive power for FX returns.",
+  "status": "REJECTED",
+  "date": "2026-09-15T06:00:00+00:00"
+}

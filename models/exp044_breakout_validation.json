@@ -1,0 +1,30 @@
+{
+  "experiment_id": "EXP-044",
+  "hypothesis": "20-day breakout swing strategy on FX daily data produces positive expectancy after costs",
+  "market": "FX",
+  "symbol": "EURUSD",
+  "timeframe": "1D",
+  "data": "Dukascopy M1 2019-2024",
+  "features": "price (high/low/close)",
+  "target": "breakout signal (20-day high/low)",
+  "entry": "next bar open after breakout signal",
+  "exit": "5 bars later",
+  "costs": "canonical (spread=0.0002, slippage=0.0001)",
+  "leakage_checks": "PASSED - signal uses rolling max/min shifted by 1",
+  "results": {
+    "full_period": {"trades": 131, "sharpe": 2.08, "return": 0.0000},
+    "walk_forward": {"periods": 6, "positive": 6, "avg_sharpe": 2.07},
+    "cost_sensitivity": {
+      "spread_0.0002_slip_0.0001": 2.08,
+      "spread_0.0005_slip_0.0002": 1.92,
+      "spread_0.0010_slip_0.0005": 1.53,
+      "spread_0.0020_slip_0.0010": 0.70
+    },
+    "dsr": -6.19,
+    "dsr_p_value": 1.0000
+  },
+  "rejection_reasons": ["STATISTICAL_WEAKNESS"],
+  "reusable_lesson": "Walk-forward consistency (6/6 positive) is not sufficient. DSR accounts for multiple testing across 44 experiments and shows the result is NOT statistically significant (p=1.0000). The strategy survives cost stress up to spread=0.001/slippage=0.0005 but fails at higher costs.",
+  "status": "REJECTED",
+  "date": "2026-09-15T07:00:00+00:00"
+}

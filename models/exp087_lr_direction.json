@@ -1,0 +1,78 @@
+{
+  "experiment_id": "EXP-087",
+  "model": "LogisticRegression",
+  "target": "3-day EURUSD direction",
+  "features": [
+    "atr_disp",
+    "vol_pct",
+    "trend",
+    "ret1",
+    "ret5",
+    "cross_disp"
+  ],
+  "walk_forward": [
+    {
+      "period": 2,
+      "train_size": 300,
+      "test_size": 279,
+      "lr_accuracy": 0.46953405017921146,
+      "lr_log_loss": 0.7035116113136682,
+      "lr_auc": 0.5096585569593819,
+      "momentum_acc": 0.4767025089605735,
+      "majority_acc": 0.5627240143369175,
+      "random_acc": 0.5232974910394266
+    },
+    {
+      "period": 3,
+      "train_size": 579,
+      "test_size": 279,
+      "lr_accuracy": 0.43010752688172044,
+      "lr_log_loss": 0.705382992103214,
+      "lr_auc": 0.5981651376146789,
+      "momentum_acc": 0.5268817204301075,
+      "majority_acc": 0.3906810035842294,
+      "random_acc": 0.5197132616487455
+    },
+    {
+      "period": 4,
+      "train_size": 858,
+      "test_size": 279,
+      "lr_accuracy": 0.5053763440860215,
+      "lr_log_loss": 0.6992794838510601,
+      "lr_auc": 0.5091096242923314,
+      "momentum_acc": 0.5017921146953405,
+      "majority_acc": 0.5197132616487455,
+      "random_acc": 0.48028673835125446
+    },
+    {
+      "period": 5,
+      "train_size": 1137,
+      "test_size": 279,
+      "lr_accuracy": 0.5268817204301075,
+      "lr_log_loss": 0.6947965848823984,
+      "lr_auc": 0.511219763252702,
+      "momentum_acc": 0.5017921146953405,
+      "majority_acc": 0.48028673835125446,
+      "random_acc": 0.5161290322580645
+    },
+    {
+      "period": 6,
+      "train_size": 1416,
+      "test_size": 279,
+      "lr_accuracy": 0.5197132616487455,
+      "lr_log_loss": 0.6924461783660956,
+      "lr_auc": 0.5297625167060759,
+      "momentum_acc": 0.5161290322580645,
+      "majority_acc": 0.5089605734767025,
+      "random_acc": 0.5053763440860215
+    }
+  ],
+  "summary": {
+    "lr_mean_acc": 0.4903225806451613,
+    "lr_mean_auc": 0.531583119765034,
+    "mom_mean_acc": 0.5046594982078852,
+    "beats_momentum": 3,
+    "beats_majority": 3,
+    "beats_random": 3
+  }
+}

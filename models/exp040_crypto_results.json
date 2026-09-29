@@ -1,0 +1,14 @@
+{
+  "experiment_id": "EXP-040",
+  "hypothesis": "Crypto BTCUSDT directional prediction with Logistic Regression",
+  "market": "Crypto",
+  "symbol": "BTCUSDT",
+  "timeframe": "1H",
+  "data": "data/processed/btcusdt/1h/BTCUSDT_1H.parquet",
+  "features": "returns, volatility, momentum, RSI",
+  "target": "direction_1bar",
+  "model": "LogisticRegression",
+  "status": "INCOMPLETE",
+  "reason": "Crypto data has non-standard format (1057 columns x 2 rows). Data requires normalization before experiments can run. Recorded as INCOMPLETE, not REJECTED.",
+  "date": "2026-09-15T05:30:00+00:00"
+}

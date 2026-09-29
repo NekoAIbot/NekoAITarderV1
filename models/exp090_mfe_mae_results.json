@@ -1,0 +1,20 @@
+{
+  "experiment_id": "EXP-090",
+  "hypothesis": "Random Forest can predict MFE and MAE (expected excursion) from research features",
+  "market": "FX",
+  "symbol": "EURUSD",
+  "timeframe": "1D",
+  "data_period": "2019-01-01 to 2024-12-31",
+  "result": {
+    "mfe_mae": 0.003774,
+    "mae_mae": 0.003599,
+    "mfe_r2": -0.1530,
+    "mae_r2": -0.1484,
+    "mean_mfe_actual": 0.005387,
+    "mean_mae_actual": 0.005500,
+    "mfe_mae_ratio": 0.979
+  },
+  "verdict": "REJECTED — MFE/MAE model has NO predictive value (R2 < 0). The model cannot predict how far price will move, only which direction. MFE/MAE ratio near 1.0 confirms symmetric market at daily frequency.",
+  "status": "REJECTED",
+  "key_insight": "Direction prediction (AUC 0.74) does NOT imply magnitude prediction. The model knows which way but not how far. Without magnitude prediction, asymmetric payoff strategies cannot be constructed from ML predictions alone."
+}

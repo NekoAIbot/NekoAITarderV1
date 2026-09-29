@@ -1,0 +1,23 @@
+{
+  "experiment_id": "EXP-093",
+  "hypothesis": "Asymmetric barrier structures (+0.5R/-1R) produce positive expectancy from RF barrier predictions",
+  "market": "FX",
+  "symbol": "EURUSD",
+  "timeframe": "1D",
+  "data_period": "2019-01-01 to 2024-12-31",
+  "result": {
+    "+0.5R/-1R": {"trades": 961, "total_pnl": 40662.71, "exp_per_trade": 42.31, "win_rate": 0.691, "pred": 0.840, "actual": 0.834},
+    "+1.0R/-1R": {"trades": 386, "total_pnl": -15659.64, "exp_per_trade": -40.57, "win_rate": 0.481, "pred": 0.712, "actual": 0.681},
+    "+1.5R/-1R": {"trades": 23, "total_pnl": -2075.96, "exp_per_trade": -90.26, "win_rate": 0.358, "pred": 0.635, "actual": 0.700}
+  },
+  "key_finding": "The +0.5R/-1R asymmetric barrier produces +$40,663 over 961 trades (WR 69.1%). The same RF model that loses money on 1:1 R:R becomes profitable when the take-profit is set at +0.5R. This is because the model predicts 84% probability of +0.5R being hit, and the actual hit rate is 83.4% — well-calibrated for this target.",
+  "verdict": "BREAKTHROUGH — First economically viable ML-derived trading signal. +$42.31/trade expectancy after costs. Needs independent validation and holdout testing before Champion consideration.",
+  "status": "PROMISING",
+  "next_steps": [
+    "Independent validation on untouched holdout",
+    "Test on other symbols (GBPUSD, USDJPY)",
+    "Register model in model registry",
+    "Test with higher probability thresholds for +0.5R/-1R",
+    "Investigate why +1.5R/-1R fails (too few trades)"
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "deriv_specs": {
+    "EURUSD": {
+      "contract_size": 100000,
+      "min_size": 0.01,
+      "min_spread_pips": 0.44,
+      "max_leverage": 1000,
+      "margin_rate": 0.001,
+      "pip_size": 0.0001,
+      "pip_value_per_lot": 10.0,
+      "base_currency": "EUR",
+      "quote_currency": "USD"
+    },
+    "GBPUSD": {
+      "contract_size": 100000,
+      "min_size": 0.01,
+      "min_spread_pips": 1.4,
+      "max_leverage": 1000,
+      "margin_rate": 0.001,
+      "pip_size": 0.0001,
+      "pip_value_per_lot": 10.0,
+      "base_currency": "GBP",
+      "quote_currency": "USD"
+    },
+    "AUDUSD": {
+      "contract_size": 100000,
+      "min_size": 0.01,
+      "min_spread_pips": 0.16,
+      "max_leverage": 1000,
+      "margin_rate": 0.001,
+      "pip_size": 0.0001,
+      "pip_value_per_lot": 10.0,
+      "base_currency": "AUD",
+      "quote_currency": "USD"
+    },
+    "USDCHF": {
+      "contract_size": 100000,
+      "min_size": 0.01,
+      "min_spread_pips": 0.5,
+      "max_leverage": 1000,
+      "margin_rate": 0.001,
+      "pip_size": 0.0001,
+      "pip_value_per_lot": 10.0,
+      "base_currency": "USD",
+      "quote_currency": "CHF"
+    },
+    "XAUUSD": {
+      "contract_size": 100,
+      "min_size": 0.01,
+      "min_spread_points": 0.16,
+      "max_leverage": 800,
+      "margin_rate": 0.0013,
+      "point_size": 0.01,
+      "point_value_per_lot": 1.0,
+      "base_currency": "XAU",
+      "quote_currency": "USD"
+    }
+  },
+  "research_assumptions": {
+    "EURUSD": {
+      "spread": 0.0002,
+      "slippage": 0.0001
+    },
+    "GBPUSD": {
+      "spread": 0.0002,
+      "slippage": 0.0001
+    },
+    "AUDUSD": {
+      "spread": 0.0002,
+      "slippage": 0.0001
+    },
+    "USDCHF": {
+      "spread": 0.0002,
+      "slippage": 0.0001
+    },
+    "XAUUSD": {
+      "spread": 0.5,
+      "slippage": 0.25
+    }
+  },
+  "test_prices": {
+    "EURUSD": 1.085,
+    "GBPUSD": 1.265,
+    "AUDUSD": 0.655,
+    "USDCHF": 0.885,
+    "XAUUSD": 2650.0
+  },
+  "test_atr": {
+    "EURUSD": 0.0035,
+    "GBPUSD": 0.0045,
+    "AUDUSD": 0.003,
+    "USDCHF": 0.0032,
+    "XAUUSD": 25.0
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "experiment_id": "EXP-086",
+  "hypothesis": "Volatility expansion filter improves EURUSD/USDJPY dislocation strategy",
+  "market": "FX",
+  "pair": "EURUSD/USDJPY",
+  "timeframe": "1D",
+  "data_period": "2019-01-01 to 2024-12-31",
+  "result": {
+    "no_filter": {"trades": 12, "sharpe": 0.99, "exp": 1151.86},
+    "vol_expansion_5pct": {"trades": 5, "sharpe": 0.66, "exp": 1354.81},
+    "vol_expansion_10pct": {"trades": 2, "sharpe": 0.44, "exp": 1351.71},
+    "vol_expansion_15pct": {"trades": 1, "sharpe": 0.37, "exp": 2187.94}
+  },
+  "verdict": "REJECTED — Volatility expansion filter reduces trade count without improving Sharpe. The unfiltered 3.0 std strategy remains optimal.",
+  "status": "REJECTED",
+  "next_steps": "Continue with strategy composition research"
+}

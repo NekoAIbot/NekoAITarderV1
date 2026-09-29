@@ -1,0 +1,63 @@
+{
+  "experiment_id": "EXP-094",
+  "total_trades": 386,
+  "total_pnl": -15659.64285713758,
+  "regimes": {
+    "extreme_dislocation": {
+      "trades": 75,
+      "total_pnl": -3388.5714285702975,
+      "mean_pnl": -45.1809523809373,
+      "pred": 0.770070557001016,
+      "actual": 0.64
+    },
+    "extreme_dislocation_trending": {
+      "trades": 13,
+      "total_pnl": -175.35714285693547,
+      "mean_pnl": -13.489010988995036,
+      "pred": 0.602242739365862,
+      "actual": 0.5384615384615384
+    },
+    "high_vol": {
+      "trades": 48,
+      "total_pnl": -9454.999999999292,
+      "mean_pnl": -196.97916666665193,
+      "pred": 0.7314538458920429,
+      "actual": 0.8125
+    },
+    "high_vol_trending": {
+      "trades": 34,
+      "total_pnl": -3147.0714285710465,
+      "mean_pnl": -92.56092436973665,
+      "pred": 0.6798117260260619,
+      "actual": 0.6764705882352942
+    },
+    "low_vol": {
+      "trades": 64,
+      "total_pnl": -3356.3571428562705,
+      "mean_pnl": -52.443080357129226,
+      "pred": 0.6877616910408749,
+      "actual": 0.671875
+    },
+    "low_vol_trending": {
+      "trades": 62,
+      "total_pnl": 596.7142857149604,
+      "mean_pnl": 9.624423963144523,
+      "pred": 0.680641806406931,
+      "actual": 0.6612903225806451
+    },
+    "normal": {
+      "trades": 35,
+      "total_pnl": -258.28571428523355,
+      "mean_pnl": -7.379591836720959,
+      "pred": 0.7742915724987929,
+      "actual": 0.7428571428571429
+    },
+    "normal_trending": {
+      "trades": 55,
+      "total_pnl": 3524.285714286534,
+      "mean_pnl": 64.07792207793699,
+      "pred": 0.6766254453557481,
+      "actual": 0.6545454545454545
+    }
+  }
+}

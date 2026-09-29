@@ -1,0 +1,18 @@
+{
+  "experiment_id": "EXP-097",
+  "strategy": "+0.5R/-1R with P>0.55 threshold",
+  "holdout_size": 300,
+  "holdout_period": "2024-01-17 to 2024-12-31",
+  "result": {
+    "n_trades": 210,
+    "total_pnl": 6327.607142860292,
+    "mean_pnl": 30.131462585049007,
+    "win_rate": 0.6904761904761905,
+    "profit_factor": 1.243200467806847,
+    "mean_pred": 0.8260554231048207,
+    "mean_actual": 0.8142857142857143,
+    "final_equity": 106327.60714286026,
+    "return_pct": 6.327607142860259
+  },
+  "validated": true
+}

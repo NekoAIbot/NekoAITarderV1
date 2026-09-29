@@ -1,0 +1,36 @@
+{
+  "experiment_id": "EXP-111",
+  "data_file": "data/raw/xauusd/GC_F_daily.parquet",
+  "n_rows": 4023,
+  "columns": [
+    "open",
+    "high",
+    "low",
+    "close",
+    "volume",
+    "ret"
+  ],
+  "date_range": [
+    "2010-01-04 00:00:00",
+    "2025-12-30 00:00:00"
+  ],
+  "duplicates": 0,
+  "missing_values": {
+    "open": 0,
+    "high": 0,
+    "low": 0,
+    "close": 0,
+    "volume": 0,
+    "ret": 1
+  },
+  "ohlc_integrity": {
+    "high_ge_low": true,
+    "high_ge_close": false,
+    "low_le_close": false,
+    "high_ge_open": true,
+    "low_le_open": true
+  },
+  "date_ordered": true,
+  "gaps_gt_1day": 872,
+  "outliers_gt_5std": 7
+}

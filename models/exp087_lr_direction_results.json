@@ -1,0 +1,20 @@
+{
+  "experiment_id": "EXP-087",
+  "hypothesis": "Logistic Regression can learn 3-day EURUSD direction from research-discovered features",
+  "market": "FX",
+  "symbol": "EURUSD",
+  "timeframe": "1D",
+  "data_period": "2019-01-01 to 2024-12-31",
+  "result": {
+    "model": "LogisticRegression",
+    "mean_accuracy": 0.4903,
+    "mean_auc": 0.5316,
+    "beats_momentum": "3/6",
+    "beats_majority": "3/6",
+    "beats_random": "3/6",
+    "interpretation": "LR does NOT meaningfully outperform baselines. Direction prediction at daily frequency is nearly random (50%). Research-discovered features (ATR displacement, volatility percentile, trend, cross-pair divergence) do not generalize to a supervised direction target."
+  },
+  "verdict": "NEGATIVE — Linear model does not learn predictive information from research features for direction prediction. Features may need nonlinear transformations, or the target may need to be different (e.g., magnitude, barrier outcome).",
+  "status": "REJECTED",
+  "next_steps": "Test nonlinear model or different target (MFE/MAE, barrier outcome, or volatility prediction)"
+}

@@ -1,0 +1,19 @@
+{
+  "experiment_id": "EXP-081",
+  "hypothesis": "Expected-value filtering improves EURUSD/USDJPY dislocation strategy",
+  "market": "FX",
+  "pair": "EURUSD/USDJPY",
+  "timeframe": "1D",
+  "data_period": "2019-01-01 to 2024-12-31",
+  "result": {
+    "baseline": {"trades": 12, "sharpe": 0.99, "exp": 1151.86},
+    "ev_filter_0": {"trades": 12, "sharpe": 0.99, "exp": 1151.86},
+    "ev_filter_50": {"trades": 12, "sharpe": 0.99, "exp": 1151.86},
+    "ev_filter_100": {"trades": 12, "sharpe": 0.99, "exp": 1151.86},
+    "ev_filter_200": {"trades": 12, "sharpe": 0.99, "exp": 1151.86},
+    "ev_filter_500": {"trades": 12, "sharpe": 0.99, "exp": 1151.86}
+  },
+  "verdict": "INCONCLUSIVE — EV filter has no effect because all 12 trades are profitable. No losing trades to filter out. The strategy is already optimal in its current form.",
+  "status": "INCONCLUSIVE",
+  "next_steps": "Search for second independent edge (Gold/FX relative value)"
+}

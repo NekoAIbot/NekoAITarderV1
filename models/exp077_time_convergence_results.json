@@ -1,0 +1,53 @@
+{
+  "experiment_id": "EXP-077",
+  "hypothesis": "Time-to-convergence and volatility transitions predict edge magnitude in EURUSD/USDJPY dislocation",
+  "market": "FX",
+  "pair": "EURUSD/USDJPY",
+  "timeframe": "1D",
+  "data_period": "2019-01-01 to 2024-12-31",
+  "result": {
+    "time_to_convergence": {
+      "mean_days": 16.6,
+      "median_days": 20.0,
+      "min_days": 4,
+      "max_days": 20,
+      "within_5_days": "6.2%",
+      "within_10_days": "25.0%",
+      "within_20_days": "100%"
+    },
+    "hold_sensitivity": {
+      "1d": {"trades": 16, "sharpe": 0.63, "exp": 454},
+      "2d": {"trades": 13, "sharpe": 0.96, "exp": 1014},
+      "3d": {"trades": 12, "sharpe": 0.99, "exp": 1152},
+      "5d": {"trades": 12, "sharpe": 0.60, "exp": 1129},
+      "8d": {"trades": 12, "sharpe": 0.68, "exp": 1690},
+      "10d": {"trades": 12, "sharpe": 0.54, "exp": 1861},
+      "15d": {"trades": 12, "sharpe": 0.34, "exp": 1426},
+      "20d": {"trades": 11, "sharpe": -0.26, "exp": -682}
+    },
+    "volatility_regimes": {
+      "low_vol": {"trades": 5, "sharpe": 0.48, "exp": 727},
+      "mid_vol": {"trades": 7, "sharpe": 0.51, "exp": 1549},
+      "high_vol": {"trades": 2, "sharpe": 0.42, "exp": 918}
+    },
+    "volatility_transitions": {
+      "expansion": {"trades": 2, "sharpe": 0.39, "exp": 3886},
+      "stable": {"trades": 11, "sharpe": 0.68, "exp": 670}
+    }
+  },
+  "key_findings": [
+    "3-day hold is OPTIMAL (Sharpe 0.99, $1,152/trade)",
+    "Mean convergence time is 16.6 days but edge is captured in 3 days",
+    "Only 6.2% of trades converge within 5 days",
+    "100% converge within 20 days",
+    "Edge is NOT strongly regime-dependent",
+    "Volatility expansion during hold produces largest per-trade edge ($3,886)"
+  ],
+  "status": "PROMISING_LEAD",
+  "next_steps": [
+    "Test 3-day hold with walk-forward",
+    "Investigate volatility expansion as a filter",
+    "Test failed breakout/structure (Phase 10)",
+    "Continue with expected-value modeling (Phase 13)"
+  ]
+}

@@ -1,0 +1,1 @@
+timestamp_utc,symbol,signal,status,volume,entry_price,exit_price,profit,win,model_name,indicator_used,indicator_reason,strategy_explanation,sl_price,tp1_price,tp2_price,tp3_price,sl_calculation,tp_calculation,news_sentiment,predicted_change_pct,confidence_pct,failure_reason,notes

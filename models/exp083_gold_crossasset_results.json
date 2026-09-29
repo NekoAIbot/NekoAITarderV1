@@ -1,0 +1,27 @@
+{
+  "experiment_id": "EXP-083",
+  "hypothesis": "Gold vs major FX cross-asset relative value produces economically viable edges",
+  "market": "Gold + FX",
+  "pairs": ["XAUUSD/EURUSD", "XAUUSD/GBPUSD"],
+  "timeframe": "1D",
+  "data_period": "2016-01-04 to 2025-12-30",
+  "result": {
+    "XAUUSD/EURUSD": {
+      "trades": 25,
+      "sharpe": 0.29,
+      "exp_per_trade": 644.27,
+      "wf_avg": 0.10,
+      "verdict": "PROMISING but mixed walk-forward (3/5 positive)"
+    },
+    "XAUUSD/GBPUSD": {
+      "trades": 24,
+      "sharpe": -0.25,
+      "exp_per_trade": -589.86,
+      "wf_avg": -0.15,
+      "verdict": "REJECTED"
+    }
+  },
+  "key_finding": "XAUUSD/EURUSD shows $644/trade but walk-forward is inconsistent. Not robust enough for promotion. Gold cross-asset relative value is NOT a reliable edge.",
+  "status": "REJECTED",
+  "next_steps": "Continue with next research family or accept negative conclusion"
+}

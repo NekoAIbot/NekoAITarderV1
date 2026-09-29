@@ -1,0 +1,44 @@
+{
+  "experiment_id": "EXP-062",
+  "hypothesis": "Volatility compression filter improves base momentum signal expectancy",
+  "market": "FX",
+  "symbols": ["EURUSD", "GBPUSD", "USDJPY"],
+  "timeframe": "1D",
+  "data_period": "2019-01-01 to 2024-12-31",
+  "features": [
+    "Base: SMA(20) slope direction",
+    "Filter: ATR(14) in bottom 30% of 100-period range",
+    "Both conditions required to trade"
+  ],
+  "entry": "Momentum signal AND prior volatility compression",
+  "exit": "5 days after entry",
+  "costs": "0.6 pip spread + 0.3 pip slippage (JPY: spread=0.006, slippage=0.003)",
+  "result": {
+    "EURUSD": {
+      "base_trades": 369,
+      "base_sharpe": -0.15,
+      "filtered_trades": 165,
+      "filtered_sharpe": 0.17,
+      "base_pf": 0.95,
+      "filtered_pf": 1.10,
+      "wf_filtered": [-0.02, 0.32, -0.20, -0.33, 0.45, 0.37]
+    },
+    "GBPUSD": {
+      "base_trades": 369,
+      "base_sharpe": -0.16,
+      "filtered_trades": 186,
+      "filtered_sharpe": -0.05,
+      "wf_filtered": [-0.30, -0.65, -0.86, 0.03, 1.01, -0.04]
+    },
+    "USDJPY": {
+      "base_trades": 369,
+      "base_sharpe": 0.14,
+      "filtered_trades": 157,
+      "filtered_sharpe": -0.26,
+      "filter_effect": "DEGRADED performance"
+    }
+  },
+  "rejection": "Volatility filtering improves EURUSD marginally (Sharpe -0.15 to 0.17) and GBPUSD (-0.16 to -0.05), but DEGRADES USDJPY (0.14 to -0.26). EURUSD improvement is not robust: only 4/6 walk-forward periods positive, and the improvement is marginal (Sharpe 0.17 is very low). The filter does not produce a consistent edge across symbols.",
+  "rejection_class": "INSUFFICIENT EDGE",
+  "next_hypothesis": "Cross-pair divergence/convergence (EURUSD vs GBPUSD spread trading)"
+}

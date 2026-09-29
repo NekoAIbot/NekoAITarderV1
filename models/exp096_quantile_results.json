@@ -1,0 +1,15 @@
+{
+  "experiment_id": "EXP-096",
+  "hypothesis": "RF can predict return distribution across 6 R-multiple buckets",
+  "market": "FX",
+  "symbol": "EURUSD",
+  "timeframe": "1D",
+  "result": {
+    "mean_accuracy": 0.1871,
+    "random_baseline": 0.1706,
+    "target_distribution": {"-1": 17, "0": 320, "1": 261, "2": 365, "3": 354, "4": 269, "5": 290},
+    "interpretation": "Model accuracy is only 1.6 percentage points above random baseline. The model cannot predict return distribution."
+  },
+  "verdict": "REJECTED — No distributional prediction value. Model's predictive power is specific to binary barrier outcomes, not general return forecasting.",
+  "status": "REJECTED"
+}

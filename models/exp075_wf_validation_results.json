@@ -1,0 +1,51 @@
+{
+  "experiment_id": "EXP-075",
+  "hypothesis": "EURUSD/USDJPY 3.0 std dislocation produces economically viable edge",
+  "market": "FX",
+  "pair": "EURUSD/USDJPY",
+  "timeframe": "1D",
+  "data_period": "2019-01-01 to 2024-12-31",
+  "result": {
+    "full_period": {
+      "trades": 12,
+      "sharpe": 0.60,
+      "profit_factor": 8.82,
+      "exp_per_trade": 1128.61,
+      "win_rate": 0.75,
+      "max_dd": 0.0125,
+      "return": 0.1354
+    },
+    "walk_forward": {
+      "periods": 6,
+      "positive_periods": 5,
+      "avg_sharpe": 0.64,
+      "min_sharpe": -0.90,
+      "max_sharpe": 1.15
+    },
+    "cost_sensitivity": {
+      "0.5_pips": 0.60,
+      "1.0_pips": 0.59,
+      "2.0_pips": 0.58,
+      "survives": true
+    },
+    "placebo_comparison": {
+      "random_timing_avg": 0.09,
+      "exp075": 0.60,
+      "outperforms": true
+    },
+    "asymmetry": {
+      "sell_side_sharpe": 0.57,
+      "buy_side_sharpe": 0.17,
+      "sell_side_stronger": true
+    }
+  },
+  "verdict": "PROMISING — Economically viable edge ($1,128/trade). Low trade count (12 in 6 years) but real. Needs further validation.",
+  "status": "PROMISING_LEAD",
+  "next_steps": [
+    "Time-to-mean-reversion analysis",
+    "Volatility regime analysis",
+    "Larger dislocation thresholds (3.5, 4.0 std)",
+    "Position sizing optimization",
+    "Gold research (Phase 11)"
+  ]
+}

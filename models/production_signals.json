@@ -1,0 +1,237 @@
+{
+  "generated_at": "2026-09-20 14:39:04",
+  "model_version": "FLUX-RF-BARRIER-v1.0",
+  "signals": [
+    {
+      "status": "REJECTED",
+      "reason": "Trend filter failed (price < SMA50)",
+      "symbol": "EURUSD",
+      "model_probability": 0.986938764845961,
+      "trend_state": "BELOW_SMA50"
+    },
+    {
+      "status": "REJECTED",
+      "reason": "Trend filter failed (price < SMA50)",
+      "symbol": "GBPUSD",
+      "model_probability": 0.9473391963981388,
+      "trend_state": "BELOW_SMA50"
+    },
+    {
+      "status": "REJECTED",
+      "reason": "Trend filter failed (price < SMA50)",
+      "symbol": "AUDUSD",
+      "model_probability": 0.9642970889845007,
+      "trend_state": "BELOW_SMA50"
+    },
+    {
+      "status": "REJECTED",
+      "reason": "Probability 0.449 below threshold 0.55",
+      "symbol": "USDCHF",
+      "model_probability": 0.44913929174972933
+    },
+    {
+      "status": "REJECTED",
+      "reason": "Probability 0.524 below threshold 0.55",
+      "symbol": "XAUUSD",
+      "model_probability": 0.5235091846141802
+    },
+    {
+      "status": "REJECTED",
+      "reason": "Trend filter failed (price < SMA50)",
+      "symbol": "EURUSD",
+      "model_probability": 0.986938764845961,
+      "trend_state": "BELOW_SMA50"
+    },
+    {
+      "status": "REJECTED",
+      "reason": "Trend filter failed (price < SMA50)",
+      "symbol": "GBPUSD",
+      "model_probability": 0.9473391963981388,
+      "trend_state": "BELOW_SMA50"
+    },
+    {
+      "status": "REJECTED",
+      "reason": "Trend filter failed (price < SMA50)",
+      "symbol": "AUDUSD",
+      "model_probability": 0.9642970889845007,
+      "trend_state": "BELOW_SMA50"
+    },
+    {
+      "status": "REJECTED",
+      "reason": "Probability 0.449 below threshold 0.55",
+      "symbol": "USDCHF",
+      "model_probability": 0.4491392917497293
+    },
+    {
+      "status": "REJECTED",
+      "reason": "Probability 0.524 below threshold 0.55",
+      "symbol": "XAUUSD",
+      "model_probability": 0.5235091846141802
+    },
+    {
+      "status": "REJECTED",
+      "reason": "Trend filter failed (price < SMA50)",
+      "symbol": "EURUSD",
+      "model_probability": 0.986938764845961,
+      "trend_state": "BELOW_SMA50"
+    },
+    {
+      "status": "REJECTED",
+      "reason": "Trend filter failed (price < SMA50)",
+      "symbol": "GBPUSD",
+      "model_probability": 0.9473391963981386,
+      "trend_state": "BELOW_SMA50"
+    },
+    {
+      "status": "REJECTED",
+      "reason": "Trend filter failed (price < SMA50)",
+      "symbol": "AUDUSD",
+      "model_probability": 0.9642970889845007,
+      "trend_state": "BELOW_SMA50"
+    },
+    {
+      "status": "REJECTED",
+      "reason": "Probability 0.449 below threshold 0.55",
+      "symbol": "USDCHF",
+      "model_probability": 0.44913929174972933
+    },
+    {
+      "status": "REJECTED",
+      "reason": "Probability 0.524 below threshold 0.55",
+      "symbol": "XAUUSD",
+      "model_probability": 0.5235091846141802
+    },
+    {
+      "status": "REJECTED",
+      "reason": "Trend filter failed (price < SMA50)",
+      "symbol": "EURUSD",
+      "model_probability": 0.986938764845961,
+      "trend_state": "BELOW_SMA50"
+    },
+    {
+      "status": "REJECTED",
+      "reason": "Trend filter failed (price < SMA50)",
+      "symbol": "GBPUSD",
+      "model_probability": 0.9473391963981388,
+      "trend_state": "BELOW_SMA50"
+    },
+    {
+      "status": "REJECTED",
+      "reason": "Trend filter failed (price < SMA50)",
+      "symbol": "AUDUSD",
+      "model_probability": 0.9642970889845007,
+      "trend_state": "BELOW_SMA50"
+    },
+    {
+      "status": "REJECTED",
+      "reason": "Probability 0.449 below threshold 0.55",
+      "symbol": "USDCHF",
+      "model_probability": 0.44913929174972933
+    },
+    {
+      "status": "REJECTED",
+      "reason": "Probability 0.524 below threshold 0.55",
+      "symbol": "XAUUSD",
+      "model_probability": 0.5235091846141802
+    },
+    {
+      "status": "REJECTED",
+      "reason": "Trend filter failed (price < SMA50)",
+      "symbol": "EURUSD",
+      "model_probability": 0.986938764845961,
+      "trend_state": "BELOW_SMA50"
+    },
+    {
+      "status": "REJECTED",
+      "reason": "Trend filter failed (price < SMA50)",
+      "symbol": "GBPUSD",
+      "model_probability": 0.9473391963981388,
+      "trend_state": "BELOW_SMA50"
+    },
+    {
+      "status": "REJECTED",
+      "reason": "Trend filter failed (price < SMA50)",
+      "symbol": "AUDUSD",
+      "model_probability": 0.9642970889845007,
+      "trend_state": "BELOW_SMA50"
+    },
+    {
+      "status": "REJECTED",
+      "reason": "Probability 0.449 below threshold 0.55",
+      "symbol": "USDCHF",
+      "model_probability": 0.44913929174972933
+    },
+    {
+      "status": "REJECTED",
+      "reason": "Probability 0.524 below threshold 0.55",
+      "symbol": "XAUUSD",
+      "model_probability": 0.5235091846141802
+    },
+    {
+      "status": "REJECTED",
+      "reason": "Trend filter failed (price < SMA50)",
+      "symbol": "EURUSD",
+      "model_probability": 0.986938764845961,
+      "trend_state": "BELOW_SMA50"
+    },
+    {
+      "status": "REJECTED",
+      "reason": "Trend filter failed (price < SMA50)",
+      "symbol": "GBPUSD",
+      "model_probability": 0.9473391963981388,
+      "trend_state": "BELOW_SMA50"
+    },
+    {
+      "status": "REJECTED",
+      "reason": "Trend filter failed (price < SMA50)",
+      "symbol": "AUDUSD",
+      "model_probability": 0.9642970889845007,
+      "trend_state": "BELOW_SMA50"
+    },
+    {
+      "status": "REJECTED",
+      "reason": "Probability 0.449 below threshold 0.55",
+      "symbol": "USDCHF",
+      "model_probability": 0.44913929174972933
+    },
+    {
+      "status": "REJECTED",
+      "reason": "Probability 0.524 below threshold 0.55",
+      "symbol": "XAUUSD",
+      "model_probability": 0.5235091846141802
+    },
+    {
+      "status": "REJECTED",
+      "reason": "Trend filter failed (price < SMA50)",
+      "symbol": "EURUSD",
+      "model_probability": 0.986938764845961,
+      "trend_state": "BELOW_SMA50"
+    },
+    {
+      "status": "REJECTED",
+      "reason": "Trend filter failed (price < SMA50)",
+      "symbol": "GBPUSD",
+      "model_probability": 0.9473391963981386,
+      "trend_state": "BELOW_SMA50"
+    },
+    {
+      "status": "REJECTED",
+      "reason": "Trend filter failed (price < SMA50)",
+      "symbol": "AUDUSD",
+      "model_probability": 0.9642970889845007,
+      "trend_state": "BELOW_SMA50"
+    },
+    {
+      "status": "REJECTED",
+      "reason": "Probability 0.449 below threshold 0.55",
+      "symbol": "USDCHF",
+      "model_probability": 0.44913929174972933
+    },
+    {
+      "status": "REJECTED",
+      "reason": "Probability 0.524 below threshold 0.55",
+      "symbol": "XAUUSD",
+      "model_probability": 0.5235091846141802
+    }
+  ]
+}

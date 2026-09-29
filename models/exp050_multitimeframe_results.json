@@ -1,0 +1,38 @@
+{
+  "experiment_id": "EXP-050",
+  "hypothesis": "Multi-timeframe structure (daily trend + 4H pullback setup + 1H momentum trigger) produces asymmetric opportunity",
+  "market": "FX",
+  "symbols": ["EURUSD", "GBPUSD"],
+  "timeframe": "1H (with daily and 4H context)",
+  "data_period": "2022-01-01 to 2024-12-31",
+  "features": [
+    "CONTEXT: Close vs Daily 50-SMA (trend direction)",
+    "SETUP: Distance from 4H 20-SMA (pullback condition, <0.15%)",
+    "TRIGGER: 1H momentum (close > close 3 bars ago)"
+  ],
+  "entry": "1H open after trigger confirmed",
+  "exit": "8 hours after entry",
+  "costs": "spread + slippage on both entry/exit",
+  "validation": "Walk-forward (6 periods), 2 FX pairs",
+  "result": {
+    "EURUSD": {
+      "trades": 714,
+      "sharpe": -2.32,
+      "win_rate": 0.416,
+      "profit_factor": 0.65,
+      "expectancy": -0.0005,
+      "walk_forward": [-2.74, -0.53, -3.02, -1.69, -3.05, -1.05]
+    },
+    "GBPUSD": {
+      "trades": 685,
+      "sharpe": -1.71,
+      "win_rate": 0.434,
+      "profit_factor": 0.72,
+      "expectancy": -0.0004,
+      "walk_forward": [0.78, -1.76, -0.95, -1.60, -1.28, 0.66]
+    }
+  },
+  "rejection": "EURUSD: all 6 walk-forward periods negative. GBPUSD: mixed but overall negative. Multi-timeframe structure does not produce an edge.",
+  "rejection_class": "INSUFFICIENT EDGE",
+  "next_hypothesis": "ATR-normalized displacement mean reversion on intraday timeframes"
+}

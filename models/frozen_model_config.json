@@ -1,0 +1,142 @@
+{
+  "model_version": "FLUX-RF-BARRIER-v1.0",
+  "frozen_at": "2026-09-20",
+  "status": "FROZEN",
+  "description": "Random Forest barrier outcome predictor with +0.5R/-1R asymmetric barrier and trend filter",
+  
+  "model_type": "RandomForestClassifier",
+  "model_params": {
+    "n_estimators": 100,
+    "max_depth": 6,
+    "min_samples_leaf": 10,
+    "random_state": 42,
+    "n_jobs": 2
+  },
+  
+  "features": {
+    "type": "price_only",
+    "columns": ["ret1", "ret5"],
+    "ret1_definition": "close.pct_change(1) — 1-day return",
+    "ret5_definition": "close.pct_change(5) — 5-day return",
+    "note": "Price-only features. No indicators, no cross-pair features."
+  },
+  
+  "target": {
+    "type": "barrier_outcome",
+    "definition": "1 if +0.5R barrier hit before -1R barrier within hold_bars, 0 otherwise",
+    "tp_mult": 0.5,
+    "sl_mult": 1.0,
+    "hold_bars": 3,
+    "r_definition": "ATR(14) — Average True Range over 14 bars, shifted by 1 to avoid lookahead",
+    "barrier_check": "For each bar i, check if high[i+j] >= TP or low[i+j] <= SL for j in 0..hold_bars-1. First hit determines outcome.",
+    "lookahead_protection": "ATR computed on bars 0..i-1 only. Barriers checked from bar i+1 onward. Entry at open[i+1]."
+  },
+  
+  "trend_filter": {
+    "definition": "close > SMA50",
+    "sma_period": 50,
+    "pass_rate": 0.555,
+    "note": "Only take long signals when price > SMA50. Only take short signals when price < SMA50."
+  },
+  
+  "probability_threshold": {
+    "value": 0.55,
+    "note": "Minimum model probability to generate a signal. Below this, no trade."
+  },
+  
+  "training": {
+    "period": "2019-01-01 to 2024-12-31",
+    "symbols": ["EURUSD", "GBPUSD", "AUDUSD", "USDCHF", "XAUUSD"],
+    "timeframe": "1D",
+    "data_sources": {
+      "FX": "data/FX_DATA/PARQUET/{symbol}.parquet — 1m resampled to 1D",
+      "Gold": "data/raw/xauusd/GC_F_daily.parquet — daily OHLC"
+    },
+    "train_test_split": "Walk-forward: 6 periods, min_train=200 bars, period_size=(n-min_train)/6",
+    "holdout": "Last 300 bars (2023-10-24 to 2024-12-31) — untouched during training"
+  },
+  
+  "execution_assumptions": {
+    "spread": {
+      "EURUSD": 0.0002,
+      "GBPUSD": 0.0002,
+      "AUDUSD": 0.0002,
+      "USDCHF": 0.0002,
+      "XAUUSD": 0.50,
+      "note": "Research assumptions. Deriv actual spreads TBD."
+    },
+    "slippage": {
+      "FX": 0.0001,
+      "XAUUSD": 0.25,
+      "note": "Research assumptions. Deriv actual slippage TBD."
+    },
+    "commission": "None (Deriv typically has no commission on Forex/CFDs)",
+    "contract_size": {
+      "FX": 100000,
+      "XAUUSD": 100
+    },
+    "pip_value": {
+      "non_JPY": 0.0001,
+      "JPY": 0.01
+    }
+  },
+  
+  "validated_results": {
+    "FX_portfolio": {
+      "symbols": ["EURUSD", "GBPUSD", "AUDUSD"],
+      "trades": 1733,
+      "total_pnl": 87343.57,
+      "dsr_sharpe": 1.82,
+      "dsr_p": 0.0,
+      "pbo": 0.30
+    },
+    "Gold": {
+      "trades": 470,
+      "total_pnl": 131400.31,
+      "avg_sharpe": 2.41,
+      "dsr_sharpe": 1.33,
+      "dsr_p": 0.0,
+      "pbo": 0.0,
+      "holdout_trades": 165,
+      "holdout_pnl": 63900.99,
+      "holdout_sharpe": 3.05,
+      "holdout_auc": 0.812
+    }
+  },
+  
+  "calibration": {
+    "EURUSD_EXP093": {
+      "predicted": 0.84,
+      "actual": 0.834,
+      "ratio": 0.993
+    },
+    "EURUSD_EXP097_holdout": {
+      "mean_pred_prob": 0.826,
+      "mean_actual_outcome": 0.814,
+      "calibration_ratio": 0.986
+    }
+  },
+  
+  "leakage_audit": {
+    "status": "PASS",
+    "tests_passed": "9/9",
+    "last_audit": "2026-09-17",
+    "known_bug_classes_fixed": [
+      "LOOKAHEAD (current close used for current open entry)",
+      "EXECUTION MODEL ERROR (raw prices without spread/slippage)",
+      "PnL CONVERSION (JPY PnL treated as USD)",
+      "NaN ALIGNMENT (X_tr and y_tr independently filtered)"
+    ]
+  },
+  
+  "champion_status": "DEFERRED",
+  "production_status": "BLOCKED",
+  "next_steps": [
+    "Deriv DEMO compatibility audit",
+    "Realistic execution model with Deriv specs",
+    "Small-account feasibility test ($1, ₦2,000)",
+    "Monte Carlo path simulation",
+    "Demo paper trading",
+    "Model vs demo reality check"
+  ]
+}

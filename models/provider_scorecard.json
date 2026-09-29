@@ -1,0 +1,36 @@
+{
+  "yfinance": {
+    "provider": "yfinance",
+    "status": "PARTIALLY_VERIFIED",
+    "symbol": "EURUSD",
+    "timeframe": "1d",
+    "source": "yfinance",
+    "source_tier": "tier_e_research",
+    "timestamp": "2026-09-27T23:00:00+00:00",
+    "close": 1.1379153728485107,
+    "open": 1.1399909257888794,
+    "high": 1.1401208639144897,
+    "low": 1.1358473300933838,
+    "volume": 0.0,
+    "quality_status": "fail_freshness",
+    "quality_notes": [
+      "stale: 69762s old (max 300s)"
+    ],
+    "source_symbol": "EURUSD=X",
+    "canonical_symbol": "EURUSD"
+  },
+  "twelvedata": {
+    "provider": "twelvedata",
+    "status": "FAILED_TEST",
+    "error": "Adapter returned None",
+    "symbol": "EURUSD",
+    "timeframe": "1d"
+  },
+  "alphavantage": {
+    "provider": "alphavantage",
+    "status": "FAILED_TEST",
+    "error": "Adapter returned None",
+    "symbol": "EURUSD",
+    "timeframe": "1d"
+  }
+}

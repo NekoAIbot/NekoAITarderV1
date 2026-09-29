@@ -1,0 +1,15 @@
+{
+  "experiment_id": "EXP-100",
+  "results": {
+    "GBPUSD": {
+      "total_trades": 983,
+      "mean_pred": 0.8502923255163205,
+      "mean_actual": 0.8273450699990713
+    },
+    "USDJPY": {
+      "total_trades": 848,
+      "mean_pred": 0.8312016136155467,
+      "mean_actual": 0.8433572065075208
+    }
+  }
+}

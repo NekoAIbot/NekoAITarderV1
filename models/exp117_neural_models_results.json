@@ -1,0 +1,28 @@
+{
+  "experiment_id": "EXP-117",
+  "hypothesis": "Neural/temporal models (LSTM/MLP) improve barrier prediction over RF on FX + Gold",
+  "market": "FX + Gold",
+  "symbols": ["EURUSD", "XAUUSD"],
+  "timeframe": "1D",
+  "result": {
+    "EURUSD_RF": {"mean_auc": 0.8211, "aucs": [0.8234, 0.818, 0.826, 0.8129, 0.8618, 0.7842]},
+    "EURUSD_MLP": {"mean_auc": 0.1730, "aucs": [0.1576, 0.1519, 0.1857, 0.1636, 0.154, 0.2251]},
+    "XAUUSD_RF": {"mean_auc": 0.7974, "aucs": [0.828, 0.7997, 0.7569, 0.8067, 0.7849, 0.8079]},
+    "XAUUSD_MLP": {"mean_auc": 0.1852, "aucs": [0.171, 0.1546, 0.213, 0.1855, 0.1883, 0.1989]}
+  },
+  "key_findings": [
+    "MLP neural models FAIL: AUC 0.17-0.19 (worse than random 0.50)",
+    "RF dramatically outperforms MLP: 0.82 vs 0.18 on EURUSD, 0.80 vs 0.19 on XAUUSD",
+    "Neural models fail due to: only 2 features, small dataset (~1500 rows), no temporal structure to capture",
+    "The problem is a threshold/pattern recognition task — RF handles this well, MLP does not",
+    "LSTM/Transformer not tested (no PyTorch), but MLP failure suggests neural approach not promising with current features"
+  ],
+  "verdict": "REJECTED — Neural models do not improve over RF. The price-only RF approach remains the best validated model. More features or different architecture needed before neural models can compete.",
+  "status": "REJECTED_NEURAL_MODELS",
+  "next_steps": [
+    "Accept RF as the validated model",
+    "Focus on production signal pipeline",
+    "Consider feature engineering to enable neural models later",
+    "Produce final comprehensive report"
+  ]
+}

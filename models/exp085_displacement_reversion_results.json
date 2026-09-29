@@ -1,0 +1,30 @@
+{
+  "experiment_id": "EXP-085",
+  "hypothesis": "Abnormal displacement leads to exhaustion/reversion (not continuation)",
+  "market": "FX",
+  "symbols": ["EURUSD", "GBPUSD", "USDJPY"],
+  "timeframe": "1D",
+  "data_period": "2019-01-01 to 2024-12-31",
+  "result": {
+    "reversion": {
+      "EURUSD_2.0std": {"trades": 173, "sharpe": 0.41, "exp": 61.57},
+      "GBPUSD_3.0std": {"trades": 52, "sharpe": 0.24, "exp": 117.12},
+      "USDJPY": "negative or unreliable (PnL conversion issue)"
+    },
+    "continuation": {
+      "all_negative": true,
+      "EURUSD_1.5std": {"sharpe": -0.46, "exp": -56.09},
+      "GBPUSD_1.5std": {"sharpe": -0.14, "exp": -37.62}
+    }
+  },
+  "key_findings": [
+    "REVERSION is the correct mechanism (not continuation)",
+    "EURUSD 2.0 std reversion: Sharpe +0.41, $62/trade, 173 trades",
+    "GBPUSD 3.0 std reversion: Sharpe +0.24, $117/trade, 52 trades",
+    "Continuation is NEGATIVE across all markets — strong evidence against momentum",
+    "USDJPY PnL values unreliable due to JPY conversion bug"
+  ],
+  "economically_viable": "Marginal — $62-117/trade is above break-even but below $500/trade threshold",
+  "status": "PARTIALLY_VIABLE",
+  "next_steps": "Test cross-pair displacement reversion, trade quality filters, or Gold/FX relative value"
+}

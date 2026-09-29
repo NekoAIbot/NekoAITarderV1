@@ -1,0 +1,42 @@
+{
+  "experiment_id": "EXP-051_revalidated",
+  "hypothesis": "Mean reversion from ATR-normalized displacement produces positive expectancy",
+  "market": "FX",
+  "symbols": ["EURUSD", "GBPUSD", "USDJPY"],
+  "timeframe": "15min",
+  "data_period": "2023-01-01 to 2024-12-31",
+  "features": [
+    "ATR(14)-normalized displacement from 20-bar SMA",
+    "Signal when |displacement| > 2.0 (extreme displacement)"
+  ],
+  "entry": "15m open after signal confirmed",
+  "exit": "8 bars (2 hours) after entry",
+  "costs": "CORRECTED: 0.6 pip spread + 0.3 pip slippage (JPY: spread=0.006, slippage=0.003; non-JPY: spread=0.00006, slippage=0.00003)",
+  "validation": "Walk-forward (6 periods), 3 FX pairs",
+  "result": {
+    "EURUSD": {
+      "trades": 2372,
+      "sharpe": -2.45,
+      "win_rate": 0.464,
+      "profit_factor": 0.81,
+      "expectancy": -0.0001
+    },
+    "GBPUSD": {
+      "trades": 2308,
+      "sharpe": -1.65,
+      "win_rate": 0.475,
+      "profit_factor": 0.87,
+      "expectancy": -0.0001
+    },
+    "USDJPY": {
+      "trades": 2358,
+      "sharpe": -0.89,
+      "win_rate": 0.497,
+      "profit_factor": 0.93,
+      "expectancy": -0.0078
+    }
+  },
+  "rejection": "The original USDJPY positive result (Sharpe 0.44) was caused by the execution model error: JPY spread was effectively 0.02 pips instead of the actual 0.6 pips. After correcting, all symbols are negative. Mean reversion from ATR displacement does not produce edge.",
+  "rejection_class": "EXECUTION MODEL ERROR / INSUFFICIENT EDGE",
+  "next_hypothesis": "Need fundamentally different mechanism"
+}

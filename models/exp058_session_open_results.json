@@ -1,0 +1,44 @@
+{
+  "experiment_id": "EXP-058",
+  "hypothesis": "Session open momentum persistence (London and NY) produces intraday directional continuation",
+  "market": "FX",
+  "symbols": ["EURUSD", "GBPUSD", "USDJPY"],
+  "timeframe": "1H",
+  "data_period": "2022-01-01 to 2024-12-31",
+  "features": [
+    "London open impulse (07:00-08:00 UTC close vs open)",
+    "NY open impulse (13:00-14:00 UTC close vs open)"
+  ],
+  "entry": "After 2-bar impulse measured in direction of close vs open, enter at next open",
+  "exit": "2 hours after entry",
+  "costs": "0.6 pip spread + 0.3 pip slippage (JPY: spread=0.006, slippage=0.003)",
+  "validation": "Walk-forward (6 periods), 3 FX pairs",
+  "result": {
+    "EURUSD": {
+      "trades": 1435,
+      "sharpe": -2.30,
+      "win_rate": 0.399,
+      "profit_factor": 0.71,
+      "expectancy": -0.0002,
+      "walk_forward_avg": -2.60
+    },
+    "GBPUSD": {
+      "trades": 1433,
+      "sharpe": -2.04,
+      "win_rate": 0.394,
+      "profit_factor": 0.73,
+      "expectancy": -0.0002,
+      "walk_forward_avg": -2.38
+    },
+    "USDJPY": {
+      "trades": 1436,
+      "sharpe": -1.81,
+      "win_rate": 0.415,
+      "profit_factor": 0.74,
+      "expectancy": -0.0244,
+      "walk_forward_avg": -1.85
+    }
+  },
+  "rejection": "All 3 symbols strongly negative. All walk-forward periods negative for EURUSD and GBPUSD. USDJPY mixed but overall negative. Session open momentum does not persist.",
+  "rejection_class": "INSUFFICIENT EDGE"
+}

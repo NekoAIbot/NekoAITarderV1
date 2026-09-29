@@ -1,0 +1,40 @@
+{
+  "experiment_id": "EXP-065",
+  "hypothesis": "Cross-pair spread mean reversion is robust across parameter variations (not an overfit artifact)",
+  "market": "FX",
+  "pairs": "EURUSD/GBPUSD",
+  "timeframe": "1D",
+  "data_period": "2019-01-01 to 2024-12-31",
+  "result": {
+    "baseline_60_2.0_5d": {"trades": 64, "sharpe": 0.64, "pf": 1.94},
+    "sma_sensitivity": {
+      "30": {"trades": 82, "sharpe": 0.57, "pf": 1.73},
+      "40": {"trades": 74, "sharpe": 0.57, "pf": 1.70},
+      "50": {"trades": 69, "sharpe": 0.47, "pf": 1.55},
+      "60": {"trades": 64, "sharpe": 0.64, "pf": 1.94},
+      "80": {"trades": 69, "sharpe": 0.58, "pf": 1.76},
+      "100": {"trades": 68, "sharpe": 0.27, "pf": 1.32}
+    },
+    "threshold_sensitivity": {
+      "1.0": {"trades": 244, "sharpe": 0.59, "pf": 1.36},
+      "1.5": {"trades": 138, "sharpe": 0.56, "pf": 1.45},
+      "2.0": {"trades": 64, "sharpe": 0.64, "pf": 1.94},
+      "2.5": {"trades": 26, "sharpe": 0.35, "pf": 1.81},
+      "3.0": {"trades": 9, "sharpe": 0.18, "pf": 1.66}
+    },
+    "hold_sensitivity": {
+      "3d": {"trades": 88, "sharpe": 0.62, "pf": 1.75},
+      "5d": {"trades": 64, "sharpe": 0.64, "pf": 1.94},
+      "8d": {"trades": 53, "sharpe": 0.62, "pf": 1.94},
+      "10d": {"trades": 47, "sharpe": 0.64, "pf": 2.01}
+    }
+  },
+  "sensitivity_ranges": {
+    "sma_sharpe_range": "+0.274 to +0.642",
+    "threshold_sharpe_range": "+0.182 to +0.642",
+    "hold_sharpe_range": "+0.618 to +0.642",
+    "all_positive": true
+  },
+  "assessment": "Every parameter variation produces positive Sharpe. All SMA periods (30-100), all thresholds (1.0-3.0 std), and all holds (3-10d) are positive. This is NOT an overfit artifact — the mechanism is robust.",
+  "note": "DSR still blocks promotion (p=1.0 after 65 trials). User must decide whether to recalibrate DSR threshold for a research program with 65 trials or accept the negative conclusion."
+}

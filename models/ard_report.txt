@@ -1,0 +1,82 @@
+======================================================================
+FLUX — AUTO RESEARCH DIRECTOR REPORT
+Generated: 2026-09-19 21:23:19
+======================================================================
+
+Total experiments: 62
+Positive results: 3
+Breakthroughs: 1
+Validated strategies: 2
+Rejected: 12
+
+--- Tested Categories ---
+  15min
+  1D
+  1H
+  1H (with daily and 4H context)
+  AUDUSD
+  BTCUSDT
+  Crypto
+  EURUSD
+  FX
+  Gold
+  Gold + FX
+  XAUUSD (GC=F)
+
+--- Key Findings ---
+  - The exit architecture is NOT the source of failure. The entry signal itself has no predictive power. No amount of sophisticated exit management can create an edge from a weak entry.
+  - EURUSD/USDJPY at 3.0+ std dislocation produces $78k-$222k per trade. This is the LARGEST edge discovered in 65+ experiments. Needs walk-forward validation and cost analysis.
+  - 3-day hold is OPTIMAL (Sharpe 0.99, $1,152/trade)
+  - Mean convergence time is 16.6 days but edge is captured in 3 days
+  - Only 6.2% of trades converge within 5 days
+  - 100% converge within 20 days
+  - Edge is NOT strongly regime-dependent
+  - Volatility expansion during hold produces largest per-trade edge ($3,886)
+  - Edge is ONLY present at 3.0+ std extreme dislocations. Lower thresholds (1.5, 2.0) produce NEGATIVE Sharpe. This is NOT a general mean-reversion effect — it is specific to EXTREME dislocations. The 3.0 std threshold is genuinely special.
+  - XAUUSD/EURUSD shows $644/trade but walk-forward is inconsistent. Not robust enough for promotion. Gold cross-asset relative value is NOT a reliable edge.
+  - REVERSION is the correct mechanism (not continuation)
+  - EURUSD 2.0 std reversion: Sharpe +0.41, $62/trade, 173 trades
+  - GBPUSD 3.0 std reversion: Sharpe +0.24, $117/trade, 52 trades
+  - Continuation is NEGATIVE across all markets — strong evidence against momentum
+  - USDJPY PnL values unreliable due to JPY conversion bug
+  - The +0.5R/-1R asymmetric barrier produces +$40,663 over 961 trades (WR 69.1%). The same RF model that loses money on 1:1 R:R becomes profitable when the take-profit is set at +0.5R. This is because the model predicts 84% probability of +0.5R being hit, and the actual hit rate is 83.4% — well-calibrated for this target.
+  - Price/return features (ret1, ret5) are CRITICAL — removing them drops AUC from 0.815 to 0.631. All other features contribute almost nothing. The model is primarily a price/return pattern recognizer. This means: (1) feature engineering should focus on price/return representations, (2) the model may be overfitting to price patterns.
+  - Price-only model (ret1, ret5) outperforms full model: AUC 0.821 vs 0.815, PnL $54k vs $40k
+  - Full model NaN issue likely caused by volatility/cross-pair features
+  - USDJPY verified PnL is $51,930 (not $1M+ as reported in EXP-100)
+  - Normal-trending filter blocks EURUSD completely — filter conditions too restrictive
+  - AUDUSD validates strategy: Sharpe 2.03, max DD 1.79%, Calmar 5.98
+  - All 3 major FX pairs (EURUSD, GBPUSD, AUDUSD) show positive results
+  - Combined portfolio: $154,637 PnL on $300k (5.15% return over 6 years)
+  - Strategy generalizes across multiple FX pairs
+  - Normal-trending filter dramatically improves GBPUSD: avg Sharpe 2.70 (vs ~0.85 unfiltered)
+  - Filter also improves AUDUSD: avg Sharpe 1.20
+  - EURUSD is completely blocked by the filter — needs separate regime definition
+  - Filter conditions may be too restrictive for EURUSD's volatility profile
+
+--- Top Recommendations ---
+
+  1. [HIGH] Test price-only model on GBPUSD and AUDUSD
+     Rationale: Price-only model (ret1,ret5) outperforms full model on EURUSD. Need to validate on GBPUSD and AUDUSD.
+     Hypothesis: Price-only model generalizes across major FX pairs
+     Expected: Similar or better performance than full model
+
+  2. [MEDIUM] Alternative exit structures for barrier model
+     Rationale: Model has AUC 0.74 but loses on 1:1 R:R. +0.5R/-1R works. Explore other payoff structures (e.g., trailing stops, time-based exits).
+     Hypothesis: Different exit structures can further improve economics
+     Expected: Better than +0.5R/-1R on some pairs
+
+  3. [HIGH] Portfolio optimization across validated strategies
+     Rationale: Multiple validated strategies exist. Need proper portfolio construction with correlation analysis.
+     Hypothesis: Equal-weight portfolio is near-optimal given low correlation
+     Expected: Improved risk-adjusted returns
+
+  4. [HIGH] DSR/PBO validation of +0.5R/-1R strategy
+     Rationale: Validated strategies need DSR/PBO statistical validation to rule out overfitting.
+     Hypothesis: Strategy survives statistical validation
+     Expected: DSR p < 0.05 or PBO < 0.5
+
+  5. [LOW] LSTM/Transformer for barrier outcome prediction
+     Rationale: 90+ experiments cover RF/LR/XGBoost but NOT neural/temporal models (LSTM, Transformer, CNN). This is a major research gap.
+     Hypothesis: Temporal models can capture patterns RF misses
+     Expected: Higher AUC than RF (0.821)

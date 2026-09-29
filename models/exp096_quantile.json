@@ -1,0 +1,39 @@
+{
+  "experiment_id": "EXP-096",
+  "model": "RandomForestClassifier",
+  "target": "Return bucket (6 classes in R-multiples)",
+  "mean_accuracy": 0.1870967741935484,
+  "random_baseline": 0.1706093189964158,
+  "walk_forward": [
+    {
+      "period": 2,
+      "test_size": 279,
+      "accuracy": 0.13261648745519714,
+      "random_acc": 0.14336917562724014
+    },
+    {
+      "period": 3,
+      "test_size": 279,
+      "accuracy": 0.2078853046594982,
+      "random_acc": 0.17204301075268819
+    },
+    {
+      "period": 4,
+      "test_size": 279,
+      "accuracy": 0.16845878136200718,
+      "random_acc": 0.17562724014336917
+    },
+    {
+      "period": 5,
+      "test_size": 279,
+      "accuracy": 0.21863799283154123,
+      "random_acc": 0.20430107526881722
+    },
+    {
+      "period": 6,
+      "test_size": 279,
+      "accuracy": 0.2078853046594982,
+      "random_acc": 0.15770609318996415
+    }
+  ]
+}

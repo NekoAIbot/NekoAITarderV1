@@ -1,0 +1,43 @@
+{
+  "experiment_id": "EXP-074",
+  "hypothesis": "Large dislocations (3+ std) in economically related FX pairs produce proportionally larger gross edge per trade",
+  "market": "FX",
+  "pairs": ["EURUSD/GBPUSD", "EURUSD/USDJPY", "GBPUSD/USDJPY"],
+  "timeframe": "1D",
+  "data_period": "2019-01-01 to 2024-12-31",
+  "result": {
+    "EURUSD/GBPUSD": {
+      "best_threshold": 2.0,
+      "trades": 64,
+      "sharpe": 0.63,
+      "exp_per_trade": 258.83,
+      "economically_viable": true,
+      "note": "Edge does NOT scale with threshold. 2.0 std is optimal."
+    },
+    "EURUSD/USDJPY": {
+      "best_threshold": 3.0,
+      "trades": 12,
+      "sharpe": 0.63,
+      "exp_per_trade": 78324.92,
+      "economically_viable": true,
+      "note": "EXTREME edge at 3+ std. 3.5 std: 3 trades, 100% WR, $221,976/trade. VERY PROMISING but low trade count."
+    },
+    "GBPUSD/USDJPY": {
+      "best_threshold": 2.0,
+      "trades": 80,
+      "sharpe": 0.56,
+      "exp_per_trade": -15474.69,
+      "economically_viable": false,
+      "note": "Negative expectancy at most thresholds"
+    }
+  },
+  "key_finding": "EURUSD/USDJPY at 3.0+ std dislocation produces $78k-$222k per trade. This is the LARGEST edge discovered in 65+ experiments. Needs walk-forward validation and cost analysis.",
+  "status": "PROMISING_LEAD",
+  "next_steps": [
+    "Walk-forward validation of EURUSD/USDJPY 3.0 std",
+    "Cost sensitivity analysis",
+    "Placebo tests",
+    "Time-to-mean-reversion analysis",
+    "Asymmetry analysis"
+  ]
+}

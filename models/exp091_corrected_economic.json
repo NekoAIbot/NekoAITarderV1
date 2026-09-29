@@ -1,0 +1,74 @@
+{
+  "experiment_id": "EXP-091",
+  "bug_found": "EXP-089 used actual outcome for trade direction (lookahead bias)",
+  "corrected_results": [
+    {
+      "n_trades": 79,
+      "total_pnl": 3562.2857142868284,
+      "mean_pnl": 45.09222423147884,
+      "win_rate": 0.5316455696202531,
+      "profit_factor": 1.1921523903462101,
+      "mean_pred_prob": 0.7234313674313214,
+      "mean_actual_outcome": 0.7468354430379747,
+      "net_expectancy_per_trade": 45.09222423147884,
+      "period": 2,
+      "test_size": 187
+    },
+    {
+      "n_trades": 76,
+      "total_pnl": -6453.78571428452,
+      "mean_pnl": -84.91823308269105,
+      "win_rate": 0.42105263157894735,
+      "profit_factor": 0.6351908976388668,
+      "mean_pred_prob": 0.7185008622016789,
+      "mean_actual_outcome": 0.7105263157894737,
+      "net_expectancy_per_trade": -84.91823308269105,
+      "period": 3,
+      "test_size": 169
+    },
+    {
+      "n_trades": 66,
+      "total_pnl": -10318.57142857041,
+      "mean_pnl": -156.34199134197593,
+      "win_rate": 0.45454545454545453,
+      "profit_factor": 0.6205440986806287,
+      "mean_pred_prob": 0.7413164945668521,
+      "mean_actual_outcome": 0.6515151515151515,
+      "net_expectancy_per_trade": -156.34199134197593,
+      "period": 4,
+      "test_size": 166
+    },
+    {
+      "n_trades": 84,
+      "total_pnl": -4510.49999999873,
+      "mean_pnl": -53.696428571413456,
+      "win_rate": 0.44047619047619047,
+      "profit_factor": 0.8075895292042569,
+      "mean_pred_prob": 0.6964716298009496,
+      "mean_actual_outcome": 0.6309523809523809,
+      "net_expectancy_per_trade": -53.696428571413456,
+      "period": 5,
+      "test_size": 182
+    },
+    {
+      "n_trades": 81,
+      "total_pnl": 2060.928571429854,
+      "mean_pnl": 25.44356261024511,
+      "win_rate": 0.5555555555555556,
+      "profit_factor": 1.1662020022811916,
+      "mean_pred_prob": 0.6808805719915086,
+      "mean_actual_outcome": 0.6666666666666666,
+      "net_expectancy_per_trade": 25.44356261024511,
+      "period": 6,
+      "test_size": 167
+    }
+  ],
+  "summary": {
+    "total_trades": 386,
+    "total_pnl": -15659.64285713698,
+    "mean_pnl_per_trade": -40.56902294595073,
+    "mean_win_rate": 0.48065508035528026,
+    "mean_pred_prob": 0.7121201851984621,
+    "mean_actual_outcome": 0.6812991915923294
+  }
+}

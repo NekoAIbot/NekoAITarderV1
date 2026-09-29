@@ -1,0 +1,64 @@
+{
+  "experiment_id": "EXP-110",
+  "total_trades": 1104,
+  "winners": 771,
+  "losers": 333,
+  "feature_comparison": {
+    "pred_prob": {
+      "winners": 0.8497548018047633,
+      "losers": 0.8547408535339018
+    },
+    "ret1": {
+      "winners": -0.0015343385326235302,
+      "losers": -0.0014327734501000404
+    },
+    "ret5": {
+      "winners": -0.001939259894434281,
+      "losers": -0.001663763803721057
+    }
+  },
+  "threshold_analysis": [
+    {
+      "threshold": 0.55,
+      "n_trades": 1104,
+      "win_rate": 0.6983695652173914,
+      "avg_pnl": 49.05745341616339,
+      "total_pnl": 54159.42857144438
+    },
+    {
+      "threshold": 0.6,
+      "n_trades": 1077,
+      "win_rate": 0.6963788300835655,
+      "avg_pnl": 47.17591855685209,
+      "total_pnl": 50808.4642857297
+    },
+    {
+      "threshold": 0.65,
+      "n_trades": 1038,
+      "win_rate": 0.6965317919075145,
+      "avg_pnl": 45.94835535371643,
+      "total_pnl": 47694.392857157654
+    },
+    {
+      "threshold": 0.7,
+      "n_trades": 972,
+      "win_rate": 0.6944444444444444,
+      "avg_pnl": 45.43408289243052,
+      "total_pnl": 44161.92857144246
+    },
+    {
+      "threshold": 0.75,
+      "n_trades": 872,
+      "win_rate": 0.694954128440367,
+      "avg_pnl": 45.31393348625269,
+      "total_pnl": 39513.75000001234
+    },
+    {
+      "threshold": 0.8,
+      "n_trades": 715,
+      "win_rate": 0.6853146853146853,
+      "avg_pnl": 37.61568431569839,
+      "total_pnl": 26895.214285724345
+    }
+  ]
+}

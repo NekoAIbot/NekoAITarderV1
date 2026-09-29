@@ -1,0 +1,42 @@
+{
+  "experiment_id": "EXP-059",
+  "hypothesis": "NY close reversal (end-of-day position squaring) produces reversal opportunity",
+  "market": "FX",
+  "symbols": ["EURUSD", "GBPUSD", "USDJPY"],
+  "timeframe": "1H",
+  "data_period": "2022-01-01 to 2024-12-31",
+  "features": [
+    "NY session high/low (13:00-16:00 UTC)",
+    "Distance from NY extremes in final hour"
+  ],
+  "entry": "Near NY high (sell) or low (buy) in final hour, enter at next open",
+  "exit": "2 bars after entry",
+  "costs": "0.6 pip spread + 0.3 pip slippage (JPY: spread=0.006, slippage=0.003)",
+  "result": {
+    "EURUSD": {
+      "trades": 645,
+      "sharpe": -0.87,
+      "win_rate": 0.406,
+      "profit_factor": 0.80,
+      "expectancy": -0.00005,
+      "walk_forward_avg": -1.11
+    },
+    "GBPUSD": {
+      "trades": 622,
+      "sharpe": -0.38,
+      "win_rate": 0.489,
+      "profit_factor": 0.91,
+      "expectancy": -0.00002,
+      "walk_forward_avg": -0.56
+    },
+    "USDJPY": {
+      "trades": 634,
+      "sharpe": 1.16,
+      "win_rate": 0.546,
+      "profit_factor": 1.30,
+      "expectancy": 0.0106,
+      "walk_forward_avg": 1.12
+    }
+  },
+  "status": "PENDING_VALIDATION — USDJPY shows positive result but needs DSR/PBO and cost sensitivity validation"
+}

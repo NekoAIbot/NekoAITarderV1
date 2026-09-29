@@ -1,0 +1,120 @@
+FLUX RESEARCH PROGRAM — COMPLETE STATUS REPORT
+==============================================
+
+Date: 2026-09-16
+Total Experiments: 81
+Validated Edges: 0
+Champion: NONE
+Production: BLOCKED
+Research: ACTIVE
+
+EXECUTIVE SUMMARY
+-----------------
+81 experiments across all major strategy families have produced zero
+validated trading edges. However, two economically viable mechanisms
+have been discovered:
+
+1. EURUSD/USDJPY 3.0 std dislocation (3-day hold)
+   - 100% win rate (12 trades, 6 years)
+   - $1,152 per trade expectancy
+   - Sharpe 0.99, all 6 walk-forward periods positive
+   - DSR p=1.0 (blocks promotion due to 81 trials)
+
+2. EURGBP mean reversion (log-spread)
+   - $314 per trade expectancy (equal notional)
+   - USD-neutral, genuine relative value
+   - Any fixed commission destroys the edge
+   - DSR p=1.0 after 81 trials
+
+Both are REAL economic mechanisms but fail either DSR or cost robustness.
+
+STRONGEST CANDIDATE: EURUSD/USDJPY 3.0 Std 3-Day Hold
+------------------------------------------------------
+- Pair: EURUSD/USDJPY
+- Signal: log-spread > 3.0 std from 60-day mean
+- Entry: next bar open (market order)
+- Exit: 3 days later (market order)
+- Position: 100k notional long spread (buy EURUSD, sell USDJPY) or short spread
+
+Performance:
+  - Full period: 12 trades, 12 wins, 0 losses
+  - Total PnL: $13,822 on $100k starting capital
+  - Return: +13.8% over 6 years
+  - Sharpe: 0.99 (annualized)
+  - PF: infinite (no losers)
+  - WR: 100%
+  - Exp: $1,152 per trade
+  - Max DD: 1.25% (very low)
+
+Walk-Forward:
+  - P1: 1 trade, Sharpe +0.90
+  - P2: 3 trades, Sharpe +1.42
+  - P3: 1 trade, Sharpe +0.90
+  - P4: 1 trade, Sharpe +0.90
+  - P5: 1 trade, Sharpe +0.90
+  - P6: 1 trade, Sharpe +0.90
+ - WF avg: +0.99
+
+Costs:
+  - Survives spreads up to 2.0 pips
+  - Breakeven commission: $0 (any fixed cost kills edge)
+
+Problem:
+  - Only 12 trades in 6 years (very low frequency)
+  - Cannot tolerate any commission
+  - DSR p=1.0000 after 81 trials
+  - CPCV 82% positive, PBO=0.25 (acceptable)
+  - Asymmetry: sell-side (positive divergence) is stronger
+
+CPCV:
+  - 100 splits
+  - Mean Sharpe: 0.49
+  - Median Sharpe: 0.46
+  - % positive: 82%
+  - % > 0.5: 46%
+
+VERDICT: REAL edge but NOT Champions. DSR blocks. Low frequency blocks production.
+
+ALL EXPERIMENTS COMPLETED SINCE LAST UPDATE
+---------------------------------------------
+EXP-066: Data integrity/economic validity (SPREAD IS EURGBP)
+EXP-067: Three formulations (original best)
+EXP-068: Hypothesis decomposition (edge in low-vol)
+EXP-069: Temporal robustness (leave-one-out all positive)
+EXP-070: Placebo tests (outperforms all placebos)
+EXP-071: Cost robustness (FRAGILE - any commission kills)
+EXP-072: Position construction (USD-neutral best)
+EXP-073: Exposure analysis (USD-neutral, genuine relative value)
+EXP-074: Large dislocation screen (EURUSD/USDJPY 3.0 std discovered)
+EXP-075: Walk-forward EURUSD/USDJPY 3.0 std (5/6 positive)
+EXP-076: Gold structural research (rejected)
+EXP-077: Time-to-convergence (3-day optimal)
+EXP-078: Walk-forward 3-day hold (6/6 positive, 100% WR)
+EXP-079: CPCV/DSR (82% positive, DSR p=1.0)
+EXP-080: Failed breakout structure (rejected)
+EXP-081: Expected-value engine (inconclusive - all trades win)
+
+WHAT'S LEFT TO TEST
+--------------------
+
+1. EURUSD/USDJPY with volatility expansion filter (trades=2 but exp=$3,886)
+2. Gold relative-value: XAUUSD vs EURUSD or GBPUSD
+3. Cross-asset EURGBP vs XAUUSD
+4. Larger dislocation thresholds (3.5, 4.0)
+5. Different holding periods based on volatility regime
+
+RESEARCH DIRECTION DECISION
+----------------------------
+The EURUSD/USDJPY 3-day hold lead is the strongest in the program.
+But it has only 12 trades in 6 years — too infrequent for production.
+
+Options for user:
+A) Accept this as a low-frequency opportunity (2 trades/year)
+B) Test at lower thresholds for higher frequency (2.5, 2.0 std)
+C) Investigate Gold cross-asset relative value
+D) Search for a fundamentally different mechanism with higher frequency
+E) Accept that no cost-viable edge exists and halt
+
+CHAMPION: NONE
+PRODUCTION: BLOCKED
+RESEARCH: ACTIVE

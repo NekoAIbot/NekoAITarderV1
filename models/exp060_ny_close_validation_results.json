@@ -1,0 +1,25 @@
+{
+  "experiment_id": "EXP-060",
+  "hypothesis": "NY close reversal produces statistically significant edge in USDJPY",
+  "market": "FX",
+  "symbols": ["USDJPY"],
+  "timeframe": "1H",
+  "data_period": "2022-01-01 to 2024-12-31",
+  "validation": {
+    "DSR": -134.56,
+    "DSR_p": 1.0,
+    "PBO": 0.93,
+    "bootstrap_p": 0.024,
+    "cost_sensitivity": {
+      "0.5_pips": 1.38,
+      "0.6_pips": 1.16,
+      "0.7_pips": 0.94,
+      "1.0_pips": 0.28,
+      "1.5_pips": -0.82
+    },
+    "long_trades": 1,
+    "short_trades": 25
+  },
+  "rejection": "DSR p=1.0000 and PBO=0.93 confirm no statistically significant edge. Cost sensitivity is poor: Sharpe drops to 0.28 at 1.0 pip spread. Long/short breakdown is extremely imbalanced (1 long vs 25 short trades), suggesting the result is an artifact of short-side behavior rather than a general reversal mechanism. The bootstrap p=0.024 is misleading because it doesn't account for multiple testing across 60 experiments.",
+  "rejection_class": "STATISTICAL WEAKNESS / OVERFITTING"
+}

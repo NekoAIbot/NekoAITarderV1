@@ -1,0 +1,16 @@
+{
+  "experiment_id": "EXP-080",
+  "hypothesis": "Failed breakouts create asymmetric reversal opportunities",
+  "market": "FX",
+  "symbols": ["EURUSD", "GBPUSD", "USDJPY"],
+  "timeframe": "1D",
+  "data_period": "2019-01-01 to 2024-12-31",
+  "result": {
+    "EURUSD": {"trades": 166, "sharpe": -0.33, "exp": -57.51, "wf_avg": -0.27},
+    "GBPUSD": {"trades": 162, "sharpe": -0.49, "exp": -126.77, "wf_avg": -0.38},
+    "USDJPY": {"trades": 151, "sharpe": -0.04, "exp": 6595.36, "wf_avg": 0.04, "note": "PnL values unreliable due to JPY conversion bug"}
+  },
+  "verdict": "REJECTED — Failed breakouts do not create viable edge. EURUSD and GBPUSD negative. USDJPY mixed but unreliable due to PnL calculation bug.",
+  "status": "REJECTED",
+  "next_steps": "Continue with expected-value modeling (Phase 13)"
+}

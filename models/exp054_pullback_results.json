@@ -1,0 +1,41 @@
+{
+  "experiment_id": "EXP-054",
+  "hypothesis": "Trend-continuation pullbacks create asymmetric opportunities within sustained trends",
+  "market": "FX",
+  "symbols": ["EURUSD", "GBPUSD", "USDJPY"],
+  "timeframe": "1D",
+  "data_period": "2019-01-01 to 2024-12-31",
+  "features": [
+    "Trend: close vs 20-SMA",
+    "Pullback: close < 10-SMA (uptrend) or > 10-SMA (downtrend)",
+    "Confirmation: close > prev close (uptrend) or < prev close (downtrend)"
+  ],
+  "entry": "All 3 conditions met, enter at next open",
+  "exit": "5 days after entry",
+  "costs": "0.6 pip spread + 0.3 pip slippage (JPY: spread=0.006, slippage=0.003)",
+  "result": {
+    "EURUSD": {
+      "trades": 74,
+      "sharpe": 0.009,
+      "win_rate": 0.527,
+      "profit_factor": 1.007,
+      "expectancy": 0.000027
+    },
+    "GBPUSD": {
+      "trades": 82,
+      "sharpe": 0.12,
+      "win_rate": 0.500,
+      "profit_factor": 1.10,
+      "expectancy": 0.0005
+    },
+    "USDJPY": {
+      "trades": 63,
+      "sharpe": 0.32,
+      "win_rate": 0.571,
+      "profit_factor": 1.38,
+      "expectancy": 0.157
+    }
+  },
+  "note": "All 3 symbols positive, but Sharpe ratios are very low. Need DSR/PBO and walk-forward validation.",
+  "status": "PENDING_VALIDATION"
+}
