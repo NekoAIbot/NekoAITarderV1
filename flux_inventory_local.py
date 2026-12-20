@@ -3,6 +3,8 @@ import hashlib,json,zipfile,re,subprocess,csv,datetime as dt
 import numpy as np,pyarrow as pa,pyarrow.parquet as pq,pyarrow.compute as pc
 tracked=set(subprocess.check_output(['git','ls-files'],text=True).splitlines())
 files=[];seen={}
+if P('FLUX_DATASET_MANIFEST.json').exists():
+ raise SystemExit('Existing recovery snapshot preserved. Use flux_transfer.py --scope inventory for verification.')
 def stat(d,a,step):
  if not len(a):return
  diff=np.diff(a,prepend=d.get('last',a[0]))

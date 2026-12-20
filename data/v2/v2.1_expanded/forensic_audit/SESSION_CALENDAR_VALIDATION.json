@@ -1,0 +1,40 @@
+{
+  "verification_version": "FLUX_V2.1_POST_REMEDIATION_VERIFY_1.0",
+  "verified_utc": "2026-11-26T19:35:00+00:00",
+  "read_only_verification": true,
+  "script_executed": "run_post_remediation_verify.py (Section 2)",
+  "total_calendar_cases": 23,
+  "matched_cases": 20,
+  "mismatched_cases": 3,
+  "calendar_validation_cases": [
+    {"case_id": "christmas_weekday_fx_d1", "symbol": "EURUSD", "tf": "D1", "prev_utc": "2012-12-24T00:00:00+00:00", "next_utc": "2012-12-26T00:00:00+00:00", "expected_scheduled_closure": true, "actual_scheduled_closure": true, "match": true},
+    {"case_id": "christmas_observed_mon_d1", "symbol": "XAUUSD", "tf": "D1", "prev_utc": "2022-12-23T00:00:00+00:00", "next_utc": "2022-12-27T00:00:00+00:00", "expected_scheduled_closure": true, "actual_scheduled_closure": true, "match": true},
+    {"case_id": "christmas_h4_eve_open", "symbol": "XAUUSD", "tf": "H4", "prev_utc": "2018-12-24T16:00:00+00:00", "next_utc": "2018-12-26T04:00:00+00:00", "expected_scheduled_closure": true, "actual_scheduled_closure": true, "match": true},
+    {"case_id": "new_year_weekday_d1", "symbol": "EURUSD", "tf": "D1", "prev_utc": "2014-12-31T00:00:00+00:00", "next_utc": "2015-01-02T00:00:00+00:00", "expected_scheduled_closure": true, "actual_scheduled_closure": true, "match": true},
+    {"case_id": "new_year_observed_mon_d1", "symbol": "XAUUSD", "tf": "D1", "prev_utc": "2022-12-30T00:00:00+00:00", "next_utc": "2023-01-03T00:00:00+00:00", "expected_scheduled_closure": true, "actual_scheduled_closure": true, "match": true},
+    {"case_id": "good_friday_easter_d1", "symbol": "XAUUSD", "tf": "D1", "prev_utc": "2020-04-09T00:00:00+00:00", "next_utc": "2020-04-13T00:00:00+00:00", "expected_scheduled_closure": true, "actual_scheduled_closure": true, "match": true},
+    {"case_id": "good_friday_easter_h4", "symbol": "EURUSD", "tf": "H4", "prev_utc": "2020-04-10T20:00:00+00:00", "next_utc": "2020-04-13T00:00:00+00:00", "expected_scheduled_closure": true, "actual_scheduled_closure": true, "match": true},
+    {"case_id": "normal_weekend_h4", "symbol": "EURUSD", "tf": "H4", "prev_utc": "2024-06-14T20:00:00+00:00", "next_utc": "2024-06-16T20:00:00+00:00", "expected_scheduled_closure": true, "actual_scheduled_closure": true, "match": true},
+    {"case_id": "pre2000_fx_sun_thu_d1_conv", "symbol": "EURUSD", "tf": "D1", "prev_utc": "1995-05-11T00:00:00+00:00", "next_utc": "1995-05-14T00:00:00+00:00", "expected_scheduled_closure": true, "actual_scheduled_closure": true, "match": true},
+    {"case_id": "post2000_fx_missing_fri_d1", "symbol": "EURUSD", "tf": "D1", "prev_utc": "2024-05-09T00:00:00+00:00", "next_utc": "2024-05-12T00:00:00+00:00", "expected_scheduled_closure": false, "actual_scheduled_closure": false, "match": true},
+    {"case_id": "us_jul4_xauusd_d1", "symbol": "XAUUSD", "tf": "D1", "prev_utc": "2017-07-03T00:00:00+00:00", "next_utc": "2017-07-05T00:00:00+00:00", "expected_scheduled_closure": true, "actual_scheduled_closure": true, "match": true},
+    {"case_id": "us_jul4_eurusd_d1_not_closed", "symbol": "EURUSD", "tf": "D1", "prev_utc": "2017-07-03T00:00:00+00:00", "next_utc": "2017-07-05T00:00:00+00:00", "expected_scheduled_closure": false, "actual_scheduled_closure": false, "match": true},
+    {"case_id": "us_thanksgiving_xauusd_d1", "symbol": "XAUUSD", "tf": "D1", "prev_utc": "2024-11-27T00:00:00+00:00", "next_utc": "2024-11-29T00:00:00+00:00", "expected_scheduled_closure": true, "actual_scheduled_closure": true, "match": true},
+    {"case_id": "us_thanksgiving_eurusd_d1", "symbol": "EURUSD", "tf": "D1", "prev_utc": "2024-11-27T00:00:00+00:00", "next_utc": "2024-11-29T00:00:00+00:00", "expected_scheduled_closure": false, "actual_scheduled_closure": false, "match": true},
+    {"case_id": "juneteenth_2022_vs_2019_xau", "symbol": "XAUUSD", "tf": "D1", "prev_utc": "2022-06-17T00:00:00+00:00", "next_utc": "2022-06-21T00:00:00+00:00", "expected_scheduled_closure": true, "actual_scheduled_closure": true, "match": true},
+    {"case_id": "juneteenth_2019_xau_flagged", "symbol": "XAUUSD", "tf": "D1", "prev_utc": "2019-06-18T00:00:00+00:00", "next_utc": "2019-06-20T00:00:00+00:00", "expected_scheduled_closure": false, "actual_scheduled_closure": false, "match": true},
+    {"case_id": "shortened_hol_eve_xau_h1", "symbol": "XAUUSD", "tf": "H1", "prev_utc": "2024-12-24T17:00:00+00:00", "next_utc": "2024-12-26T00:00:00+00:00", "expected_scheduled_closure": true, "actual_scheduled_closure": true, "match": true},
+    {"case_id": "genuine_intraday_outage_h4", "symbol": "XAUUSD", "tf": "H4", "prev_utc": "2017-06-26T08:00:00+00:00", "next_utc": "2017-06-27T08:00:00+00:00", "expected_scheduled_closure": false, "actual_scheduled_closure": false, "match": true},
+    {"case_id": "genuine_missing_session_eur", "symbol": "EURUSD", "tf": "D1", "prev_utc": "2013-02-28T00:00:00+00:00", "next_utc": "2013-03-03T00:00:00+00:00", "expected_scheduled_closure": false, "actual_scheduled_closure": false, "match": true},
+    {"case_id": "adv_gap_day_before_jul4_xau_d1", "symbol": "XAUUSD", "tf": "D1", "prev_utc": "2024-07-02T00:00:00+00:00", "next_utc": "2024-07-05T00:00:00+00:00", "expected_scheduled_closure": false, "actual_scheduled_closure": false, "match": true},
+    {"case_id": "adv_gap_morning_jul5_xau_h1", "symbol": "XAUUSD", "tf": "H1", "prev_utc": "2024-07-04T23:00:00+00:00", "next_utc": "2024-07-05T07:00:00+00:00", "expected_scheduled_closure": false, "actual_scheduled_closure": true, "match": false, "reason": "_in_closed_session treats hr < 8 on day after eve_reopen_hols (Jul 5) as closed"},
+    {"case_id": "adv_gap_morning_dec26_eur_h1", "symbol": "EURUSD", "tf": "H1", "prev_utc": "2024-12-26T00:00:00+00:00", "next_utc": "2024-12-26T07:00:00+00:00", "expected_scheduled_closure": false, "actual_scheduled_closure": true, "match": false, "reason": "_in_closed_session treats hr < 8 on Dec 26 as closed even when outage begins at 00:00Z"},
+    {"case_id": "adv_gap_thanksgiving_all_day_xau_h1", "symbol": "XAUUSD", "tf": "H1", "prev_utc": "2024-11-28T00:00:00+00:00", "next_utc": "2024-11-28T16:00:00+00:00", "expected_scheduled_closure": false, "actual_scheduled_closure": true, "match": false, "reason": "Full 24h day of XAUUSD US holidays marked closed in _in_closed_session instead of US afternoon early close window (>=17:00Z)"}
+  ],
+  "isolated_flat_bar_and_bridge_checks": {
+    "eurusd_d1_2006_12_31": {"is_eligible": false, "next_bar_is_discontinuity": false},
+    "isolated_flat_tick_cannot_bridge_real_outage_dec22_to_dec26": {"elig": [true, false, true], "disc": [false, true, true], "real_gap_preserved": true},
+    "dynamic_flat_m1_vol5": {"status": "PASSED"},
+    "dynamic_flat_m1_vol1": {"status": "FAILED"}
+  }
+}

@@ -35,3 +35,14 @@ Thumbs.db
 
 # Large/local datasets
 data/raw/
+
+# Local recovery originals and restricted market assets
+/FLUX_DATASET_MANIFEST.json
+/FLUX_V2_1_COLAB_PREFIT_VERIFICATION_REPORT.md
+/scripts/v2/acquire_multi_asset.py
+/scratch/probe_results.json
+/data/v2/**/*.parquet
+/data/v2/**/*.json
+/models/v1/*.joblib
+/research/v2/colab_bundle/
+/Microsoft/Windows/PowerShell/ModuleAnalysisCache

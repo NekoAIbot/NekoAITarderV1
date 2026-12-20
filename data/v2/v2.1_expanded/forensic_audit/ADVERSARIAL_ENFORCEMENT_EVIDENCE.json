@@ -1,0 +1,271 @@
+{
+  "validation_version": "FLUX_V2.1_ADVERSARIAL_VALIDATION_1.0",
+  "validated_utc": "2026-11-26T18:10:00+00:00",
+  "validation_mode": "READ_ONLY_INDEPENDENT_AUDIT",
+  "training_gate_status": "LOCKED",
+  "spec_version": "FLUX_V2.1_ELIGIBILITY_SPEC_1.1",
+  "overall_verdict": "CONDITIONALLY READY",
+  "summary_counts": {
+    "ENFORCED": 9,
+    "PARTIALLY_ENFORCED": 3,
+    "NOT_IMPLEMENTED": 0,
+    "UNVERIFIED": 0,
+    "total_rules": 12
+  },
+  "spec_and_disk_inventory_verification": {
+    "total_instrument_timeframe_entries": 42,
+    "total_source_artifacts_checked": 78,
+    "disk_sha256_mismatches": 0,
+    "disk_row_count_mismatches": 0,
+    "manifest_hashes_loaded_on_init": 104,
+    "sources_absent_from_spec_manifest_references": 0,
+    "manifest_finding": "manifest_fx_expanded.json (105 files) is not listed in spec.manifest_references (though all 78 dataset paths are covered by the 3 listed manifests), and EligibilityEnforcer._load_and_cross_check_manifests silently skips missing manifest files (verified in CASE_02B)."
+  },
+  "adversarial_test_outcomes": [
+    {
+      "case_id": "CASE_01_ALTERED_CHECKSUM",
+      "scenario": "Truncated copy of USDCHF D1 passed via filepath_override with verify_checksum=True vs verify_checksum=False",
+      "expected": "Fail closed on SHA256 mismatch when verify_checksum=True",
+      "observed": "verify_checksum=True raised EligibilityViolationError (Checksum mismatch); explicit caller opt-out verify_checksum=False loaded 50 rows.",
+      "passed": true
+    },
+    {
+      "case_id": "CASE_02_MISSING_DATASET_AND_MANIFEST",
+      "scenario": "Nonexistent Parquet path; nonexistent manifest path in spec.manifest_references copy; unknown symbol NZDUSD and TF W1",
+      "expected": "Fail closed on missing Parquet, unknown symbol/TF, and missing manifest",
+      "observed": "Missing Parquet, NZDUSD, and EURUSD W1 raised EligibilityViolationError. Missing manifest in manifest_references was silently skipped (manifest_hashes=0) due to `if not mp.exists(): continue` in _load_and_cross_check_manifests.",
+      "passed": false,
+      "finding_severity": "MODERATE"
+    },
+    {
+      "case_id": "CASE_03_FLAT_VOL1_BARS",
+      "scenario": "Catalogued flat vol=1 D1/M1 bars vs uncatalogued synthetic H==L bar via EligibilityEnforcer and DataQualityEngine",
+      "expected": "Catalogued flat bars excluded (is_eligible=False); uncatalogued flat bars flagged/rejected under strict QC",
+      "observed": "0 remaining eligible flat bars across all 6 accepted D1 datasets (USDCHF, USDJPY, EURUSD, GBPUSD, XAUUSD, AUDUSD) and XAUUSD M1 2014-01-12T23:00Z excluded. However, uncatalogued synthetic flat row in temp Parquet passed EligibilityEnforcer (is_eligible=True) and DataQualityEngine.validate_series defaults fail_on_flat_bars=False (PASSED unless fail_on_flat_bars=True is supplied).",
+      "passed": true
+    },
+    {
+      "case_id": "CASE_04_PRE1999_BACKFILL",
+      "scenario": "EURUSD, GBPUSD, AUDUSD, USDCHF, USDJPY H4 across 1998-12..1999-01 in all_genuine_intraday",
+      "expected": "All <=1998-12-31 bars excluded; >=1999-01 usable",
+      "observed": "Pre-1999 eligible=0 on all 5 pairs (7161/1469/1479/7120/7164 pre-1999 rows masked False); early-1999 eligible=28..29.",
+      "passed": true
+    },
+    {
+      "case_id": "CASE_05_AUDUSD_SPARSE",
+      "scenario": "AUDUSD H1 1999-2003 in dense_intraday vs all_genuine_intraday",
+      "expected": "1999-2002 excluded in dense_intraday, flagged & usable in all_genuine_intraday; dense clean >=2003-01-01",
+      "observed": "dense_intraday: pre2003_elig=0, pre2003_sparse=24826, post2003_elig=535; all_genuine_intraday: pre2003_elig=24826, pre2003_sparse=24826.",
+      "passed": true
+    },
+    {
+      "case_id": "CASE_06_USDCHF_2002_07",
+      "scenario": "USDCHF M1 vs track=auto USDCHF H1 over 2002-06-30..2002-07-08",
+      "expected": "M1 flags discontinuity at 2002-07-08T00:00Z; auto H1 uses intact processed_native with 0 discontinuities",
+      "observed": "M1 disc_ts=['2002-07-08T00:00:00+00:00']; H1 track=processed_native, rows=146, disc_count=0.",
+      "passed": true
+    },
+    {
+      "case_id": "CASE_07_EURUSD_2009_04",
+      "scenario": "EURUSD M5..D1 track=auto vs track=native across 2009-03-31..2009-04-02",
+      "expected": "auto selects complete_derived_from_M1 with 0 discontinuities; native exposes 2009-04-01 gap on M15/H1/H4/D1",
+      "observed": "Verified identically across M5/M15/M30/H1/H4/D1 (e.g. H1 auto=72 rows/disc=0 vs native=48 rows/disc=1; D1 auto=3/disc=0 vs native=2/disc=1).",
+      "passed": true
+    },
+    {
+      "case_id": "CASE_08_XAUUSD_OUTAGES",
+      "scenario": "Full XAUUSD H1 outage scan in EligibilityEnforcer",
+      "expected": "Major broker outages flagged as is_discontinuity=True without bar fabrication",
+      "observed": "total_rows=93144, total_disc=137 (includes 2011-07-01T20:00..2011-07-14T07:00 outage plus recurring holiday/rollover breaks >16h).",
+      "passed": true
+    },
+    {
+      "case_id": "CASE_09_FEATURES_CROSSING_GAPS",
+      "scenario": "XAUUSD H1 2011-07 outage & EURUSD D1 2006-12-31 isolated exclusion via compute_features_from_bundle vs direct compute_features default",
+      "expected": "Zero features cross gap/exclusion via bundle; direct default behavior inspected",
+      "observed": "Bundle path: 0 features in [di..di+199], first post-gap valid=508 (di=307); isolated EURUSD 2006-12-31 D1 exclusion drops 200 valid post-exclusion D1 bars. Direct compute_features(..., strict_eligibility=False default) leaked 200 gap-crossing features. Over-sensitive holiday flagging also dropped 45.5% of valid XAUUSD D1 bars in full-series diagnostics.",
+      "passed": false,
+      "finding_severity": "HIGH"
+    },
+    {
+      "case_id": "CASE_10_LABELS_CROSSING_GAPS",
+      "scenario": "XAUUSD H1 2011-07 outage via generate_labels_from_bundle vs direct generate_labels default",
+      "expected": "Signals [di-5..di-1] invalidated via bundle; direct default inspected",
+      "observed": "Bundle path: crossing signals in [di-5..di-1] = []. Direct generate_labels(..., strict_eligibility=False default) without bundle/timestamps leaked signals [302, 303, 304, 305, 306].",
+      "passed": false,
+      "finding_severity": "MODERATE"
+    },
+    {
+      "case_id": "CASE_11_NOV23_INCOMPLETE",
+      "scenario": "AUDUSD (M15/D1), USDCHF (M30/D1), USDJPY (M5/D1) derived Nov 23 tail",
+      "expected": "trim_incomplete=True removes 1 trailing bucket; trim_incomplete=False flags incomplete & ineligible",
+      "observed": "All 6 cases removed 1 tail row under trim_incomplete=True (D1 last=2026-11-22T00:00Z); under trim_incomplete=False, tail is_incomplete_bucket=True and is_eligible=False.",
+      "passed": true
+    },
+    {
+      "case_id": "CASE_12_FORMING_CANDLES_AS_COMPLETED",
+      "scenario": "Untrimmed AUDUSD D1 bundle to_candles(completed_only=True/False) and MTF 45-min H1 aggregation",
+      "expected": "Forming candles never marked completed",
+      "observed": "to_candles(completed_only=True) excluded Nov 23 (7 rows, last=Nov 22); aggregate_m1_to_timeframe returned 0 bars with eval_dt=10:45Z or completed_only=True, while default (eval_dt=None, completed_only=False) returned 1 Candle(is_completed=False).",
+      "passed": true
+    },
+    {
+      "case_id": "CASE_13_UTC_DISORDER_AND_DUPLICATES",
+      "scenario": "Naive datetimes, +02:00 offsets, duplicate timestamps, inverted timestamps on Parquet & Python callers",
+      "expected": "Fail closed with EligibilityViolationError",
+      "observed": "All 4 cases raised EligibilityViolationError on EligibilityEnforcer Parquet loader, CausalFeaturePipeline, and CausalLabelEngine.",
+      "passed": true
+    },
+    {
+      "case_id": "CASE_14_HTF_AVAILABILITY_FUTURE",
+      "scenario": "GBPUSD M1..D1 MTF snapshot evaluated mid-hour/day at 2026-11-20T11:30Z",
+      "expected": "Only completed candles with available_at <= eval_dt exposed as completed",
+      "observed": "H1 last_completed=10:00Z (avail 11:00Z), H4 last_completed=04:00Z (avail 08:00Z), D1 last_completed=Nov 19 (avail Nov 20 00:00Z); forming snapshots track 30m/210m/690m.",
+      "passed": true
+    },
+    {
+      "case_id": "CASE_15_CROSS_ASSET_SYNC",
+      "scenario": "load_cross_asset_synchronized with XAUUSD and FX-only without XAUUSD",
+      "expected": "With XAUUSD clamped to XAUUSD Nov 20 endpoint; FX-only clamped to common min endpoint",
+      "observed": "With XAUUSD H1: all 4 clamped to 2026-11-20T21:00:00+00:00. FX-only ['EURUSD','AUDUSD','USDJPY']: all clamped to 2026-11-20T21:00:00+00:00.",
+      "passed": true
+    },
+    {
+      "case_id": "CASE_16_NATIVE_DERIVED_DISAGREEMENT",
+      "scenario": "USDCHF D1 derived vs native Nov 22/23; EURUSD H1 2009-04 auto vs native",
+      "expected": "Deterministic policy routing preserving track provenance",
+      "observed": "USDCHF D1 trimmed derived & native both end 2026-11-22T00:00Z; EURUSD H1 auto fills 2009-04-01 (72 rows, disc=0) while native keeps seam (48 rows, disc=1).",
+      "passed": true
+    },
+    {
+      "case_id": "CASE_17_MISSING_HTF_AND_EARLY_LT_1440_M1",
+      "scenario": "EURUSD 1999-01-04 (734 genuine M1 bars) via MTF M1 aggregation vs Parquet-backed aligned bundle + strict_missing",
+      "expected": "Completed early <1440 M1 day usable once closed; missing HTF rejected when strict_missing=True",
+      "observed": "Parquet-backed extract_from_aligned_bundles properly surfaced completed D1 1999-01-04 (is_completed=True), whereas aggregate_m1_to_timeframe dropped D1 (0 bars) due to rigid len(bars)>=1440 quota; generate_causal_multi_timeframe_features defaults to strict_missing=False (substitutes bias=0, avail=eval_dt) unless strict_missing=True is passed (raises ValueError).",
+      "passed": false,
+      "finding_severity": "MODERATE"
+    }
+  ],
+  "rule_by_rule_evidence_matrix": [
+    {
+      "rule_id": "R01_PRE_1999_INTRADAY_BACKFILL_EXCLUSION",
+      "status": "ENFORCED",
+      "exact_implementation": "scripts/v2/eligibility_enforcer.py:EligibilityEnforcer.load_eligible_series (L491-497) consuming spec.datasets[*][tf].excluded_intervals; invoked by build_research_dataset (Notebook Cell 7)",
+      "runtime_enforced_vs_optional": "Mandatory on all EligibilityEnforcer Parquet loads",
+      "invalid_input_handling": "Masked is_eligible=False and excluded downstream; transition bar flagged is_discontinuity=True (L537-538)",
+      "valid_input_usability": "1999-01-04+ genuine intraday bars remain eligible (28-29 early-1999 H4 bars per pair verified)",
+      "proving_tests": ["test_eligibility_enforcement.py::test_03_pre1999_backfill_exclusion_real_fx_intraday", "Adversarial CASE_04", "Replay Period A"],
+      "residual_bypass_or_risk": "Direct array calls to compute_features/generate_labels without bundle bypass EligibilityEnforcer; extend_fx_depth.py reads raw Parquets directly for acquisition."
+    },
+    {
+      "rule_id": "R02_SPARSE_INTRADAY_REGIMES",
+      "status": "ENFORCED",
+      "exact_implementation": "scripts/v2/eligibility_enforcer.py:EligibilityEnforcer.load_eligible_series (L500-509)",
+      "runtime_enforced_vs_optional": "Mandatory on EligibilityEnforcer loads; build_research_dataset defaults to mode='dense_intraday'",
+      "invalid_input_handling": "is_sparse_regime=True always; excluded (is_eligible=False) under mode='dense_intraday', kept with flag under mode='all_genuine_intraday'",
+      "valid_input_usability": "AUDUSD >=2003-01-01 retains full eligibility (post2003_elig=535 in window, 143,377 H1 valid_feat full depth)",
+      "proving_tests": ["test_eligibility_enforcement.py::test_05_sparse_regime_treatment_audusd_vs_eurusd", "Adversarial CASE_05"],
+      "residual_bypass_or_risk": "Callers explicitly selecting mode='all_genuine_intraday' must consume is_sparse_regime mask intentionally."
+    },
+    {
+      "rule_id": "R03_USDCHF_USDJPY_D1_EXCLUSIONS",
+      "status": "ENFORCED",
+      "exact_implementation": "scripts/v2/eligibility_enforcer.py:EligibilityEnforcer.load_eligible_series (L491-497) + spec excluded_intervals (USDCHF 7 intervals incl 2009-10-31 Sat; USDJPY 10 intervals)",
+      "runtime_enforced_vs_optional": "Mandatory on EligibilityEnforcer D1 loads",
+      "invalid_input_handling": "Pre-1987 flat fixes + reconciled post-1986 flat vol=1 + Sat 2009-10-31 masked is_eligible=False; remaining_eligible_flat=0",
+      "valid_input_usability": "USDCHF D1 elig=11,811/15,820; USDJPY D1 elig=11,815/15,862",
+      "proving_tests": ["test_eligibility_enforcement.py::test_04_flat_d1_and_saturday_exclusions_real_datasets", "Adversarial CASE_03"],
+      "residual_bypass_or_risk": "No dynamic O==H==L==C screening inside EligibilityEnforcer if an uncatalogued external Parquet contained a flat bar; DataQualityEngine.validate_series defaults fail_on_flat_bars=False."
+    },
+    {
+      "rule_id": "R04_EURUSD_D1_EXCLUSIONS",
+      "status": "ENFORCED",
+      "exact_implementation": "scripts/v2/eligibility_enforcer.py:EligibilityEnforcer.load_eligible_series (L491-497) + spec excluded_intervals (EURUSD D1 11 intervals; GBPUSD D1 1 interval)",
+      "runtime_enforced_vs_optional": "Mandatory on EligibilityEnforcer D1 loads",
+      "invalid_input_handling": "Pre-1989 + early-1989 flat + 2006-12-31 masked is_eligible=False; remaining_eligible_flat=0",
+      "valid_input_usability": "EURUSD D1 elig=11,280/15,858; GBPUSD D1 elig=10,165/10,166",
+      "proving_tests": ["test_eligibility_enforcement.py::test_04_flat_d1_and_saturday_exclusions_real_datasets", "Adversarial CASE_03"],
+      "residual_bypass_or_risk": "Same uncatalogued dynamic flat-bar note as R03; isolated single-bar exclusion induces 200-bar SMA200 reset downstream (3,782 valid D1 bars lost across gaps/exclusions on EURUSD D1)."
+    },
+    {
+      "rule_id": "R05_XAUUSD_GAPS_AND_FLAT_D1",
+      "status": "ENFORCED",
+      "exact_implementation": "scripts/v2/eligibility_enforcer.py:EligibilityEnforcer.load_eligible_series (L491-497, L511-571)",
+      "runtime_enforced_vs_optional": "Mandatory on EligibilityEnforcer XAUUSD loads",
+      "invalid_input_handling": "All 5 flat vol=1 D1 bars + 2 flat M1 ticks masked is_eligible=False (remaining_eligible_flat=0); 2011-07 & 2017-09 outages flagged is_discontinuity=True",
+      "valid_input_usability": "XAUUSD D1 elig=4,899/4,904; XAUUSD H4 elig=25,162/25,167; XAUUSD H1 rows=93,144",
+      "proving_tests": ["test_eligibility_enforcement.py::test_04, test_06", "Adversarial CASE_03, CASE_08"],
+      "residual_bypass_or_risk": "Dynamic gap detection fails over-conservatively on recurring market holidays (disc=29 on XAUUSD D1, disc=62 on XAUUSD H4), impacting downstream R10 feature availability."
+    },
+    {
+      "rule_id": "R06_USDCHF_JULY_2002_M1_GAP",
+      "status": "ENFORCED",
+      "exact_implementation": "scripts/v2/eligibility_enforcer.py:select_source (L322-356) & load_eligible_series (L511-534)",
+      "runtime_enforced_vs_optional": "Mandatory on EligibilityEnforcer USDCHF loads",
+      "invalid_input_handling": "USDCHF M1 marks 2002-07-08T00:00Z with is_discontinuity=True without bar fabrication",
+      "valid_input_usability": "track='auto' USDCHF H1 routes to intact processed_native (0 discontinuities, 155,346 valid_feat full depth)",
+      "proving_tests": ["test_eligibility_enforcement.py::test_07_usdchf_m1_2002_gap_vs_intact_h1", "Adversarial CASE_06"],
+      "residual_bypass_or_risk": "Explicitly selecting track='derived' on USDCHF M5..H4 propagates the M1 outage; spec warns M1 seam remains unpatched on disk."
+    },
+    {
+      "rule_id": "R07_EURUSD_APRIL_2009_HTF_SEAM",
+      "status": "ENFORCED",
+      "exact_implementation": "scripts/v2/eligibility_enforcer.py:select_source (L334-350) + spec native_vs_derived_policy uniform across EURUSD M5..D1",
+      "runtime_enforced_vs_optional": "Mandatory under default track='auto' (and Colab build_research_dataset)",
+      "invalid_input_handling": "track='native' exposes gap (disc=1); track='auto' selects complete_derived_from_M1 (disc=0)",
+      "valid_input_usability": "EURUSD M5..D1 heals 2009-04-01 seamlessly (72/72 H1 bars, 3/3 D1 bars, EURUSD H4 37,951 valid_feat)",
+      "proving_tests": ["test_eligibility_enforcement.py::test_08_eurusd_april_2009_source_selection", "Adversarial CASE_07"],
+      "residual_bypass_or_risk": "Passing track='native' re-exposes the 2009-04-01 missing day on M15/H1/H4/D1 as intended when native-only track is requested."
+    },
+    {
+      "rule_id": "R08_NOV23_INCOMPLETE_BUCKETS",
+      "status": "ENFORCED",
+      "exact_implementation": "scripts/v2/eligibility_enforcer.py:load_eligible_series (L454-480) & to_candles (L129-140)",
+      "runtime_enforced_vs_optional": "Default trim_incomplete=True in load_eligible_series; build_research_dataset uses default",
+      "invalid_input_handling": "Trimmed under trim_incomplete=True; marked is_incomplete_bucket=True & is_eligible=False under trim_incomplete=False",
+      "valid_input_usability": "Prior completed bars up through Nov 22 D1 / completed intraday buckets preserved cleanly",
+      "proving_tests": ["test_eligibility_enforcement.py::test_09_nov23_incomplete_right_edge_bucket_removal", "Adversarial CASE_11"],
+      "residual_bypass_or_risk": "Separate helper MultiTimeframeEngine.aggregate_m1_to_timeframe defaults completed_only=False when eval_dt=None (captured under R12)."
+    },
+    {
+      "rule_id": "R09_GBPUSD_ENDPOINTS",
+      "status": "ENFORCED",
+      "exact_implementation": "scripts/v2/eligibility_enforcer.py:load_multi_timeframe_aligned (L610-659) & load_cross_asset_synchronized (L661-702)",
+      "runtime_enforced_vs_optional": "Mandatory when using MTF-aligned or cross-asset panel loaders",
+      "invalid_input_handling": "Trailing GBPUSD Nov 23 higher-TF bars & FX bars past XAUUSD Nov 20 cutoff excluded",
+      "valid_input_usability": "GBPUSD aligned through 2026-11-20T21:54Z; cross-asset H1 synchronized to 2026-11-20T21:00Z",
+      "proving_tests": ["test_eligibility_enforcement.py::test_10, test_11", "Adversarial CASE_15", "Replay Period E"],
+      "residual_bypass_or_risk": "Calling load_multi_timeframe_aligned('AUDUSD') including D1 pulls intraday tracks back from Mon Nov 23 to Fri Nov 20 because native AUDUSD D1 ends Nov 22 (Sun). Calling load_eligible_series individually does not enforce cross-asset horizon unless aligned_cutoff_utc is supplied."
+    },
+    {
+      "rule_id": "R10_FEATURE_LOOKBACK_GAP_INVALIDATION",
+      "status": "PARTIALLY_ENFORCED",
+      "exact_implementation": "scripts/v2/feature_pipeline.py:CausalFeaturePipeline.compute_features (L144-207) & compute_features_from_bundle (L270-286)",
+      "runtime_enforced_vs_optional": "Enforced inside compute_features_from_bundle (strict_eligibility=True) and Colab build_research_dataset; OPTIONAL (strict_eligibility=False default) on direct compute_features()",
+      "invalid_input_handling": "Bundle path resets TR & SMA20/50/200 & ATR7/14/28 cleanly across gaps/exclusions (0 leaking rows across XAUUSD 2011-07). Direct call without masks leaked 200 gap-crossing features.",
+      "valid_input_usability": "DEGRADED BY OVER-FLAGGING: Dynamic D1/H4 weekday holiday breaks (Jan 1/Dec 25/Thanksgiving/Good Friday) reset SMA200, dropping 45.5% of valid XAUUSD D1 bars (2,227/4,899) and 33.5% of valid EURUSD D1 bars (3,782/11,280).",
+      "proving_tests": ["test_eligibility_enforcement.py::test_06", "Adversarial CASE_09", "Replay Period B & Section 2 DIAG"],
+      "residual_bypass_or_risk": "Default strict_eligibility=False on direct compute_features(); severe valid-bar attrition on D1/H4 across normal non-trading market holidays."
+    },
+    {
+      "rule_id": "R11_LABEL_HORIZON_GAP_INVALIDATION",
+      "status": "PARTIALLY_ENFORCED",
+      "exact_implementation": "scripts/v2/label_engine.py:calculate_atr (L106-167), generate_labels (L169-253), generate_labels_from_bundle (L378-398), purged_walk_forward_splits (L428-469)",
+      "runtime_enforced_vs_optional": "Enforced inside generate_labels_from_bundle (strict_eligibility=True, strict_pip_size=True), purged_walk_forward_splits, and Colab build_research_dataset; OPTIONAL (strict_eligibility=False default) on direct generate_labels()",
+      "invalid_input_handling": "Bundle path invalidates signals whose entry/horizon [i+1..i+hold_bars] hits not elig or disc (0 crossing signals on XAUUSD 2011-07); purged splits enforce exit_ts < test_start_ts - embargo. Direct generate_labels(o,h,l,c) without timestamps/masks leaked crossing signals [302..306].",
+      "valid_input_usability": "Valid signals unaffected outside discontinuities (except holiday over-flagging from R05/R10 slightly prunes D1/H4 near holidays).",
+      "proving_tests": ["test_eligibility_enforcement.py::test_06, test_12", "Adversarial CASE_10", "Replay Periods A, B, C"],
+      "residual_bypass_or_risk": "Default strict_eligibility=False on direct generate_labels(); standalone short_horizon_intelligence.py (10-min live forward target) lacks EligibilityBundle integration."
+    },
+    {
+      "rule_id": "R12_UTC_ALIGNMENT_AND_COMPLETED_CANDLES",
+      "status": "PARTIALLY_ENFORCED",
+      "exact_implementation": "scripts/v2/eligibility_enforcer.py (_parse_utc_array, load_eligible_series), scripts/v2/multi_timeframe_engine.py (aggregate_m1_to_timeframe, extract_from_aligned_bundles, generate_causal_multi_timeframe_features), Notebook Cells 5/7/9/11",
+      "runtime_enforced_vs_optional": "UTC monotonicity strictly enforced across Enforcer, FeaturePipeline, LabelEngine, and purged_walk_forward_splits; Parquet-backed extract_from_aligned_bundles enforces available_at <= eval_dt",
+      "invalid_input_handling": "Non-UTC strings, naive/+02:00 datetimes, duplicates, and inversions raise EligibilityViolationError. However: (1) MTF aggregate_m1_to_timeframe defaults completed_only=False; (2) generate_causal_multi_timeframe_features defaults strict_missing=False (substituting trend_bias=0/eval_dt); (3) Cell 11 run_walk_forward_benchmark checks mutable TRAINING_AUTHORIZED only instead of spec.training_gate_status.",
+      "valid_input_usability": "Parquet-backed extract_from_aligned_bundles keeps valid early <1440-M1 FX days (EURUSD 1999-01-04 D1 retained), whereas M1-aggregating aggregate_m1_to_timeframe drops them (734 M1 bars -> 0 D1 candles).",
+      "proving_tests": ["test_eligibility_enforcement.py::test_02, test_10, test_12", "Adversarial CASE_12, 13, 14, 17", "colab_section3_audit.py"],
+      "residual_bypass_or_risk": "Post-Cell-5 mutation of TRAINING_AUTHORIZED=True bypasses Cell 11 gate guard; MTF defaults completed_only=False / strict_missing=False; aggregate_m1_to_timeframe rigid 1440-bar quota drops early partial-session FX days."
+    }
+  ]
+}

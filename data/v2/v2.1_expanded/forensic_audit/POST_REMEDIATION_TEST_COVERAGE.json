@@ -1,0 +1,120 @@
+{
+  "verification_version": "FLUX_V2.1_POST_REMEDIATION_COVERAGE_1.0",
+  "verified_utc": "2026-11-26T19:35:00+00:00",
+  "command": ".\\.venv\\Scripts\\python.exe -m unittest discover -s tests/v2 -p \"test_*.py\" -v",
+  "observed_suite_totals": {
+    "total_tests": 68,
+    "passed": 68,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "duration_seconds": 39.273
+  },
+  "test_modules_inventory": [
+    {
+      "module": "tests.v2.test_data_pipeline",
+      "test_count": 3,
+      "fixture_types": ["synthetic", "real_v1_joblib_hash"],
+      "production_paths": ["DataQualityEngine.validate_ohlc_row", "validate_series", "compute_sha256"],
+      "weakened_or_bypassed": false,
+      "modification_note": "Untouched since baseline."
+    },
+    {
+      "module": "tests.v2.test_data_quality_and_timeframe",
+      "test_count": 5,
+      "fixture_types": ["synthetic"],
+      "production_paths": ["DataQualityEngine.validate_ohlc_row", "validate_series"],
+      "weakened_or_bypassed": false,
+      "modification_note": "Untouched since baseline."
+    },
+    {
+      "module": "tests.v2.test_feature_pipeline",
+      "test_count": 2,
+      "fixture_types": ["synthetic"],
+      "production_paths": ["CausalFeaturePipeline.compute_features (strict_eligibility=True)"],
+      "weakened_or_bypassed": false,
+      "modification_note": "Updated synthetic fixtures only to pass monotonic UTC timestamps & explicit masks; original assertions unchanged and run under strict_eligibility=True (no math-only fallback)."
+    },
+    {
+      "module": "tests.v2.test_label_engine",
+      "test_count": 10,
+      "fixture_types": ["synthetic"],
+      "production_paths": ["CausalLabelEngine.generate_labels (strict_eligibility=True)", "calculate_atr"],
+      "weakened_or_bypassed": false,
+      "modification_note": "Updated synthetic fixtures to pass UTC timestamps & explicit masks to generate_labels; all 10 barrier/ATR/cost assertions unchanged; note calculate_atr call still accepts masks=None directly."
+    },
+    {
+      "module": "tests.v2.test_integration_and_stress",
+      "test_count": 5,
+      "fixture_types": ["synthetic"],
+      "production_paths": ["DataQualityEngine.validate_series", "CausalFeaturePipeline.compute_features", "CausalLabelEngine.generate_labels", "V2InferenceEngine"],
+      "weakened_or_bypassed": false,
+      "modification_note": "Updated test fixtures to supply UTC timestamps & masks; all assertions unchanged."
+    },
+    {
+      "module": "tests.v2.test_inference",
+      "test_count": 3,
+      "fixture_types": ["synthetic"],
+      "production_paths": ["V2InferenceEngine.validate_features", "predict", "allow_mt5_execution check"],
+      "weakened_or_bypassed": false,
+      "modification_note": "Untouched since baseline."
+    },
+    {
+      "module": "tests.v2.test_live_and_short_horizon",
+      "test_count": 7,
+      "fixture_types": ["synthetic"],
+      "production_paths": ["LiveDataIngestionEngine", "ShortHorizonIntelligenceEngine"],
+      "weakened_or_bypassed": false,
+      "modification_note": "Untouched since baseline."
+    },
+    {
+      "module": "tests.v2.test_multi_timeframe_engine",
+      "test_count": 6,
+      "fixture_types": ["synthetic"],
+      "production_paths": ["MultiTimeframeEngine.aggregate_m1_to_timeframe", "get_forming_candle_snapshot", "extract_multi_timeframe_intelligence", "generate_causal_multi_timeframe_features"],
+      "weakened_or_bypassed": false,
+      "modification_note": "Untouched since baseline; all 6 pass under completed_only=True default."
+    },
+    {
+      "module": "tests.v2.test_pagination_defect",
+      "test_count": 11,
+      "fixture_types": ["mock_mt5_and_temp_parquet"],
+      "production_paths": ["FXExpansionEngine.acquire_native_timeframe", "paginate_rates_backwards"],
+      "weakened_or_bypassed": false,
+      "modification_note": "Untouched since baseline."
+    },
+    {
+      "module": "tests.v2.test_eligibility_enforcement",
+      "test_count": 16,
+      "fixture_types": ["real_historical_parquet_all_6_symbols", "isolated_temp_parquet_and_spec", "real_colab_notebook_cells", "synthetic"],
+      "production_paths": [
+        "EligibilityEnforcer.load_eligible_series",
+        "load_multi_timeframe_aligned",
+        "load_cross_asset_synchronized",
+        "check_spec_gate_status",
+        "assert_training_authorized",
+        "CausalFeaturePipeline.compute_features",
+        "compute_features_from_bundle",
+        "compute_features_unvalidated_math_only",
+        "CausalLabelEngine.generate_labels",
+        "generate_labels_from_bundle",
+        "generate_labels_unvalidated_math_only",
+        "purged_walk_forward_splits",
+        "MultiTimeframeEngine.aggregate_m1_to_timeframe",
+        "extract_from_aligned_bundles",
+        "DataQualityEngine.validate_series",
+        "FLUX_V2_COLAB_GPU_TRAINING.ipynb Cells 5, 7, 9, 11, 13, 15"
+      ],
+      "weakened_or_bypassed": false,
+      "colab_parity_verified": "test_12 executes real Cells 5/7/9/11/13 and checks exact X, y, net_pnls, pip_size, sha256 equivalence; test_16 executes Cells 5/7/9/11/13/15 against locked, mutated TRAINING_AUTHORIZED=True, missing, and invalid specs."
+    }
+  ],
+  "independent_rule_status_after_reaudit": {
+    "ENFORCED": 10,
+    "PARTIALLY_ENFORCED": 2,
+    "notes": [
+      "R01, R02, R03, R04, R05, R06, R07, R08, R09, R10 are substantiated across production loaders & real datasets (with holiday-adjacent intraday H1 morning/US-daytime gap nuance flagged as moderate edge-case blocker).",
+      "R11 (calculate_atr unmasked fallback & strict_eligibility=False explicit opt-out) and R12 (eval_dt>=bucket_end trusting right-edge incomplete D1 like Nov 23 when eval_dt=Nov 24 + strict_missing=False default) retain moderate edge-case caveats."
+    ]
+  }
+}

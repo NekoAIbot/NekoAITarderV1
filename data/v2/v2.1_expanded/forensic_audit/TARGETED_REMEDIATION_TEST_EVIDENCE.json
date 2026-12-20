@@ -1,0 +1,144 @@
+{
+  "remediation_version": "FLUX_V2.1_TARGETED_REMEDIATION_1.0",
+  "verified_utc": "2026-11-26T19:22:00+00:00",
+  "training_gate_status": "LOCKED",
+  "spec_version": "FLUX_V2.1_ELIGIBILITY_SPEC_1.1",
+  "full_v2_test_suite": {
+    "command": ".\\.venv\\Scripts\\python.exe -m unittest discover -s tests/v2 -p \"test_*.py\" -v",
+    "total_tests_run": 68,
+    "passed": 68,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "duration_seconds": 22.472,
+    "eligibility_enforcement_tests": 16
+  },
+  "before_after_dataset_diagnostics": [
+    {
+      "symbol": "XAUUSD",
+      "timeframe": "D1",
+      "mode": "daily",
+      "track": "processed_native",
+      "raw_rows": 4904,
+      "eligible_rows": 4899,
+      "before": {"discontinuity_count": 29, "valid_feat": 2672, "valid_paired_labels": 2648},
+      "after": {"discontinuity_count": 15, "valid_feat": 4084, "valid_paired_labels": 4032},
+      "delta_valid_feat": 1412,
+      "delta_valid_labels": 1384,
+      "holidays_cleared": ["Christmas (2012-2025)", "New Year (2013-2025)", "Good Friday (2020-04-10)", "US July 4th (2017-07-04)"],
+      "real_gaps_preserved": ["2011-07-01..14", "2013-06-26..30", "2017-07-26..30", "2017-08-28..09-03", "2017-09-20..24", "2017-09-26..10-01"]
+    },
+    {
+      "symbol": "EURUSD",
+      "timeframe": "D1",
+      "mode": "daily",
+      "track": "complete_derived_from_M1",
+      "raw_rows": 15858,
+      "eligible_rows": 11280,
+      "before": {"discontinuity_count": 161, "valid_feat": 7498, "valid_paired_labels": 7453},
+      "after": {"discontinuity_count": 149, "valid_feat": 9118, "valid_paired_labels": 9058},
+      "delta_valid_feat": 1620,
+      "delta_valid_labels": 1605,
+      "holidays_cleared": ["Modern Christmas/New Year/Good Friday closures + isolated 2006-12-31 NYE flat tick bridge"],
+      "real_gaps_preserved": ["Pre-1989 exclusion boundary", "2013-02-28..03-03 missing Friday 2013-03-01", "1989-1998 historical non-holiday skips"]
+    },
+    {
+      "symbol": "XAUUSD",
+      "timeframe": "H4",
+      "mode": "dense_intraday",
+      "track": "processed_native",
+      "raw_rows": 25167,
+      "eligible_rows": 25162,
+      "before": {"discontinuity_count": 62, "valid_feat": 18064, "valid_paired_labels": 17968},
+      "after": {"discontinuity_count": 24, "valid_feat": 23647, "valid_paired_labels": 23626},
+      "delta_valid_feat": 5583,
+      "delta_valid_labels": 5658,
+      "holidays_cleared": ["All Christmas/NYE/Good Friday/US July 4th scheduled closures + isolated 2021-12-24 tick"],
+      "real_gaps_preserved": ["2011-01-24", "2011-07-01..14", "2013-06-26..30", "2016-09-26", "2017-06-16..2017-10-01 outages"]
+    },
+    {
+      "symbol": "EURUSD",
+      "timeframe": "H4",
+      "mode": "dense_intraday",
+      "track": "complete_derived_from_M1",
+      "raw_rows": 52018,
+      "eligible_rows": 41641,
+      "before": {"discontinuity_count": 7190, "valid_feat": 37951, "valid_paired_labels": 37900},
+      "after": {"discontinuity_count": 7122, "valid_feat": 41241, "valid_paired_labels": 41235},
+      "delta_valid_feat": 3290,
+      "delta_valid_labels": 3335,
+      "holidays_cleared": ["All 27 years of Christmas/New Year/Good Friday/weekend rollovers"],
+      "real_gaps_preserved": ["2013-02-28..03-03 missing Friday 2013-03-01 (single post-2001 gap)"]
+    },
+    {
+      "symbol": "GBPUSD",
+      "timeframe": "H4",
+      "mode": "dense_intraday",
+      "track": "processed_native",
+      "raw_rows": 46319,
+      "eligible_rows": 41635,
+      "before": {"discontinuity_count": 1497, "valid_feat": 38145, "valid_paired_labels": 38097},
+      "after": {"discontinuity_count": 1459, "valid_feat": 41035, "valid_paired_labels": 41026},
+      "delta_valid_feat": 2890,
+      "delta_valid_labels": 2929
+    },
+    {
+      "symbol": "AUDUSD",
+      "timeframe": "H1",
+      "mode": "dense_intraday",
+      "track": "processed_native",
+      "raw_rows": 174555,
+      "eligible_rows": 148250,
+      "before": {"discontinuity_count": 1520, "valid_feat": 143377, "valid_paired_labels": 143290},
+      "after": {"discontinuity_count": 1477, "valid_feat": 147050, "valid_paired_labels": 146997},
+      "delta_valid_feat": 3673,
+      "delta_valid_labels": 3707
+    },
+    {
+      "symbol": "USDCHF",
+      "timeframe": "H1",
+      "mode": "dense_intraday",
+      "track": "processed_native",
+      "raw_rows": 180191,
+      "eligible_rows": 160725,
+      "before": {"discontinuity_count": 7161, "valid_feat": 155346, "valid_paired_labels": 155080},
+      "after": {"discontinuity_count": 7087, "valid_feat": 159125, "valid_paired_labels": 158898},
+      "delta_valid_feat": 3779,
+      "delta_valid_labels": 3818
+    },
+    {
+      "symbol": "USDJPY",
+      "timeframe": "H4",
+      "mode": "dense_intraday",
+      "track": "processed_native",
+      "raw_rows": 52023,
+      "eligible_rows": 41640,
+      "before": {"discontinuity_count": 7193, "valid_feat": 37950, "valid_paired_labels": 37899},
+      "after": {"discontinuity_count": 7107, "valid_feat": 40840, "valid_paired_labels": 40828},
+      "delta_valid_feat": 2890,
+      "delta_valid_labels": 2929
+    }
+  ],
+  "targeted_defect_remediation_proofs": {
+    "defect_1_holiday_session_calendar": {
+      "test": "TestEligibilityEnforcement.test_13_holiday_and_session_calendar_continuity",
+      "verified": true,
+      "summary": "Christmas, New Year, Good Friday, Easter Sunday, US Jul 4 (XAUUSD), weekends, and pre-2000 5-day Sun-Thu D1 conventions preserve SMA200 & ATR continuity; real outages (2011-07, 2013-03-01, 2017-06-26, 2017-08) retain is_discontinuity=True."
+    },
+    "defect_2a_fail_closed_direct_callers": {
+      "test": "TestEligibilityEnforcement.test_14_fail_closed_direct_callers_provenance_and_manifests",
+      "verified": true,
+      "summary": "compute_features() and generate_labels() default strict_eligibility=True; calling directly without masks or with XAUUSD July 2011 timestamps + omitted masks raises EligibilityViolationError; missing manifest in spec raises EligibilityViolationError; validate_series fails closed on D1/unspecified flat bars; unvalidated math utilities separated into *_unvalidated_math_only."
+    },
+    "defect_2b_eurusd_734_bar_daily_session": {
+      "test": "TestEligibilityEnforcement.test_15_daily_session_aggregation_and_734_bar_eurusd",
+      "verified": true,
+      "summary": "EURUSD 1999-01-04 (734 valid genuine M1 bars) produces 1 completed D1 candle upon session close or continuation into 1999-01-05 without fabricating minutes, while incomplete Nov 23 (935 M1 bars) and 4h-interrupted sessions yield 0 completed D1 candles."
+    },
+    "defect_3_hardened_colab_gate": {
+      "test": "TestEligibilityEnforcement.test_16_hardened_colab_gate_and_diagnostic_separation",
+      "verified": true,
+      "summary": "Cell 11 run_walk_forward_benchmark & Cell 15 export_v2_champion unconditionally call EligibilityEnforcer.assert_training_authorized() directly against disk spec; exact post-Cell-5 TRAINING_AUTHORIZED=True mutation, missing spec, and malformed spec all raise EligibilityViolationError while read-only diagnostics execute cleanly."
+    }
+  }
+}

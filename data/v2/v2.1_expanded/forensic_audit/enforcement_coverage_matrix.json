@@ -1,0 +1,214 @@
+{
+  "audit_version": "FLUX_V2.1_FINAL_ENFORCEMENT_1.0",
+  "generated_utc": "2026-11-26T20:04:00+00:00",
+  "read_only_audit": false,
+  "training_gate_status": "LOCKED",
+  "target_specification": "data/v2/v2.1_expanded/forensic_audit/research_eligibility_spec.json",
+  "target_spec_version": "FLUX_V2.1_ELIGIBILITY_SPEC_1.1",
+  "target_spec_sha256": "9717F2F6740DAC69CD7D780451A3E804CA232D441EDC6B903F9DB8AD5BF17863",
+  "summary_counts": {
+    "ENFORCED": 12,
+    "PARTIALLY_ENFORCED": 0,
+    "NOT_IMPLEMENTED": 0,
+    "UNVERIFIED": 0,
+    "total_rules": 12
+  },
+  "pipeline_stages_trace": [
+    {
+      "stage": 1,
+      "name": "Dataset discovery and loading",
+      "files_and_symbols": [
+        "scripts/v2/eligibility_enforcer.py (EligibilityEnforcer.get_entry, select_source, load_eligible_series)",
+        "research/v2/notebooks/FLUX_V2_COLAB_GPU_TRAINING.ipynb (Cell 5 EligibilityEnforcer, Cell 7 build_research_dataset)"
+      ],
+      "call_path": "Resolves all 42 symbol/timeframe entries from canonical research_eligibility_spec.json through EligibilityEnforcer.load_eligible_series.",
+      "enforcement_status": "ENFORCED"
+    },
+    {
+      "stage": 2,
+      "name": "Manifest and checksum validation",
+      "files_and_symbols": [
+        "scripts/v2/eligibility_enforcer.py (_load_and_cross_check_manifests, compute_file_sha256, PINNED_CANONICAL_SPEC_SHA256, load_eligible_series)",
+        "scripts/v2/data_pipeline.py (DataQualityEngine.compute_sha256, generate_manifest)"
+      ],
+      "call_path": "Verifies canonical spec SHA256, fails closed if any manifest in spec.manifest_references is missing or corrupt, or on dataset SHA256/row mismatch.",
+      "enforcement_status": "ENFORCED"
+    },
+    {
+      "stage": 3,
+      "name": "Instrument/timeframe selection",
+      "files_and_symbols": [
+        "scripts/v2/eligibility_enforcer.py (PIP_SIZES, ANNUALIZATION_BARS_PER_YEAR, TF_SECONDS, validate_provenance)",
+        "scripts/v2/label_engine.py (generate_labels_from_bundle, calculate_atr_from_bundle)",
+        "research/v2/notebooks/FLUX_V2_COLAB_GPU_TRAINING.ipynb (Cells 7, 9, 13)"
+      ],
+      "call_path": "Validates SourceProvenance completeness and strict pip_size alignment against PIP_SIZES.",
+      "enforcement_status": "ENFORCED"
+    },
+    {
+      "stage": 4,
+      "name": "UTC timestamp normalization",
+      "files_and_symbols": [
+        "scripts/v2/eligibility_enforcer.py (_parse_utc_iso, _parse_utc_array)",
+        "scripts/v2/feature_pipeline.py (CausalFeaturePipeline._normalize_timestamps)",
+        "scripts/v2/label_engine.py (CausalLabelEngine._normalize_timestamps)",
+        "scripts/v2/multi_timeframe_engine.py (extract_from_aligned_bundles, aggregate_m1_to_timeframe, generate_causal_multi_timeframe_features)"
+      ],
+      "call_path": "Strictly enforces UTC offsets and monotonic ascending timestamps across all ingestion, feature, ATR, label, and MTF paths.",
+      "enforcement_status": "ENFORCED"
+    },
+    {
+      "stage": 5,
+      "name": "Historical eligibility filtering",
+      "files_and_symbols": [
+        "scripts/v2/eligibility_enforcer.py (load_eligible_series excluded_intervals, DYNAMIC_FLAT_D1_EXCLUDED, sparse_liquidity_regimes)",
+        "scripts/v2/data_pipeline.py (DataQualityEngine.validate_series)"
+      ],
+      "call_path": "Applies historical backfill, D1 zero-range flat-bar, Saturday/NYE/holiday flat-tick, and sparse-regime exclusions deterministically.",
+      "enforcement_status": "ENFORCED"
+    },
+    {
+      "stage": 6,
+      "name": "Native-versus-derived timeframe selection",
+      "files_and_symbols": [
+        "scripts/v2/eligibility_enforcer.py (EligibilityEnforcer.select_source)"
+      ],
+      "call_path": "Deterministic track='auto'|'native'|'derived' routing preserving USDCHF intact H1 and EURUSD derived M5..D1.",
+      "enforcement_status": "ENFORCED"
+    },
+    {
+      "stage": 7,
+      "name": "Completed-candle and partial-bucket handling",
+      "files_and_symbols": [
+        "scripts/v2/eligibility_enforcer.py (load_eligible_series trim_incomplete=True, to_candles)",
+        "scripts/v2/multi_timeframe_engine.py (_evaluate_bucket_completion, _is_holiday_early_close_day, aggregate_m1_to_timeframe)"
+      ],
+      "call_path": "Requires actual session-close reachability and completeness; rejects truncated 00:00..00:09 stubs and 935-bar AUDUSD Nov 23 snapshots even with eval_dt>=bucket_end, retains valid 734-bar EURUSD 1999-01-04 and shortened holiday-eve sessions, and records per-bucket decisions.",
+      "enforcement_status": "ENFORCED"
+    },
+    {
+      "stage": 8,
+      "name": "Missing-interval detection",
+      "files_and_symbols": [
+        "scripts/v2/eligibility_enforcer.py (_global_scheduled_holidays, _us_metals_holidays, _scheduled_holidays, _is_expected_scheduled_closure, load_eligible_series)"
+      ],
+      "call_path": "Distinguishes instrument-specific scheduled closures (whole-day Global FX/Gold holidays, XAUUSD US-holiday afternoon early close >=16Z, delayed Dec26/Jan2 reopen strictly when prev_dt<d) from active-session outages (incl. all 3 holiday-adjacent H1 test cases) without bar fabrication.",
+      "enforcement_status": "ENFORCED"
+    },
+    {
+      "stage": 9,
+      "name": "Multi-timeframe alignment",
+      "files_and_symbols": [
+        "scripts/v2/eligibility_enforcer.py (load_multi_timeframe_aligned, load_cross_asset_synchronized)",
+        "scripts/v2/multi_timeframe_engine.py (extract_from_aligned_bundles, generate_causal_multi_timeframe_features)"
+      ],
+      "call_path": "Clamps multi-TF and cross-asset panels to common completed cutoffs and restricts completed features to available_at <= eval_dt.",
+      "enforcement_status": "ENFORCED"
+    },
+    {
+      "stage": 10,
+      "name": "Feature construction",
+      "files_and_symbols": [
+        "scripts/v2/feature_pipeline.py (compute_features, _compute_features_impl, compute_features_from_bundle, compute_features_unvalidated_math_only)",
+        "research/v2/notebooks/FLUX_V2_COLAB_GPU_TRAINING.ipynb (Cell 7 build_research_dataset)"
+      ],
+      "call_path": "Fails closed when masks/timestamps are omitted or strict_eligibility=False is passed directly; isolates pure math-only helper.",
+      "enforcement_status": "ENFORCED"
+    },
+    {
+      "stage": 11,
+      "name": "Label and ATR construction",
+      "files_and_symbols": [
+        "scripts/v2/label_engine.py (calculate_atr, _calculate_atr_impl, calculate_atr_from_bundle, calculate_atr_unvalidated_math_only, generate_labels, _generate_labels_impl, generate_labels_from_bundle, generate_labels_unvalidated_math_only)",
+        "research/v2/notebooks/FLUX_V2_COLAB_GPU_TRAINING.ipynb (Cell 7 build_research_dataset)"
+      ],
+      "call_path": "Both calculate_atr and generate_labels fail closed on omitted masks, strict_eligibility=False opt-out, or invalid provenance; reset on genuine discontinuities while preserving holiday continuity.",
+      "enforcement_status": "ENFORCED"
+    },
+    {
+      "stage": 12,
+      "name": "Walk-forward dataset generation & Canonical training gate",
+      "files_and_symbols": [
+        "scripts/v2/eligibility_enforcer.py (CANONICAL_GATE_SPEC_PATH, PINNED_CANONICAL_SPEC_SHA256, _verify_canonical_gate_spec, assert_training_authorized, check_spec_gate_status)",
+        "scripts/v2/label_engine.py (purged_walk_forward_splits)",
+        "research/v2/notebooks/FLUX_V2_COLAB_GPU_TRAINING.ipynb (Cells 5, 11 _fit_model_authorized/run_walk_forward_benchmark, 15 _export_artifact_authorized/export_v2_champion)"
+      ],
+      "call_path": "Pins canonical spec path and expected SHA256 digest; rejects caller/notebook path overrides and mutable variables; revalidates at fit and export boundaries while keeping read-only diagnostics available.",
+      "enforcement_status": "ENFORCED"
+    }
+  ],
+  "rule_enforcement_matrix": [
+    {
+      "rule_id": "R01_PRE_1999_INTRADAY_BACKFILL_EXCLUSION",
+      "rule_name": "Pre-1999 FX M1-H4 daily-resolution backfill exclusion",
+      "status": "ENFORCED",
+      "evidence": "EligibilityEnforcer.load_eligible_series masks <=1998-12-30 DAILY_RESOLUTION_BACKFILL as is_eligible=False; strict_eligibility=False direct bypass blocked. Proven by test_03, test_14, test_18."
+    },
+    {
+      "rule_id": "R02_SPARSE_INTRADAY_REGIMES",
+      "rule_name": "Instrument-specific sparse-intraday regimes (1999-2000; AUDUSD through 2002; XAUUSD 2013-06-10..12)",
+      "status": "ENFORCED",
+      "evidence": "EligibilityEnforcer.load_eligible_series excludes sparse windows under mode='dense_intraday'. Proven by test_05 and AUDUSD H1 counts (148,250 eligible)."
+    },
+    {
+      "rule_id": "R03_USDCHF_USDJPY_D1_EXCLUSIONS",
+      "rule_name": "USDCHF and USDJPY D1 historical exclusions (1971-1986 flat fixes, Saturday 2009-10-31, post-1986 flat vol=1)",
+      "status": "ENFORCED",
+      "evidence": "Spec excluded_intervals + DYNAMIC_FLAT_D1_EXCLUDED + DataQualityEngine strict D1 flat rejection. Proven by test_04 and test_14."
+    },
+    {
+      "rule_id": "R04_EURUSD_D1_EXCLUSIONS",
+      "rule_name": "EURUSD D1 historical exclusions (1971-1988 flat/mixed + post-1988 flat vol=1) & GBPUSD D1 2000-12-31",
+      "status": "ENFORCED",
+      "evidence": "Isolated holiday flat ticks skipped without losing post-holiday SMA200 (EURUSD D1 valid_features=9,118, disc=149). Proven by test_04 and test_13."
+    },
+    {
+      "rule_id": "R05_XAUUSD_GAPS_AND_FLAT_D1",
+      "rule_name": "XAUUSD historical missing intervals (>3.5d broker outages), 5 flat daily bars, and 2 flat M1 ticks",
+      "status": "ENFORCED",
+      "evidence": "All 23/23 calendar cases match including XAUUSD US-holiday early-close hr>=16Z & Jul5 morning outage; XAUUSD D1 disc=15 (4,084 features), H4 disc=25 (23,647 features). Proven by test_04, test_06, test_13, test_17."
+    },
+    {
+      "rule_id": "R06_USDCHF_JULY_2002_M1_GAP",
+      "rule_name": "USDCHF July 2002 M1 gap (2002-06-30T23:59Z..2002-07-08T00:00Z)",
+      "status": "ENFORCED",
+      "evidence": "USDCHF H1 auto selects intact processed_native while M1 flags July 2002 outage. Proven by test_07."
+    },
+    {
+      "rule_id": "R07_EURUSD_APRIL_2009_HTF_SEAM",
+      "rule_name": "EURUSD April 2009 higher-timeframe seam (uniform complete_derived_from_M1 policy vs gapped native)",
+      "status": "ENFORCED",
+      "evidence": "track='auto' selects complete_derived_from_M1 uniformly across EURUSD M5..D1. Proven by test_08."
+    },
+    {
+      "rule_id": "R08_NOV23_INCOMPLETE_BUCKETS",
+      "rule_name": "AUDUSD, USDJPY, and USDCHF incomplete November 23 right-edge buckets",
+      "status": "ENFORCED",
+      "evidence": "trim_incomplete=True removes right-edge buckets; aggregate_m1_to_timeframe rejects AUDUSD Nov 23 (935 M1 bars) even with eval_dt=Nov 24 00:05Z (logged REJECTED_TRUNCATED_DAILY_SNAPSHOT). Proven by test_09, test_15, test_19."
+    },
+    {
+      "rule_id": "R09_GBPUSD_ENDPOINTS",
+      "rule_name": "GBPUSD different M1 (Nov 20) and higher-timeframe (Nov 23) acquisition endpoints & cross-asset XAUUSD Nov 20 cutoff",
+      "status": "ENFORCED",
+      "evidence": "load_multi_timeframe_aligned and load_cross_asset_synchronized clamp panels strictly to common completed endpoints. Proven by test_10 and test_11."
+    },
+    {
+      "rule_id": "R10_FEATURE_LOOKBACK_GAP_INVALIDATION",
+      "rule_name": "Feature lookback invalidation across missing intervals and holiday-adjacent outages without unnecessary holiday resets",
+      "status": "ENFORCED",
+      "evidence": "compute_features rejects missing masks and strict_eligibility=False opt-out; holiday-adjacent intraday H1 outages (2024-07-05, 2024-12-26, 2024-11-28) flagged as discontinuities; 23/23 calendar cases pass. Proven by test_06, test_13, test_14, test_17, test_18."
+    },
+    {
+      "rule_id": "R11_LABEL_HORIZON_AND_ATR_GAP_INVALIDATION",
+      "rule_name": "Label, triple-barrier horizon, and direct ATR eligibility/discontinuity invalidation",
+      "status": "ENFORCED",
+      "evidence": "calculate_atr and generate_labels fail closed on omitted masks, strict_eligibility=False opt-out, and missing required provenance; ATR resets across genuine discontinuities and preserves isolated holiday exclusions; math-only helpers stay isolated. Proven by test_06, test_13, test_14, test_18."
+    },
+    {
+      "rule_id": "R12_UTC_ALIGNMENT_COMPLETED_CANDLES_AND_CANONICAL_GATE",
+      "rule_name": "Strict UTC alignment, completed-candle-only MTF, session-aware daily completion, and pinned canonical training gate",
+      "status": "ENFORCED",
+      "evidence": "aggregate_m1_to_timeframe rejects 10-bar stubs and 935-bar Nov 23 even with eval_dt>=bucket_end while accepting EURUSD 1999-01-04 (734 bars) and Dec 24 shortened close with logged decisions; canonical SHA256 gate rejects temp spec/repo overrides, mutable variables, and missing/altered canonical spec at fit & export boundaries while diagnostics remain available. Proven by test_12, test_15, test_16, test_19, test_20."
+    }
+  ]
+}

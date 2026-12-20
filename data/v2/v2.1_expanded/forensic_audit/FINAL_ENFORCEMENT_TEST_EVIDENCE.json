@@ -1,0 +1,412 @@
+{
+  "evidence_version": "FLUX_V2.1_FINAL_ENFORCEMENT_1.0",
+  "verified_utc": "2026-11-26T20:03:48.992417+00:00",
+  "canonical_spec_path": "C:\\NekoProjects\\NekoAITarderV1\\data\\v2\\v2.1_expanded\\forensic_audit\\research_eligibility_spec.json",
+  "pinned_spec_version": "FLUX_V2.1_ELIGIBILITY_SPEC_1.1",
+  "pinned_canonical_spec_sha256": "9717F2F6740DAC69CD7D780451A3E804CA232D441EDC6B903F9DB8AD5BF17863",
+  "training_gate_status": "LOCKED",
+  "calendar_validation": {
+    "total_cases": 23,
+    "matched_cases": 23,
+    "mismatched_cases": 0,
+    "cases": [
+      {
+        "case_id": "christmas_weekday_fx_d1",
+        "symbol": "EURUSD",
+        "tf": "D1",
+        "prev_utc": "2012-12-24T00:00:00+00:00",
+        "next_utc": "2012-12-26T00:00:00+00:00",
+        "expected_scheduled_closure": true,
+        "actual_scheduled_closure": true,
+        "match": true
+      },
+      {
+        "case_id": "christmas_observed_mon_d1",
+        "symbol": "XAUUSD",
+        "tf": "D1",
+        "prev_utc": "2022-12-23T00:00:00+00:00",
+        "next_utc": "2022-12-27T00:00:00+00:00",
+        "expected_scheduled_closure": true,
+        "actual_scheduled_closure": true,
+        "match": true
+      },
+      {
+        "case_id": "christmas_h4_eve_open",
+        "symbol": "XAUUSD",
+        "tf": "H4",
+        "prev_utc": "2018-12-24T16:00:00+00:00",
+        "next_utc": "2018-12-26T04:00:00+00:00",
+        "expected_scheduled_closure": true,
+        "actual_scheduled_closure": true,
+        "match": true
+      },
+      {
+        "case_id": "new_year_weekday_d1",
+        "symbol": "EURUSD",
+        "tf": "D1",
+        "prev_utc": "2014-12-31T00:00:00+00:00",
+        "next_utc": "2015-01-02T00:00:00+00:00",
+        "expected_scheduled_closure": true,
+        "actual_scheduled_closure": true,
+        "match": true
+      },
+      {
+        "case_id": "new_year_observed_mon_d1",
+        "symbol": "XAUUSD",
+        "tf": "D1",
+        "prev_utc": "2022-12-30T00:00:00+00:00",
+        "next_utc": "2023-01-03T00:00:00+00:00",
+        "expected_scheduled_closure": true,
+        "actual_scheduled_closure": true,
+        "match": true
+      },
+      {
+        "case_id": "good_friday_easter_d1",
+        "symbol": "XAUUSD",
+        "tf": "D1",
+        "prev_utc": "2020-04-09T00:00:00+00:00",
+        "next_utc": "2020-04-13T00:00:00+00:00",
+        "expected_scheduled_closure": true,
+        "actual_scheduled_closure": true,
+        "match": true
+      },
+      {
+        "case_id": "good_friday_easter_h4",
+        "symbol": "EURUSD",
+        "tf": "H4",
+        "prev_utc": "2020-04-10T20:00:00+00:00",
+        "next_utc": "2020-04-13T00:00:00+00:00",
+        "expected_scheduled_closure": true,
+        "actual_scheduled_closure": true,
+        "match": true
+      },
+      {
+        "case_id": "normal_weekend_h4",
+        "symbol": "EURUSD",
+        "tf": "H4",
+        "prev_utc": "2024-06-14T20:00:00+00:00",
+        "next_utc": "2024-06-16T20:00:00+00:00",
+        "expected_scheduled_closure": true,
+        "actual_scheduled_closure": true,
+        "match": true
+      },
+      {
+        "case_id": "pre2000_fx_sun_thu_d1_conv",
+        "symbol": "EURUSD",
+        "tf": "D1",
+        "prev_utc": "1995-05-11T00:00:00+00:00",
+        "next_utc": "1995-05-14T00:00:00+00:00",
+        "expected_scheduled_closure": true,
+        "actual_scheduled_closure": true,
+        "match": true
+      },
+      {
+        "case_id": "post2000_fx_missing_fri_d1",
+        "symbol": "EURUSD",
+        "tf": "D1",
+        "prev_utc": "2024-05-09T00:00:00+00:00",
+        "next_utc": "2024-05-12T00:00:00+00:00",
+        "expected_scheduled_closure": false,
+        "actual_scheduled_closure": false,
+        "match": true
+      },
+      {
+        "case_id": "us_jul4_xauusd_d1",
+        "symbol": "XAUUSD",
+        "tf": "D1",
+        "prev_utc": "2017-07-03T00:00:00+00:00",
+        "next_utc": "2017-07-05T00:00:00+00:00",
+        "expected_scheduled_closure": true,
+        "actual_scheduled_closure": true,
+        "match": true
+      },
+      {
+        "case_id": "us_jul4_eurusd_d1_not_closed",
+        "symbol": "EURUSD",
+        "tf": "D1",
+        "prev_utc": "2017-07-03T00:00:00+00:00",
+        "next_utc": "2017-07-05T00:00:00+00:00",
+        "expected_scheduled_closure": false,
+        "actual_scheduled_closure": false,
+        "match": true
+      },
+      {
+        "case_id": "us_thanksgiving_xauusd_d1",
+        "symbol": "XAUUSD",
+        "tf": "D1",
+        "prev_utc": "2024-11-27T00:00:00+00:00",
+        "next_utc": "2024-11-29T00:00:00+00:00",
+        "expected_scheduled_closure": true,
+        "actual_scheduled_closure": true,
+        "match": true
+      },
+      {
+        "case_id": "us_thanksgiving_eurusd_d1",
+        "symbol": "EURUSD",
+        "tf": "D1",
+        "prev_utc": "2024-11-27T00:00:00+00:00",
+        "next_utc": "2024-11-29T00:00:00+00:00",
+        "expected_scheduled_closure": false,
+        "actual_scheduled_closure": false,
+        "match": true
+      },
+      {
+        "case_id": "juneteenth_2022_vs_2019_xau",
+        "symbol": "XAUUSD",
+        "tf": "D1",
+        "prev_utc": "2022-06-17T00:00:00+00:00",
+        "next_utc": "2022-06-21T00:00:00+00:00",
+        "expected_scheduled_closure": true,
+        "actual_scheduled_closure": true,
+        "match": true
+      },
+      {
+        "case_id": "juneteenth_2019_xau_flagged",
+        "symbol": "XAUUSD",
+        "tf": "D1",
+        "prev_utc": "2019-06-18T00:00:00+00:00",
+        "next_utc": "2019-06-20T00:00:00+00:00",
+        "expected_scheduled_closure": false,
+        "actual_scheduled_closure": false,
+        "match": true
+      },
+      {
+        "case_id": "shortened_hol_eve_xau_h1",
+        "symbol": "XAUUSD",
+        "tf": "H1",
+        "prev_utc": "2024-12-24T17:00:00+00:00",
+        "next_utc": "2024-12-26T00:00:00+00:00",
+        "expected_scheduled_closure": true,
+        "actual_scheduled_closure": true,
+        "match": true
+      },
+      {
+        "case_id": "genuine_intraday_outage_h4",
+        "symbol": "XAUUSD",
+        "tf": "H4",
+        "prev_utc": "2017-06-26T08:00:00+00:00",
+        "next_utc": "2017-06-27T08:00:00+00:00",
+        "expected_scheduled_closure": false,
+        "actual_scheduled_closure": false,
+        "match": true
+      },
+      {
+        "case_id": "genuine_missing_session_eur",
+        "symbol": "EURUSD",
+        "tf": "D1",
+        "prev_utc": "2013-02-28T00:00:00+00:00",
+        "next_utc": "2013-03-03T00:00:00+00:00",
+        "expected_scheduled_closure": false,
+        "actual_scheduled_closure": false,
+        "match": true
+      },
+      {
+        "case_id": "adv_gap_day_before_jul4_xau_d1",
+        "symbol": "XAUUSD",
+        "tf": "D1",
+        "prev_utc": "2024-07-02T00:00:00+00:00",
+        "next_utc": "2024-07-05T00:00:00+00:00",
+        "expected_scheduled_closure": false,
+        "actual_scheduled_closure": false,
+        "match": true
+      },
+      {
+        "case_id": "adv_gap_morning_jul5_xau_h1",
+        "symbol": "XAUUSD",
+        "tf": "H1",
+        "prev_utc": "2024-07-04T23:00:00+00:00",
+        "next_utc": "2024-07-05T07:00:00+00:00",
+        "expected_scheduled_closure": false,
+        "actual_scheduled_closure": false,
+        "match": true
+      },
+      {
+        "case_id": "adv_gap_morning_dec26_eur_h1",
+        "symbol": "EURUSD",
+        "tf": "H1",
+        "prev_utc": "2024-12-26T00:00:00+00:00",
+        "next_utc": "2024-12-26T07:00:00+00:00",
+        "expected_scheduled_closure": false,
+        "actual_scheduled_closure": false,
+        "match": true
+      },
+      {
+        "case_id": "adv_gap_thanksgiving_all_day_xau_h1",
+        "symbol": "XAUUSD",
+        "tf": "H1",
+        "prev_utc": "2024-11-28T00:00:00+00:00",
+        "next_utc": "2024-11-28T16:00:00+00:00",
+        "expected_scheduled_closure": false,
+        "actual_scheduled_closure": false,
+        "match": true
+      }
+    ]
+  },
+  "dataset_continuity_metrics": {
+    "XAUUSD_D1": {
+      "raw": 4904,
+      "elig": 4899,
+      "disc": 15,
+      "valid_features": 4084
+    },
+    "XAUUSD_H4": {
+      "raw": 25167,
+      "elig": 25162,
+      "disc": 25,
+      "valid_features": 23647
+    },
+    "XAUUSD_H1": {
+      "raw": 93144,
+      "elig": 93139,
+      "disc": 52,
+      "valid_features": 87154
+    },
+    "EURUSD_D1": {
+      "raw": 15858,
+      "elig": 11280,
+      "disc": 149,
+      "valid_features": 9118
+    },
+    "EURUSD_H4": {
+      "raw": 52018,
+      "elig": 41641,
+      "disc": 7122,
+      "valid_features": 41241
+    },
+    "GBPUSD_H4": {
+      "raw": 46319,
+      "elig": 41635,
+      "disc": 1459,
+      "valid_features": 41035
+    },
+    "AUDUSD_H1": {
+      "raw": 174555,
+      "elig": 148250,
+      "disc": 1477,
+      "valid_features": 147050
+    },
+    "USDCHF_H1": {
+      "raw": 180191,
+      "elig": 160725,
+      "disc": 7087,
+      "valid_features": 159125
+    },
+    "USDJPY_H4": {
+      "raw": 52023,
+      "elig": 41640,
+      "disc": 7107,
+      "valid_features": 40840
+    }
+  },
+  "atr_fail_closed_checks": {
+    "missing_both_masks": "REJECTED:EligibilityViolationError",
+    "missing_discontinuity_mask": "REJECTED:EligibilityViolationError",
+    "missing_eligibility_mask": "REJECTED:EligibilityViolationError",
+    "strict_eligibility_false_opt_out": "REJECTED:EligibilityViolationError",
+    "missing_required_provenance": "REJECTED:EligibilityViolationError",
+    "bundle_none": "REJECTED:EligibilityViolationError"
+  },
+  "daily_session_completion_checks": {
+    "partial_00_00_00_09_after_midnight": {
+      "candles": 0,
+      "decision": {
+        "timeframe": "D1",
+        "bucket_start_utc": "2024-06-10T00:00:00+00:00",
+        "bucket_end_utc": "2024-06-11T00:00:00+00:00",
+        "m1_count": 10,
+        "required_m1_count": 1440,
+        "first_m1_start_utc": "2024-06-10T00:00:00+00:00",
+        "last_m1_end_utc": "2024-06-10T00:10:00+00:00",
+        "has_internal_interruption": false,
+        "accepted": false,
+        "reason": "REJECTED_TRUNCATED_DAILY_SNAPSHOT(last_m1_end=2024-06-10T00:10:00+00:00<2024-06-10T21:00:00+00:00)"
+      }
+    },
+    "audusd_nov23_935_after_midnight": {
+      "candles": 0,
+      "decision": {
+        "timeframe": "D1",
+        "bucket_start_utc": "2026-11-23T00:00:00+00:00",
+        "bucket_end_utc": "2026-11-24T00:00:00+00:00",
+        "m1_count": 935,
+        "required_m1_count": 1440,
+        "first_m1_start_utc": "2026-11-23T00:00:00+00:00",
+        "last_m1_end_utc": "2026-11-23T15:35:00+00:00",
+        "has_internal_interruption": false,
+        "accepted": false,
+        "reason": "REJECTED_TRUNCATED_DAILY_SNAPSHOT(last_m1_end=2026-11-23T15:35:00+00:00<2026-11-23T21:00:00+00:00)"
+      }
+    },
+    "eurusd_1999_01_04_734_bars": {
+      "candles": 1,
+      "decision": {
+        "timeframe": "D1",
+        "bucket_start_utc": "1999-01-04T00:00:00+00:00",
+        "bucket_end_utc": "1999-01-05T00:00:00+00:00",
+        "m1_count": 734,
+        "required_m1_count": 1440,
+        "first_m1_start_utc": "1999-01-04T08:22:00+00:00",
+        "last_m1_end_utc": "1999-01-04T23:59:00+00:00",
+        "has_internal_interruption": false,
+        "accepted": true,
+        "reason": "ACCEPTED_UNDER_QUOTA_FULL_SESSION_CLOSE"
+      }
+    },
+    "completed_shortened_dec24_1020_bars": {
+      "candles": 1,
+      "decision": {
+        "timeframe": "D1",
+        "bucket_start_utc": "2024-12-24T00:00:00+00:00",
+        "bucket_end_utc": "2024-12-25T00:00:00+00:00",
+        "m1_count": 1020,
+        "required_m1_count": 1440,
+        "first_m1_start_utc": "2024-12-24T00:00:00+00:00",
+        "last_m1_end_utc": "2024-12-24T17:00:00+00:00",
+        "has_internal_interruption": false,
+        "accepted": true,
+        "reason": "ACCEPTED_SHORTENED_HOLIDAY_CLOSE"
+      }
+    },
+    "genuine_internal_outage_day": {
+      "candles": 0,
+      "decision": {
+        "timeframe": "D1",
+        "bucket_start_utc": "2024-06-11T00:00:00+00:00",
+        "bucket_end_utc": "2024-06-12T00:00:00+00:00",
+        "m1_count": 1140,
+        "required_m1_count": 1440,
+        "first_m1_start_utc": "2024-06-11T00:00:00+00:00",
+        "last_m1_end_utc": "2024-06-11T23:05:00+00:00",
+        "has_internal_interruption": true,
+        "accepted": false,
+        "reason": "REJECTED_INTERNAL_INTERRUPTION"
+      }
+    }
+  },
+  "training_gate_checks": {
+    "locked_canonical_run_walk_forward_benchmark": "REJECTED:EligibilityViolationError",
+    "locked_canonical_fit_model_authorized": "REJECTED:EligibilityViolationError",
+    "locked_canonical_export_v2_champion": "REJECTED:EligibilityViolationError",
+    "locked_canonical_export_artifact_authorized": "REJECTED:EligibilityViolationError",
+    "temp_spec_substitution_benchmark": "REJECTED:EligibilityViolationError",
+    "temp_spec_substitution_export": "REJECTED:EligibilityViolationError",
+    "temp_spec_substitution_check_gate": "REJECTED:EligibilityViolationError",
+    "temp_repo_root_substitution": "REJECTED:EligibilityViolationError",
+    "missing_canonical_spec": "REJECTED:EligibilityViolationError",
+    "modified_canonical_spec_hash_mismatch": "REJECTED:EligibilityViolationError"
+  },
+  "locked_read_only_diagnostics": {
+    "gate_status": "LOCKED",
+    "eurusd_h4_rows": 41235,
+    "purged_folds": 5
+  },
+  "v2_unit_test_suite": {
+    "command": ".\\.venv\\Scripts\\python.exe -m unittest discover -s tests/v2 -p \"test_*.py\" -v",
+    "total_tests": 72,
+    "passed": 72,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "status": "OK"
+  }
+}
