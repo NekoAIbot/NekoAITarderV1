@@ -352,6 +352,13 @@ class TestTournamentConflictAutoAndGate(unittest.TestCase):
         ext_ts = ds["exit_timestamps_utc"]
         self.assertTrue(np.all(ext_ts[sp.train_val_idx] < (sp.test_start_utc - sp.embargo_seconds)))
         self.assertTrue(np.all(ext_ts[sp.test_idx] < (sp.holdout_start_utc - sp.embargo_seconds)))
+        horizon_close = b.timestamps_utc[ds["signal_bars"] + prof.target_hold_bars] + 900
+        self.assertTrue(np.any(horizon_close > ext_ts + 900))
+        np.testing.assert_array_equal(ds["label_available_timestamps_utc"], horizon_close)
+        self.assertTrue(np.all(horizon_close[sp.train_val_idx] < sp.test_start_utc - sp.embargo_seconds))
+        self.assertTrue(np.all(horizon_close[sp.test_idx] < sp.holdout_start_utc - sp.embargo_seconds))
+        for train, val in sp.walk_forward_folds:
+            self.assertTrue(np.all(horizon_close[train] < ds["signal_timestamps_utc"][val[0]] - sp.embargo_seconds))
 
         # Verify tournament executes OOS cleanly while training gate refuses fitting
         tour = StrategyTournamentEvaluator(config=TournamentConfig(min_oos_trades=3)).evaluate_style_tournament(b, prof, n_wf_splits=3)
@@ -536,7 +543,8 @@ class TestB2PipelineAndNotebookWiring(unittest.TestCase):
     """Dedicated adversarial tests for Blocker B2 (dataset MTF fusion & Colab notebook wiring)."""
 
     def test_b2_dataset_fuses_mtf_conflict_missing_state_and_separated_targets(self):
-        b_m15 = _make_synthetic_xauusd_bundle(n_bars=320, timeframe="M15", step_sec=900, volatility=2.8)
+        # Leave enough rows for the full label horizon and embargo at both split seams.
+        b_m15 = _make_synthetic_xauusd_bundle(n_bars=480, timeframe="M15", step_sec=900, volatility=2.8)
         b_h4 = _make_synthetic_xauusd_bundle(n_bars=80, timeframe="H4", step_sec=14400, volatility=6.0)
         # Force H4 downtrend while M15 stays neutral/bullish -> real MTF conflict!
         b_h4.closes[:] = np.linspace(2100.0, 1950.0, len(b_h4))

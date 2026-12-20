@@ -286,6 +286,14 @@ class TestScopedResearchCharterAndControls(unittest.TestCase):
         ds_short = prepare_short_benchmark_dataset(bi)
         self.assertEqual(ds_short["direction"], "SHORT")
         self.assertEqual(ds_short["X"].dtype, np.float32)
+        short_targets = bi["short_targets"]
+        short_targets["short_valid_mask"][0] = False
+        for task in ("mfe_regression", "mae_regression", "hold_duration_regression"):
+            spec = PREDICTIVE_TASK_SPECS[task]
+            key = spec["target_key"]
+            short_targets[key][0] = 0
+            target = prepare_short_benchmark_dataset(bi)[key]
+            self.assertEqual(len(extract_valid_task_indices(target, np.array([0]), spec)), 0)
 
         # Inject masked (-1) & sparse missing class 0 into train fold while keeping validation multi-class
         ds_mod = dict(ds_short)

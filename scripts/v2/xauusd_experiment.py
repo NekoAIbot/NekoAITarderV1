@@ -551,9 +551,12 @@ def prepare_xauusd_style_dataset(
     y_reg_id = mt_arrays["y_regime_id"]
 
     resolved_embargo = tf_sec * max(1, profile.target_hold_bars) if embargo_seconds is None else int(embargo_seconds)
+    # Shared market labels use the scheduled horizon even when either side exits early.
+    horizon_bars = max(1, int(profile.target_hold_bars))
+    label_available_ts = bundle.timestamps_utc[sig_bars + horizon_bars] + tf_sec
     split_plan: SplitPlan = build_chronological_split_plan(
         sig_ts,
-        exit_ts,
+        label_available_ts,
         n_wf_splits=n_wf_splits,
         embargo_seconds=resolved_embargo,
     )
@@ -592,6 +595,7 @@ def prepare_xauusd_style_dataset(
         "y_hold_bars": y_hold,
         "signal_timestamps_utc": sig_ts,
         "exit_timestamps_utc": exit_ts,
+        "label_available_timestamps_utc": label_available_ts,
         "regimes": regimes,
         "split_plan": split_plan,
         "signal_bars": sig_bars,
@@ -710,9 +714,9 @@ def prepare_short_benchmark_dataset(bilateral_ds: Dict[str, Any]) -> Dict[str, A
     view["y_opportunity"] = st["y_opportunity"]
     view["cost_eligibility_mask"] = st["cost_eligibility_mask"]
     view["y_net_pnl_pips"] = st["y_net_pnl_pips"]
-    view["y_mfe_pips"] = st["y_mfe_pips"]
-    view["y_mae_pips"] = st["y_mae_pips"]
-    view["y_hold_bars"] = st["y_hold_bars"]
+    # The benchmark excludes non-finite regression labels. Zero is a valid outcome.
+    for key in ("y_mfe_pips", "y_mae_pips", "y_hold_bars"):
+        view[key] = np.where(st["short_valid_mask"], st[key], np.nan)
     return view
 
 
