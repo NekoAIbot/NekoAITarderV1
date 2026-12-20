@@ -1,0 +1,35 @@
+{
+  "charter_version": "FLUX_V2.1_XAUUSD_RESEARCH_CHARTER_1.0",
+  "charter_scope": "SCOPED_XAUUSD_RESEARCH_EXPERIMENT_ONLY",
+  "bound_canonical_spec_version": "FLUX_V2.1_ELIGIBILITY_SPEC_1.1",
+  "bound_canonical_spec_sha256": "9717F2F6740DAC69CD7D780451A3E804CA232D441EDC6B903F9DB8AD5BF17863",
+  "allowed_symbols": [
+    "XAUUSD"
+  ],
+  "allowed_tracks": [
+    "native",
+    "processed_native"
+  ],
+  "allowed_styles": [
+    "INTRADAY",
+    "LONG_HOLD"
+  ],
+  "allowed_tasks": [
+    "direction_3class",
+    "regime_state",
+    "volatility_expansion",
+    "future_volatility_regression",
+    "barrier_tp_win",
+    "opportunity_cost_eligible",
+    "mfe_regression",
+    "mae_regression",
+    "expected_move_regression",
+    "hold_duration_regression"
+  ],
+  "allowed_model_families": [
+    "RandomForest"
+  ],
+  "allowed_output_root": "research/v2/experiments/xauusd_v21_baseline",
+  "allow_production_export": false,
+  "allow_mt5_execution": false
+}
